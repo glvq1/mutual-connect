@@ -3930,7 +3930,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="menu-grid">
                 <div class="menu-card" onclick="showForm('formPause')">
                     <div class="menu-card-icon">☕</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Salle de pause</div><div class="menu-card-description">Gestion des locaux</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Salle de pause</div><div class="menu-card-description">Nettoyage micro-ondes, frigo, salle ; pannes</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formChambre')">
                     <div class="menu-card-icon">❄️</div>
@@ -3938,11 +3938,11 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                 </div>
                 <div class="menu-card" onclick="showForm('formToilettes')">
                     <div class="menu-card-icon">🚻</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Toilettes</div><div class="menu-card-description">Hommes / Femmes : bouchée, lunette, lavabo, mouchoirs</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Toilettes</div><div class="menu-card-description">Hommes / Femmes / Chauffeurs : nettoyage, bouchée, consommables</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formVestiaire')">
                     <div class="menu-card-icon">🔐</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Vestiaire</div><div class="menu-card-description">Hommes / Femmes : casier cassé, armoire chauffage</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Vestiaire</div><div class="menu-card-description">Hommes / Femmes / accueil chauffeurs : douches, casier, chauffage</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formDivers')">
                     <div class="menu-card-icon">✏️</div>
@@ -5011,8 +5011,8 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📋</div><div class="form-title">Inventaire EPI</div></div>
             <div id="invVerrou" class="form-group">
-                <label class="field-label" for="invCode">Code inventaire <span class="required">*</span></label>
-                <input type="password" id="invCode" class="op-input" placeholder="Code" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
+                <label class="field-label" for="invCode">Code inventaire ou code PIN <span class="required">*</span></label>
+                <input type="password" id="invCode" class="op-input" placeholder="Code ou PIN" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
                 <button class="btn-submit" onclick="invDeverrouiller()">🔓 Déverrouiller</button>
             </div>
             <div id="invContenu" style="display:none;">
@@ -5029,7 +5029,8 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                         <tbody id="invCorps"></tbody>
                     </table>
                 </div>
-                <div class="form-group" style="margin-top:18px;">
+                <div class="info-box" id="invQuiBandeau" style="display:none;margin-top:18px;"></div>
+                <div class="form-group" id="invQuiChoix" style="margin-top:18px;">
                     <label class="field-label">Inventaire fait par <span class="required">*</span></label>
                     <div class="btn-select-group" id="nomGroup_formInvEpi"></div>
                 </div>
@@ -6034,10 +6035,10 @@ function initForms() {
 // ===== [BORNE] REMONTÉES LOCAUX DEPUIS L'APPLI (bureaux) =====
 // Mêmes listes et même contrôle des doublons que la borne (serveur : envoyerRemonteeLocaux).
 const LOCAUX_FORMS = {
-    formPause:     { type: 'pause',     probs: ['Micro-ondes HS', 'Frigo HS', 'Machine à café en panne', 'Distributeur en panne', 'Casse'] },
+    formPause:     { type: 'pause',     probs: ['Micro-ondes HS', 'Frigo HS', 'Machine à café en panne', 'Distributeur en panne', 'Casse', 'Micro-ondes à nettoyer', 'Frigo à nettoyer', 'Salle à nettoyer'] },
     formChambre:   { type: 'chambre',   probs: ['Plaque de glace', 'Flaque au sol', 'Givre sur une porte'] },
-    formToilettes: { type: 'toilettes', probs: ['Toilette bouchée', 'Lunette cassée', 'Lavabo cassé', 'Distributeur de mouchoirs vide'], cotes: true },
-    formVestiaire: { type: 'vestiaire', probs: ['Casier cassé', 'Armoire chauffage HS'], cotes: true },
+    formToilettes: { type: 'toilettes', probs: ['Toilette bouchée', 'Lunette cassée', 'Lavabo cassé', 'Distributeur de mouchoirs vide', 'Toilettes à nettoyer', 'Papier toilette vide', 'Savon vide'], cotes: ['Hommes', 'Femmes', 'Chauffeurs'] },
+    formVestiaire: { type: 'vestiaire', probs: ['Casier cassé', 'Armoire chauffage HS', 'Douches à nettoyer', 'Vestiaire à nettoyer'], cotes: ['Hommes', 'Femmes', 'Accueil chauffeurs'] },
     formDivers:    { type: 'divers' }
 };
 // ===== [VÊTEMENTS] RÉPARATION / CHANGEMENT DE VESTE OU COTTE =====
@@ -6448,12 +6449,23 @@ function reAjouter() {
     reAppel('ajouterReferenceEpi', [article, modele, tailles], article + (modele ? ' ' + modele : '') + ' ajouté');
 }
 
+// [LOCAUX] Accueil chauffeurs : pas de casier ni d'armoire chauffage (même règle côté serveur, Borne.gs)
+const LOCAUX_VESTIAIRE_SALARIES = ['Casier cassé', 'Armoire chauffage HS'];
+function locauxFiltrerMotifs_(fid) {
+    if (fid !== 'formVestiaire') return;
+    const chauffeurs = getSelectedValue('cote_formVestiaire') === 'Accueil chauffeurs';
+    document.querySelectorAll('#prob_formVestiaire [data-value]').forEach(b => {
+        const masque = chauffeurs && LOCAUX_VESTIAIRE_SALARIES.includes(b.dataset.value);
+        b.style.display = masque ? 'none' : '';
+        if (masque && getSelectedValue('prob_formVestiaire') === b.dataset.value) clearGroup('prob_formVestiaire');
+    });
+}
 function initLocaux() {
     Object.keys(LOCAUX_FORMS).forEach(fid => {
         const cfg = LOCAUX_FORMS[fid];
         buildNomSelector('nomGroup_' + fid, fid);
         if (cfg.probs) buildRadioGroup('prob_' + fid, cfg.probs, 'prob_' + fid);
-        if (cfg.cotes) buildRadioGroup('cote_' + fid, ['Hommes', 'Femmes'], 'cote_' + fid);
+        if (cfg.cotes) buildRadioGroup('cote_' + fid, cfg.cotes, 'cote_' + fid, () => locauxFiltrerMotifs_(fid));
     });
     buildAlleesSelector('allees_formChambre', 'allee_formChambre', Array.from({ length: 20 }, (_, i) => i + 1), false);
     buildNumpad('numpad_empl_formChambre', 'display_empl_formChambre', 'empl_formChambre', 'Saisissez l\'emplacement');
@@ -6463,6 +6475,7 @@ function resetLocaux(fid) {
     const cfg = LOCAUX_FORMS[fid];
     if (!cfg) return;
     clearGroup('nom_' + fid); clearGroup('prob_' + fid); clearGroup('cote_' + fid);
+    locauxFiltrerMotifs_(fid);
     if (fid === 'formChambre') {
         clearGroup('allee_formChambre');
         document.getElementById('numpad_empl_formChambre')._reset();
@@ -6483,7 +6496,7 @@ function lireLocaux(fid) {
     const cote = getSelectedValue('cote_' + fid);
     if (cote) champs['Côté'] = cote;
     const checks = [[getSelectedValue('nom_' + fid), 'Veuillez saisir votre nom.']];
-    if (LOCAUX_FORMS[fid].cotes) checks.push([cote, 'Veuillez choisir Hommes ou Femmes.']);
+    if (LOCAUX_FORMS[fid].cotes) checks.push([cote, 'Veuillez choisir ' + LOCAUX_FORMS[fid].cotes.join(', ').replace(/, ([^,]*)$/, ' ou $1') + '.']);
     if (LOCAUX_FORMS[fid].probs) checks.push([prob, 'Veuillez choisir le problème.']);
     if (fid === 'formChambre') {
         champs['Allées'] = getSelectedValue('allee_formChambre');
@@ -9744,6 +9757,7 @@ function bnnEnvoyer() {
 
 // ===== [INVENTAIRE EPI] (InventaireEpi.gs, code revérifié par le serveur à chaque appel) =====
 let invCodeSession = '', invLignes = [];
+let invQui = ''; // [PIN] agent identifié par son code PIN (auteur automatique)
 function invOuvrirEcran() {
     document.getElementById('invRecherche').value = '';
     if (invCodeSession) { invAppel('invOuvrir', []); return; }
@@ -9763,13 +9777,18 @@ function invAppel(fonction, args, apres) {
         .withSuccessHandler(res => {
             hideLoading();
             if (!res || !res.success) {
-                if (res && res.motDePasse) { invCodeSession = ''; invOuvrirEcran(); }
+                if (res && res.motDePasse) { invCodeSession = ''; invQui = ''; invOuvrirEcran(); }
                 showError((res && res.error) || 'Opération impossible.');
                 return;
             }
             document.getElementById('invVerrou').style.display = 'none';
             document.getElementById('invContenu').style.display = '';
             invLignes = res.lignes || [];
+            if (res.qui !== undefined) invQui = res.qui || '';
+            const qg = document.getElementById('invQuiChoix');
+            if (qg) qg.style.display = invQui ? 'none' : '';
+            const qb = document.getElementById('invQuiBandeau');
+            if (qb) { qb.style.display = invQui ? '' : 'none'; qb.textContent = '👤 Inventaire fait par ' + invQui; }
             invAfficher();
             invMouvementsAfficher(res.mouvements || []);
             if (apres) apres(res);
@@ -9826,7 +9845,7 @@ async function invValiderEcran() {
         comptes.push({ article: l.article, compte: c, seuil: s });
     });
     if (!comptes.length) { showError('Aucun comptage ni seuil modifié.'); return; }
-    const nom = getSelectedValue('nom_formInvEpi');
+    const nom = invQui || getSelectedValue('nom_formInvEpi'); // [PIN] agent identifié
     if (!requireFields([[nom, 'Indiquer qui a fait l\'inventaire.']])) return;
     const ok = await askConfirm(nbComptes ? 'Valider l\'inventaire (' + nbComptes + ' article(s) compté(s)) ? Le stock prend les quantités comptées et le récapitulatif part par mail.'
                                           : 'Enregistrer les seuils modifiés ?', { title: 'Inventaire EPI', okLabel: 'Valider', danger: false });
@@ -9842,7 +9861,7 @@ async function invValiderEcran() {
 function invEntreeEcran() {
     const art = document.getElementById('invEntArticle').value, qte = document.getElementById('invEntQte').value.trim();
     if (!requireFields([[art, 'Choisir l\'article.'], [qte, 'Saisir la quantité.']])) return;
-    invAppel('invEntree', [art, qte, document.getElementById('invEntCom').value.trim(), getSelectedValue('nom_formInvEpi') || ''], () => {
+    invAppel('invEntree', [art, qte, document.getElementById('invEntCom').value.trim(), invQui || getSelectedValue('nom_formInvEpi') || ''], () => {
         document.getElementById('invEntQte').value = ''; document.getElementById('invEntCom').value = '';
         showToast('Mouvement enregistré', 'success');
     });
