@@ -50,7 +50,9 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     },
     colis: { listerColisFragiles: 'cf_lister', enregistrerColisFragiles: 'cf_enregistrer' },
     // [ENTRETIEN] tâches des agents d'entretien : tout en direct (pas de version Apps Script)
-    entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier' }
+    entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier' },
+    // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
+    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine' }
   };
   var routeSb = {};
   if (SB && SB.url && SB.cle) {
@@ -152,7 +154,8 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     remontees: ['remontees'],
     stockage: ['stockage'],
     colis: ['stockage'],
-    entretien: ['entretien_executions', 'remontees']
+    entretien: ['entretien_executions', 'remontees'],
+    chargement: ['chg_voyages', 'chg_journees', 'gares_attributions', 'portes_attributions']
   };
   // Modules de synchro de l'appli touchés par un changement (payload Supabase)
   var CIBLES = {
@@ -176,9 +179,10 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
       if (!p || p.table === 'entretien_executions') return ['entretien'];
       var f = ((p.new || {}).form) || ((p.old || {}).form);
       return (f === undefined || Number(f) === 11) ? ['entretien'] : [];
-    }
+    },
+    chargement: function () { return ['chargement']; }
   };
-  var SYNCHROS = { gares: ['gares'], remontees: [], stockage: ['tournees', 'anomalie', 'nettoyage', 'pointages'], colis: ['colis'], entretien: ['entretien'] };
+  var SYNCHROS = { gares: ['gares'], remontees: [], stockage: ['tournees', 'anomalie', 'nettoyage', 'pointages'], colis: ['colis'], entretien: ['entretien'], chargement: ['chargement'] };
   // Action directe : remontées → relecture immédiate (sinon toutes les 15 s)
   var ACTIONS = {
     remontees: function () { if (typeof window.rafraichirRemontees === 'function') { try { window.rafraichirRemontees(); } catch (e) {} } }
@@ -3275,6 +3279,9 @@ html.mc-sombre .ent-pill.ent-qui { background: #33302a; color: var(--primary); }
 .ent-btn.annuler { min-height: 44px; font-size: 14px; background: transparent; border: 2px solid var(--line); color: var(--text-muted); }
 .ent-vide { padding: 16px; text-align: center; color: var(--text-muted); font-style: italic; }
 .ent-filtres { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ent-dates { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; font-weight: 700; } /* [ENTRETIEN DATES] */
+.ent-dates label { display: flex; align-items: center; gap: 6px; }
+.ent-dates input { min-height: 48px; border: 2px solid var(--line); border-radius: 10px; padding: 0 10px; font: inherit; background: var(--bg-card); color: var(--dark); }
 .ent-chip { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--line); background: #fff; color: var(--secondary); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 .ent-chip.on { border-color: var(--secondary); background: var(--secondary); color: #fff; }
 .ent-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 6px 0 10px; }
@@ -4480,6 +4487,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                 <div class="ent-titre" style="margin-top:0">Agents<button type="button" onclick="entEditionAgents(true)">✏️ Modifier les agents</button></div>
                 <div id="entAgentsEdition" style="display:none"></div>
                 <div class="ent-filtres" id="entSuiviPeriodes"></div>
+                <div class="ent-dates" id="entSuiviDates" style="display:none"><label>Du <input type="date" id="entDu"></label><label>au <input type="date" id="entAu"></label><button type="button" class="ent-btn" onclick="entAppliquerDates()">Afficher</button></div>
                 <div class="ent-filtres" id="entSuiviAgents"></div>
                 <div class="ent-kpis" id="entSuiviKpis"></div>
                 <div class="ent-parag" id="entSuiviTemps"></div>
@@ -8417,11 +8425,15 @@ function entTraiterUrgence_(id, u, ident) {
 }
 
 // ----- Écran « Suivi » -----
-const ENT_PERIODES = [['jour', 'Aujourd\'hui'], ['semaine', 'Cette semaine'], ['semaine_prec', 'Semaine dernière'], ['mois', 'Ce mois'], ['mois_prec', 'Mois dernier']];
+const ENT_PERIODES = [['jour', 'Aujourd\'hui'], ['semaine', 'Cette semaine'], ['semaine_prec', 'Semaine dernière'], ['mois', 'Ce mois'], ['mois_prec', 'Mois dernier'], ['dates', 'Du… au…']];
+// [ENTRETIEN DATES] période libre « Du… au… » (2 mois maximum, limite de la base)
+let entDatesDu = '', entDatesAu = '';
+const ENT_DATES_MAX = 62;
 const ENT_FILTRES = [['tous', 'Tout'], ['retard', 'En retard'], ['en_cours', 'En cours'], ['a_faire', 'À faire'], ['fait', 'Faites'], ['non_fait', 'Non faites']];
 function entIso_(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function entBornes_(p) {
     const j = new Date(); j.setHours(12, 0, 0, 0);
+    if (p === 'dates' && entDatesDu && entDatesAu) return [new Date(entDatesDu + 'T12:00:00'), new Date(entDatesAu + 'T12:00:00')];
     const lundi = new Date(j); lundi.setDate(j.getDate() - ((j.getDay() + 6) % 7));
     if (p === 'jour') return [j, j];
     if (p === 'semaine' || p === 'semaine_prec') {
@@ -8453,11 +8465,30 @@ function entChargerSuivi(silencieux) {
         .entSuivi(entIso_(b[0]), entIso_(b[1]));
 }
 
+function entAppliquerDates() { // [ENTRETIEN DATES]
+    const du = document.getElementById('entDu').value, au = document.getElementById('entAu').value;
+    if (!du || !au) { showError('Choisissez les deux dates.'); return; }
+    if (au < du) { showError('La date de fin est avant la date de début.'); return; }
+    if ((new Date(au + 'T12:00:00') - new Date(du + 'T12:00:00')) / 864e5 > ENT_DATES_MAX) { showError('Période trop longue : 2 mois maximum.'); return; }
+    entDatesDu = du; entDatesAu = au; entSuiviPeriode = 'dates';
+    entChargerSuivi(false);
+}
+
 function entRendreSuivi_() {
     const r = entSuiviDonnees;
     if (!r) return;
     const agents = r.agents || [];
-    entChips_('entSuiviPeriodes', ENT_PERIODES, entSuiviPeriode, v => { entSuiviPeriode = v; entChargerSuivi(false); });
+    entChips_('entSuiviPeriodes', ENT_PERIODES, entSuiviPeriode, v => {
+        if (v === 'dates') { // [ENTRETIEN DATES] affiche les champs, la période actuelle sert de point de départ
+            const b = entBornes_(entSuiviPeriode);
+            if (!entDatesDu) { entDatesDu = entIso_(b[0]); entDatesAu = entIso_(b[1]); }
+            entSuiviPeriode = 'dates'; entRendreSuivi_(); return;
+        }
+        entSuiviPeriode = v; entChargerSuivi(false);
+    });
+    const zd = document.getElementById('entSuiviDates');
+    zd.style.display = entSuiviPeriode === 'dates' ? 'flex' : 'none';
+    if (entSuiviPeriode === 'dates') { document.getElementById('entDu').value = entDatesDu; document.getElementById('entAu').value = entDatesAu; }
     entChips_('entSuiviAgents', [[0, 'Tous les agents']].concat(agents.map(a => [a.num, a.nom])), entSuiviAgent, v => { entSuiviAgent = Number(v); entRendreSuivi_(); });
     entChips_('entSuiviStatuts', ENT_FILTRES, entSuiviStatut, v => { entSuiviStatut = v; entRendreSuivi_(); });
 
