@@ -12922,10 +12922,10 @@ function gaRendu() {
     document.getElementById('gaSatEtat').textContent = satNiv[1];
     const pc = n => satTotal ? Math.round(n / satTotal * 100) : 0;
     const segs = [
-        ['exp',  '#2a8c8c', 'Export (76…)', rep.exp,  toursExp.size + ' tournée' + (toursExp.size > 1 ? 's' : '')],
+        ['exp',  '#2a8c8c', 'Export', rep.exp,  toursExp.size + ' tournée' + (toursExp.size > 1 ? 's' : '')],
         ['tou',  '#b8a57a', 'Tournées du jour', rep.tou, toursAutres.size + ' tournée' + (toursAutres.size > 1 ? 's' : '')],
         ['flux', '#8a63c4', 'FLUX', rep.flux, ''],
-        ['bloc', '#d9773a', 'Blocages', rep.bloc, Object.keys(motifsBloc).sort((x, y) => motifsBloc[y] - motifsBloc[x]).map(m => m + ' ' + motifsBloc[m]).join(', ')]
+        ['bloc', '#d9773a', 'Blocages', rep.bloc, '']
     ];
     document.getElementById('gaSatBarre').innerHTML = segs.map(x => '<i style="width:' + (satTotal ? x[3] / satTotal * 100 : 0) + '%;background:' + x[1] + '" title="' + gaEsc(x[2]) + '"></i>').join('');
     document.getElementById('gaSatLib').textContent = satLibres + ' libre' + (satLibres > 1 ? 's' : '') + ' / ' + satTotal + ' gares';
