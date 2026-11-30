@@ -2247,6 +2247,7 @@ body { background: var(--page); padding: 0; }
 .ga-kpi { background: #fff; border: 1px solid #e4dccb; border-radius: 12px; padding: 8px 12px; min-width: 118px; }
 .ga-kpi b { display: block; font-size: 22px; color: #8c7a5a; }
 .ga-kpi span { font-size: 11px; text-transform: uppercase; color: #777; }
+#gaKExportLib, #gaKBlocLib { display: block; max-width: 230px; line-height: 1.35; } /* [EXPORT] [BLOCAGES] libellés détaillés */
 /* [SATURATION] taux d'occupation des gares : couleur --satC posée par gaRendu() (vert / orange / rouge) */
 .ga-sat { background: #fff; border: 1px solid #e4dccb; border-left: 6px solid var(--satC, #3f8f4a); border-radius: 12px; padding: 8px 12px; min-width: 200px; }
 .ga-sat-haut { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -3666,8 +3667,9 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                 <div class="ga-kpi"><b id="gaKC2">–</b><span>Libres chambre 2</span></div>
                 <div class="ga-kpi"><b id="gaKAttr">–</b><span>Gares attribuées</span></div>
                 <div class="ga-kpi"><b id="gaKSup">–</b><span>Supports placés</span></div>
-                <div class="ga-kpi"><b id="gaKUsage">–</b><span>Flux / récep. / conso / don</span></div>
-                <div class="ga-kpi"><b id="gaKExc">–</b><span>Autres blocages</span></div>
+                <div class="ga-kpi"><b id="gaKExport">–</b><span id="gaKExportLib">Tournées export (76…)</span></div>
+                <div class="ga-kpi"><b id="gaKFlux">–</b><span>Gares FLUX</span></div>
+                <div class="ga-kpi"><b id="gaKBloc">–</b><span id="gaKBlocLib">Gares bloquées</span></div>
             </div>
             <div class="ga-scroll" id="gaScroll">
                 <div class="ga-feuille">
@@ -12887,8 +12889,23 @@ function gaRendu() {
     document.getElementById('gaKC2').textContent = libres(47, 90);
     document.getElementById('gaKAttr').textContent = Object.keys(gaPlan.attr).length;
     document.getElementById('gaKSup').textContent = Object.keys(gaPlan.attr).reduce((x, g) => x + gaTotalGare(+g), 0);
-    document.getElementById('gaKUsage').textContent = cles.filter(g => gaPlan.bloc[g].usage).length;
-    document.getElementById('gaKExc').textContent = cles.filter(g => !gaPlan.bloc[g].usage).length;
+    // [EXPORT] tournées dont le n° commence par 76 (gares + portes rouges), gares et supports correspondants
+    const exp = gaToutesTournees().filter(t => /^76/.test(String(t).trim()));
+    const expGares = new Set(), expSup = exp.reduce((x, t) => {
+        gaGaresDeTournee(t).forEach(g => expGares.add(g));
+        return x + gaTotalTournee(t) + gaPortesDeTournee(t).reduce((y, p) => y + (gaPortes()[p] || []).filter(o => o.t === t).reduce((z, o) => z + (Number(o.s) || 0), 0), 0);
+    }, 0);
+    document.getElementById('gaKExport').textContent = exp.length;
+    document.getElementById('gaKExportLib').textContent = 'Export (76…) · ' + expGares.size + ' gare' + (expGares.size > 1 ? 's' : '') + ' · ' + expSup + ' sup.';
+    // [FLUX] gares bloquées pour le FLUX ; [BLOCAGES] toutes les autres gares bloquées (réception, conso, don, contrôle…)
+    const nbFlux = cles.filter(g => gaPlan.bloc[g].motif === 'FLUX').length;
+    const autresBloc = cles.filter(g => gaPlan.bloc[g].motif !== 'FLUX');
+    document.getElementById('gaKFlux').textContent = nbFlux;
+    document.getElementById('gaKBloc').textContent = autresBloc.length;
+    const parMotif = {};
+    autresBloc.forEach(g => { const m = gaPlan.bloc[g].motif || 'Autre'; parMotif[m] = (parMotif[m] || 0) + 1; });
+    const detail = Object.keys(parMotif).sort((a, b) => parMotif[b] - parMotif[a]).map(m => m + ' ' + parMotif[m]);
+    document.getElementById('gaKBlocLib').textContent = 'Blocages (hors FLUX)' + (detail.length ? ' · ' + detail.join(', ') : '');
     // [SATURATION] gares utilisables (hors indisponibles et occasionnelles 87–90) ; occupée = attribuée ou bloquée
     let satTotal = 0, satLibres = 0;
     for (let g = 1; g <= 90; g++) {
