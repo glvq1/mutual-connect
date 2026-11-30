@@ -2247,14 +2247,21 @@ body { background: var(--page); padding: 0; }
 .ga-kpi { background: #fff; border: 1px solid #e4dccb; border-radius: 12px; padding: 8px 12px; min-width: 118px; }
 .ga-kpi b { display: block; font-size: 22px; color: #8c7a5a; }
 .ga-kpi span { font-size: 11px; text-transform: uppercase; color: #777; }
-#gaKExportLib, #gaKBlocLib { display: block; max-width: 230px; line-height: 1.35; } /* [EXPORT] [BLOCAGES] libellés détaillés */
 /* [SATURATION] taux d'occupation des gares : couleur --satC posée par gaRendu() (vert / orange / rouge) */
 .ga-sat { background: #fff; border: 1px solid #e4dccb; border-left: 6px solid var(--satC, #3f8f4a); border-radius: 12px; padding: 8px 12px; min-width: 200px; }
 .ga-sat-haut { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .ga-sat-haut b { font-size: 22px; color: var(--satC, #3f8f4a); }
 .ga-sat-etat { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--satC, #3f8f4a); }
 .ga-sat-barre { height: 8px; background: #efe9dc; border-radius: 4px; overflow: hidden; margin: 6px 0 4px; }
-.ga-sat-barre i { display: block; height: 100%; width: 0; background: var(--satC, #3f8f4a); transition: width .3s, background .3s; }
+.ga-sat { min-width: 250px; }
+.ga-sat-barre { display: flex; height: 12px; }
+.ga-sat-barre i { display: block; height: 100%; width: 0; transition: width .3s; }
+/* [SATURATION] répartition des gares occupées : export (76…), autres tournées, FLUX, blocages */
+.ga-sat-legende { display: grid; grid-template-columns: auto 1fr auto; column-gap: 8px; row-gap: 3px; margin-top: 8px; font-size: 12px; color: #555; align-items: center; }
+.ga-sat-legende .pt { width: 10px; height: 10px; border-radius: 3px; }
+.ga-sat-legende b { font-size: 12px; color: #3a3a3a; text-align: right; white-space: nowrap; }
+.ga-sat-legende small { grid-column: 2 / 4; font-size: 11px; color: #888; margin-top: -2px; }
+.ga-sat-libre { background: transparent; }
 .ga-sat-lib { font-size: 11px; text-transform: uppercase; color: #777; }
 .ga-scroll { overflow: auto; height: calc(100vh - 170px); min-height: 420px; margin: 0 -6px 16px; padding: 6px;
     touch-action: none; cursor: grab; border-radius: 12px; background: #ece6d8; overscroll-behavior: contain; -webkit-user-select: none; user-select: none; }
@@ -2955,6 +2962,8 @@ html.mc-sombre .ga-kpi span { color: #acacac; }
 html.mc-sombre .ga-sat { background: #26231f; border-color: #4e422a; border-left-color: var(--satC, #5fb36a); }
 html.mc-sombre .ga-sat-barre { background: #3a342b; }
 html.mc-sombre .ga-sat-lib { color: #acacac; }
+html.mc-sombre .ga-sat-legende { color: #bebebe; }
+html.mc-sombre .ga-sat-legende b { color: #e0e0e0; }
 html.mc-sombre .ga-aide-trace { color: #c3b6a1; }
 html.mc-sombre .ga-card { background: #26231f; border: 1px solid #4e422a; }
 html.mc-sombre .ga-card h2 { color: #c3b6a1; }
@@ -3660,16 +3669,14 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="ga-kpis">
                 <div class="ga-sat" id="gaSat">
                     <div class="ga-sat-haut"><b id="gaSatPct">–</b><span class="ga-sat-etat" id="gaSatEtat"></span></div>
-                    <div class="ga-sat-barre"><i id="gaSatBarre"></i></div>
+                    <div class="ga-sat-barre" id="gaSatBarre"></div>
                     <span class="ga-sat-lib" id="gaSatLib">Taux de saturation</span>
+                    <div class="ga-sat-legende" id="gaSatLegende"></div>
                 </div>
                 <div class="ga-kpi"><b id="gaKC1">–</b><span>Libres chambre 1</span></div>
                 <div class="ga-kpi"><b id="gaKC2">–</b><span>Libres chambre 2</span></div>
                 <div class="ga-kpi"><b id="gaKAttr">–</b><span>Gares attribuées</span></div>
                 <div class="ga-kpi"><b id="gaKSup">–</b><span>Supports placés</span></div>
-                <div class="ga-kpi"><b id="gaKExport">–</b><span id="gaKExportLib">Tournées export (76…)</span></div>
-                <div class="ga-kpi"><b id="gaKFlux">–</b><span>Gares FLUX</span></div>
-                <div class="ga-kpi"><b id="gaKBloc">–</b><span id="gaKBlocLib">Gares bloquées</span></div>
             </div>
             <div class="ga-scroll" id="gaScroll">
                 <div class="ga-feuille">
@@ -12889,38 +12896,43 @@ function gaRendu() {
     document.getElementById('gaKC2').textContent = libres(47, 90);
     document.getElementById('gaKAttr').textContent = Object.keys(gaPlan.attr).length;
     document.getElementById('gaKSup').textContent = Object.keys(gaPlan.attr).reduce((x, g) => x + gaTotalGare(+g), 0);
-    // [EXPORT] tournées dont le n° commence par 76 (gares + portes rouges), gares et supports correspondants
-    const exp = gaToutesTournees().filter(t => /^76/.test(String(t).trim()));
-    const expGares = new Set(), expSup = exp.reduce((x, t) => {
-        gaGaresDeTournee(t).forEach(g => expGares.add(g));
-        return x + gaTotalTournee(t) + gaPortesDeTournee(t).reduce((y, p) => y + (gaPortes()[p] || []).filter(o => o.t === t).reduce((z, o) => z + (Number(o.s) || 0), 0), 0);
-    }, 0);
-    document.getElementById('gaKExport').textContent = exp.length;
-    document.getElementById('gaKExportLib').textContent = 'Export (76…) · ' + expGares.size + ' gare' + (expGares.size > 1 ? 's' : '') + ' · ' + expSup + ' sup.';
-    // [FLUX] gares bloquées pour le FLUX ; [BLOCAGES] toutes les autres gares bloquées (réception, conso, don, contrôle…)
-    const nbFlux = cles.filter(g => gaPlan.bloc[g].motif === 'FLUX').length;
-    const autresBloc = cles.filter(g => gaPlan.bloc[g].motif !== 'FLUX');
-    document.getElementById('gaKFlux').textContent = nbFlux;
-    document.getElementById('gaKBloc').textContent = autresBloc.length;
-    const parMotif = {};
-    autresBloc.forEach(g => { const m = gaPlan.bloc[g].motif || 'Autre'; parMotif[m] = (parMotif[m] || 0) + 1; });
-    const detail = Object.keys(parMotif).sort((a, b) => parMotif[b] - parMotif[a]).map(m => m + ' ' + parMotif[m]);
-    document.getElementById('gaKBlocLib').textContent = 'Blocages (hors FLUX)' + (detail.length ? ' · ' + detail.join(', ') : '');
     // [SATURATION] gares utilisables (hors indisponibles et occasionnelles 87–90) ; occupée = attribuée ou bloquée
+    // [SATURATION] répartition : export (tournée 76…), autres tournées, FLUX, blocages (autres motifs), libres
     let satTotal = 0, satLibres = 0;
+    const rep = { exp: 0, tou: 0, flux: 0, bloc: 0 }, toursExp = new Set(), toursAutres = new Set(), motifsBloc = {};
     for (let g = 1; g <= 90; g++) {
         const r = gaRef(g);
         if (r.indispo || r.occasionnelle) continue;
         satTotal++;
-        if (!gaPlan.bloc[g] && !gaPlan.attr[g]) satLibres++;
+        const b = gaPlan.bloc[g];
+        if (b) {
+            if (b.motif === 'FLUX') rep.flux++;
+            else { rep.bloc++; motifsBloc[b.motif || 'Autre'] = (motifsBloc[b.motif || 'Autre'] || 0) + 1; }
+        } else if (gaPlan.attr[g]) {
+            const ts = gaTourneesGare(g).map(o => String(o.t).trim());
+            // gare partagée : comptée en export dès qu'une tournée export y est garée
+            if (ts.some(t => /^76/.test(t))) rep.exp++; else rep.tou++;
+            ts.forEach(t => (/^76/.test(t) ? toursExp : toursAutres).add(t));
+        } else satLibres++;
     }
     const satPct = satTotal ? Math.round((satTotal - satLibres) / satTotal * 100) : 0;
     const satNiv = satPct >= GA_SAT_SATURE ? ['#c0392b', 'Saturé'] : satPct >= GA_SAT_TENDU ? ['#e08a1e', 'Tendu'] : ['#3f8f4a', 'Fluide'];
     document.getElementById('gaSat').style.setProperty('--satC', satNiv[0]);
     document.getElementById('gaSatPct').textContent = satPct + ' %';
     document.getElementById('gaSatEtat').textContent = satNiv[1];
-    document.getElementById('gaSatBarre').style.width = satPct + '%';
-    document.getElementById('gaSatLib').textContent = satLibres + ' libres / ' + satTotal + ' gares';
+    const pc = n => satTotal ? Math.round(n / satTotal * 100) : 0;
+    const segs = [
+        ['exp',  '#2a8c8c', 'Export (76…)', rep.exp,  toursExp.size + ' tournée' + (toursExp.size > 1 ? 's' : '')],
+        ['tou',  '#b8a57a', 'Autres tournées', rep.tou, toursAutres.size + ' tournée' + (toursAutres.size > 1 ? 's' : '')],
+        ['flux', '#8a63c4', 'FLUX', rep.flux, ''],
+        ['bloc', '#d9773a', 'Blocages', rep.bloc, Object.keys(motifsBloc).sort((x, y) => motifsBloc[y] - motifsBloc[x]).map(m => m + ' ' + motifsBloc[m]).join(', ')]
+    ];
+    document.getElementById('gaSatBarre').innerHTML = segs.map(x => '<i style="width:' + (satTotal ? x[3] / satTotal * 100 : 0) + '%;background:' + x[1] + '" title="' + gaEsc(x[2]) + '"></i>').join('');
+    document.getElementById('gaSatLib').textContent = satLibres + ' libre' + (satLibres > 1 ? 's' : '') + ' / ' + satTotal + ' gares';
+    document.getElementById('gaSatLegende').innerHTML = segs.map(x =>
+        '<span class="pt" style="background:' + x[1] + '"></span><span>' + gaEsc(x[2]) + '</span><b>' + pc(x[3]) + ' % · ' + x[3] + ' g.</b>'
+        + (x[4] && x[3] ? '<small>' + gaEsc(x[4]) + '</small>' : '')).join('')
+        + '<span class="pt" style="background:#efe9dc;border:1px solid #d8cfbb"></span><span>Libres</span><b>' + pc(satLibres) + ' % · ' + satLibres + ' g.</b>';
     gaImpMajBouton();
 }
 
