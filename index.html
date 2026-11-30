@@ -665,6 +665,45 @@ body {
 .be-done-text { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .be-done-text .be-link { flex: none; }
 
+/* ===== [HISTORIQUE] HISTORIQUE DES BONS ET RECHERCHE PALETTES ISO ===== */
+.hx-recherche { background: #fff; border: 2px solid var(--border-color); border-radius: var(--radius); padding: 16px; margin-bottom: 18px; }
+.hx-input { width: 100%; box-sizing: border-box; height: var(--touch-min); padding: 0 14px; border: 2px solid #ddd; border-radius: 8px; font-size: 17px; font-family: inherit; background: #fff; }
+.hx-dates { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.hx-dates > div { flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; }
+.hx-dates span { font-size: 13px; font-weight: 700; color: #777; }
+.hx-dates input { height: 52px; padding: 0 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; font-family: inherit; background: #fff; }
+.hx-boutons { display: flex; gap: 10px; margin-top: 12px; }
+.hx-boutons .btn-reset, .hx-boutons .btn-submit { margin: 0; flex: 1; }
+.hx-boutons .btn-submit { flex: 2; }
+.hx-titre-jour { font-size: 16px; font-weight: 700; color: var(--dark); margin: 6px 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); scroll-margin-top: 12px; }
+.hx-compte { font-size: 14px; font-weight: 600; color: var(--secondary); margin: 14px 0 10px; }
+.hx-carte { display: block; width: 100%; text-align: left; box-sizing: border-box; background: #fff; border: 2px solid var(--border-color); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; font-family: inherit; color: var(--dark); }
+.hx-carte-iso { cursor: pointer; touch-action: manipulation; }
+.hx-carte-iso:active { border-color: var(--primary); }
+.hx-carte-tete { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.hx-num { font-size: 17px; font-weight: 800; color: var(--dark); }
+.hx-mvt { font-size: 13px; font-weight: 700; color: var(--secondary); background: #f3ead7; border-radius: 20px; padding: 3px 10px; }
+.hx-date { margin-left: auto; font-size: 14px; font-weight: 600; color: #777; }
+.hx-ligne { display: flex; gap: 10px; font-size: 14px; padding: 3px 0; }
+.hx-ligne span { flex: 0 0 130px; color: #888; }
+.hx-ligne b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hx-sup { letter-spacing: .5px; }
+.hx-puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.hx-puce { font-size: 13px; background: #faf8f3; border: 1px solid #e8e1d0; border-radius: 6px; padding: 4px 8px; }
+.hx-obs { font-size: 13px; color: #777; font-style: italic; margin-top: 6px; }
+.hx-pied { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12.5px; color: #999; }
+.hx-voir { font-weight: 700; color: var(--secondary); font-size: 14px; }
+.hx-btn-pdf { min-height: 52px; padding: 0 18px; border: 2px solid var(--primary); border-radius: 10px; background: #fff; color: var(--secondary); font-size: 15px; font-weight: 700; font-family: inherit; cursor: pointer; touch-action: manipulation; }
+.hx-btn-pdf:disabled { opacity: .5; cursor: default; }
+.hx-carte mark { background: #f6dc8c; color: inherit; border-radius: 3px; padding: 0 2px; }
+button.be-link { font-size: 16px; font-family: inherit; cursor: pointer; }
+html.mc-sombre .hx-recherche, html.mc-sombre .hx-carte { background: #26231f; border-color: #333333; color: var(--dark); }
+html.mc-sombre .hx-input, html.mc-sombre .hx-dates input { background: #1d1b18; border-color: #413d30; color: var(--dark); }
+html.mc-sombre .hx-mvt { background: #3a3326; }
+html.mc-sombre .hx-puce { background: #1d1b18; border-color: #413d30; }
+html.mc-sombre .hx-btn-pdf { background: #26231f; }
+html.mc-sombre .hx-carte mark { background: #6b5a2a; }
+
 /* ===== [NOUVEAU] BON D'EMBALLAGES – FORMULAIRE NATIF ===== */
 .bn-carte { background: #fff; border: 2px solid var(--border-color); border-radius: var(--radius); margin-bottom: 14px; display: flex; flex-wrap: wrap; }
 .bn-col { box-sizing: border-box; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
@@ -4110,6 +4149,13 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                         <div class="menu-card-description">Remplir le bon au stylet et l'enregistrer en PDF</div>
                     </div>
                 </div>
+                <div class="menu-card" onclick="showForm('formBonsHisto')">
+                    <div class="menu-card-icon">🗂️</div>
+                    <div class="menu-card-text">
+                        <div class="menu-card-title">Historique des bons</div>
+                        <div class="menu-card-description">Retrouver un bon d'emballages et ouvrir son PDF, sans accès au Drive</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -4147,6 +4193,21 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div id="formRollsIsoHisto" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📅</div><div class="form-title">Palettes iso – historique</div></div>
+            <!-- [HISTORIQUE] Recherche sur toutes les dates (remplace le lien Google Sheets) -->
+            <div class="hx-recherche">
+                <label class="field-label" for="riRchTexte">Rechercher une palette, un client, une tournée</label>
+                <input type="search" id="riRchTexte" class="hx-input" autocomplete="off" placeholder="Ex : 1234, n° client, n° de tournée…" onkeydown="if(event.key==='Enter'){event.preventDefault();riRechercher();}">
+                <div class="hx-dates">
+                    <div><span>Du</span><input type="date" id="riRchDu"></div>
+                    <div><span>Au</span><input type="date" id="riRchAu"></div>
+                </div>
+                <div class="hx-boutons">
+                    <button type="button" class="btn-reset" onclick="riRechercheEffacer()">Effacer</button>
+                    <button type="button" class="btn-submit" onclick="riRechercher()">🔎 Rechercher</button>
+                </div>
+                <div id="riRchResultats"></div>
+            </div>
+            <div class="hx-titre-jour">Consulter et corriger une journée</div>
             <div class="form-group">
                 <label class="field-label">Date</label>
                 <div class="ri-date-nav">
@@ -4160,7 +4221,6 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <button class="btn-add-row" onclick="riAjouterTourneeDate()">➕ Ajouter une tournée à cette date</button>
             <!-- [ISO] Bouton « Renvoyer la journée corrigée » retiré : le mail corrigé part à chaque modification / suppression -->
             <div class="ri-destinataire" id="riDestinataire"></div>
-            <a class="ri-lien-sheet inactif" id="riLienSheet" href="#" target="_blank" rel="noopener">📊 Ouvrir le Google Sheets</a>
         </div>
 
         <!-- ===== [NOUVEAU] BON D'EMBALLAGES ===== -->
@@ -4236,9 +4296,27 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <button class="btn-submit" onclick="beValider()">✓ Vérifier et enregistrer</button>
             <button class="btn-reset" onclick="beToutEffacer()">🔄 Effacer le bon</button>
             <div class="be-links">
-                <a class="be-link be-inactif" id="beLienDossier" href="#" target="_blank" rel="noopener">📂 Dossier « Emballages »</a>
-                <a class="be-link be-inactif" id="beLienRegistre" href="#" target="_blank" rel="noopener">📊 Registre des bons (Google Sheets)</a>
+                <button type="button" class="be-link" onclick="showForm('formBonsHisto')">🗂️ Historique des bons</button>
             </div>
+        </div>
+
+        <!-- ===== [HISTORIQUE] HISTORIQUE DES BONS D'EMBALLAGES (sans accès au Drive) ===== -->
+        <div id="formBonsHisto" class="form-section">
+            <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
+            <div class="form-header"><div class="form-icon">🗂️</div><div class="form-title">Historique des bons</div></div>
+            <div class="hx-recherche">
+                <label class="field-label" for="bhTexte">Rechercher</label>
+                <input type="search" id="bhTexte" class="hx-input" autocomplete="off" placeholder="N° de bon, transporteur, lettre de voiture, n° de support…" onkeydown="if(event.key==='Enter'){event.preventDefault();bhRechercher();}">
+                <div class="hx-dates">
+                    <div><span>Du</span><input type="date" id="bhDu"></div>
+                    <div><span>Au</span><input type="date" id="bhAu"></div>
+                </div>
+                <div class="hx-boutons">
+                    <button type="button" class="btn-reset" onclick="bhEffacer()">Effacer</button>
+                    <button type="button" class="btn-submit" onclick="bhRechercher()">🔎 Rechercher</button>
+                </div>
+            </div>
+            <div id="bhResultats"></div>
         </div>
 
         <!-- ===== GESTION DES REMONTÉES ===== -->
@@ -5223,7 +5301,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="be-dialog" role="dialog" aria-modal="true" aria-labelledby="beApercuTitre">
                 <h3 id="beApercuTitre">Vérifier le bon</h3>
                 <div class="be-recap" id="beApercuRecap"></div>
-                <p>Le bon sera ajouté au registre des bons d'emballages (Google Sheets), enregistré en PDF dans le dossier « Emballages » et envoyé par mail. Le numéro définitif est attribué à l'enregistrement.</p>
+                <p>Le bon sera ajouté à l'historique des bons, enregistré en PDF et envoyé par mail. Le numéro définitif est attribué à l'enregistrement.</p>
                 <div class="be-actions">
                     <button type="button" class="btn-reset" style="width:auto;padding:0 24px;margin:0;" onclick="beFermer('beApercu')">Retour au bon</button>
                     <button type="button" class="btn-add-row" style="width:auto;padding:0 28px;margin:0;" id="beBtnEnregistrer" onclick="beEnregistrer()">💾 Enregistrer le bon</button>
@@ -5236,9 +5314,9 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="be-dialog" role="dialog" aria-modal="true" aria-labelledby="beFiniTitre" style="max-width:720px;">
                 <h3 id="beFiniTitre">Bon enregistré</h3>
                 <div class="be-done-text">
-                    <p>Les informations du bon sont reportées dans le registre des bons d'emballages.</p>
-                    <a class="be-link" id="beFiniLien" href="#" target="_blank" rel="noopener">📊 Ouvrir le registre (Google Sheets)</a>
-                    <a class="be-link be-inactif" id="beFiniPdf" href="#" target="_blank" rel="noopener">📄 Ouvrir le PDF du bon</a>
+                    <p>Le bon est consultable à tout moment dans l'historique des bons.</p>
+                    <button type="button" class="be-link" id="beFiniLien" onclick="beFermer('beFini'); showForm('formBonsHisto')">🗂️ Historique des bons</button>
+                    <button type="button" class="be-link be-inactif" id="beFiniPdf">📄 Ouvrir le PDF du bon</button>
                     <p id="beFiniMail"></p>
                 </div>
                 <div class="be-actions">
@@ -8559,7 +8637,7 @@ const FORM_TO_BLOC = {
     formAnomalie: 'menuGV', form5: 'menuGV', formRollHorsZone: 'menuGV', formBacCasse: 'menuGV', formTransfertPicking: 'menuGV', formColisFragiles: 'menuGV',
     form2: 'menuTechnique', form6: 'menuTechnique', form4: 'menuTechnique', formEngins: 'menuTechnique',
     form8: 'menuTechnique', form9: 'menuTechnique',
-    formRollsIso: 'menuExpedition', formRollsIsoHisto: 'menuExpedition', formBonEmballage: 'menuExpedition',
+    formRollsIso: 'menuExpedition', formRollsIsoHisto: 'menuExpedition', formBonEmballage: 'menuExpedition', formBonsHisto: 'menuExpedition',
     formPause: 'menuLocaux', formChambre: 'menuLocaux', formToilettes: 'menuLocaux', formVestiaire: 'menuLocaux', formDivers: 'menuLocaux',
     formVetements: 'menuVetements', formVetRep: 'menuVetements', formVetEpi: 'menuVetements', formRefEpi: 'menuVetements', formInvEpi: 'menuVetements',
     formQhse: 'menuQhse', formQhseSuivi: 'menuQhse',
@@ -8620,6 +8698,7 @@ function showForm(formId) {
     if (formId === 'formRollsIso') resetRollsIso();
     if (formId === 'formRollsIsoHisto') riOuvrirHisto();
     if (formId === 'formBonEmballage') beOuvrir();
+    if (formId === 'formBonsHisto') bhOuvrir(); // [HISTORIQUE]
     if (formId === 'formGares') gaOuvrirEcran();
     if (LOCAUX_FORMS[formId]) resetLocaux(formId);
     if (formId === 'formRemontees') {
@@ -9458,15 +9537,13 @@ function riOuvrirHisto() {
     riChargerHisto();
 }
 
+let riDestinataireCharge = false;
 function riChargerLienSheet() {
-    const lien = document.getElementById('riLienSheet');
-    if (!lien.classList.contains('inactif')) return;
+    // [HISTORIQUE] Le lien Google Sheets est remplacé par la recherche dans l'appli : on ne charge plus que le destinataire
+    if (riDestinataireCharge) return;
     google.script.run
         .withSuccessHandler(res => {
-            if (res && res.url) {
-                lien.href = res.url;
-                lien.classList.remove('inactif');
-            }
+            if (res) riDestinataireCharge = true;
             if (res && res.destinataire) {
                 document.getElementById('riDestinataire').textContent = 'Destinataire : ' + res.destinataire;
             }
@@ -10504,9 +10581,6 @@ function beOuvrir() {
             if (!res || !res.success) return;
             beNumero = res.prochainNumero;
             beRendreNumero();
-            const d = document.getElementById('beLienDossier'), r = document.getElementById('beLienRegistre');
-            d.href = res.dossierUrl; d.classList.remove('be-inactif');
-            r.href = res.registreUrl; r.classList.remove('be-inactif');
         })
         .getBonEmballageInfos();
 }
@@ -10651,12 +10725,11 @@ async function beEnregistrer() {
 }
 function beAfficherFini(res) {
     document.getElementById('beFiniTitre').textContent = 'Bon n° ' + res.numero + ' enregistré';
-    const lien = document.getElementById('beFiniLien');
-    lien.href = res.registreUrl || '#';
-    lien.classList.toggle('be-inactif', !res.registreUrl);
+    // [HISTORIQUE] PDF lu par le script : pas besoin d'accès au Drive
     const pdf = document.getElementById('beFiniPdf');
-    pdf.href = res.pdfUrl || '#';
-    pdf.classList.toggle('be-inactif', !res.pdfUrl);
+    const aPdf = !!res.pdfUrl || !!res.dejaEnregistre;
+    pdf.onclick = aPdf ? () => bhOuvrirPdf(res.numero, pdf) : null;
+    pdf.classList.toggle('be-inactif', !aPdf);
     const mail = document.getElementById('beFiniMail');
     mail.style.color = '';
     if (res.dejaEnregistre) {
@@ -10674,6 +10747,199 @@ function beNouveauBon() {
     beFermer('beFini');
     window.scrollTo(0, 0);
 }
+
+// ===== [HISTORIQUE] HISTORIQUE DES BONS ET DES PALETTES ISO, SANS ACCÈS AU DRIVE =====
+// Les données sont lues par le script (Expedition.gs) : aucun compte Google ni partage de fichier nécessaire.
+function hxEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function hxDates(idDu, idAu) {
+    const du = document.getElementById(idDu).value, au = document.getElementById(idAu).value;
+    if (du && au && du > au) { showError('La date « Du » est après la date « Au ».'); return null; }
+    return { du: du, au: au };
+}
+
+// --- Bons d'emballages ---
+let bhCharge = false;
+function bhOuvrir() {
+    if (!bhCharge) bhRechercher(); // 1re ouverture : les 50 derniers bons
+}
+function bhEffacer() {
+    ['bhTexte', 'bhDu', 'bhAu'].forEach(id => { document.getElementById(id).value = ''; });
+    bhRechercher();
+}
+function bhRechercher() {
+    const dates = hxDates('bhDu', 'bhAu');
+    if (!dates) return;
+    const zone = document.getElementById('bhResultats');
+    zone.innerHTML = '<div class="ri-vide">Recherche…</div>';
+    google.script.run
+        .withSuccessHandler(res => {
+            if (!res || !res.success) { zone.innerHTML = ''; showError('Recherche impossible : ' + ((res && res.error) || 'erreur inconnue')); return; }
+            bhCharge = true;
+            bhAfficher(res);
+        })
+        .withFailureHandler(e => { zone.innerHTML = ''; showError('Recherche impossible : ' + e.message); })
+        .rechercherBonsEmballage({ texte: document.getElementById('bhTexte').value.trim(), du: dates.du, au: dates.au });
+}
+function bhAfficher(res) {
+    const zone = document.getElementById('bhResultats');
+    zone.innerHTML = '';
+    if (!res.resultats.length) { zone.innerHTML = '<div class="ri-vide">Aucun bon trouvé.</div>'; return; }
+    const tete = document.createElement('div');
+    tete.className = 'hx-compte';
+    tete.textContent = res.total > res.resultats.length
+        ? res.total + ' bons trouvés · ' + res.resultats.length + ' plus récents affichés (affinez la recherche)'
+        : res.total + ' bon(s) trouvé(s)';
+    zone.appendChild(tete);
+    res.resultats.forEach(b => {
+        const carte = document.createElement('div');
+        carte.className = 'hx-carte';
+        const lv = (b.details.find(d => d[0] === 'N° lettre de voiture') || [])[1] || '';
+        const sup = (b.details.find(d => d[0] === 'Supports isothermes') || [])[1] || '';
+        const obs = (b.details.find(d => d[0] === 'Observations') || [])[1] || '';
+        const mat = b.materiel.map(m => {
+            const q = [m.livre !== '' ? 'livré ' + m.livre : '', m.repris !== '' ? 'repris ' + m.repris : ''].filter(Boolean).join(' · ');
+            return '<span class="hx-puce">' + hxEsc(m.nom) + ' : <b>' + hxEsc(q) + '</b></span>';
+        }).join('');
+        carte.innerHTML = '<div class="hx-carte-tete"><span class="hx-num">N° ' + hxEsc(b.numero) + '</span>'
+            + '<span class="hx-mvt">' + hxEsc(b.mouvement) + '</span><span class="hx-date">' + hxEsc(b.date) + '</span></div>'
+            + '<div class="hx-ligne"><span>Livré par</span><b>' + hxEsc(b.livrePar) + '</b></div>'
+            + (lv ? '<div class="hx-ligne"><span>Lettre de voiture</span><b>' + hxEsc(lv) + '</b></div>' : '')
+            + (b.donneurOrdre ? '<div class="hx-ligne"><span>Donneur d\'ordre</span><b>' + hxEsc(b.donneurOrdre) + '</b></div>' : '')
+            + (b.interDepot ? '<div class="hx-ligne"><span>Inter-dépôt</span><b>' + hxEsc(b.interDepot) + '</b></div>' : '')
+            + (mat ? '<div class="hx-puces">' + mat + '</div>' : '')
+            + (sup ? '<div class="hx-ligne"><span>Supports iso</span><b class="hx-sup">' + hxEsc(sup) + '</b></div>' : '')
+            + (obs ? '<div class="hx-obs">' + hxEsc(obs) + '</div>' : '')
+            + '<div class="hx-pied"><span>' + (b.enregistreLe ? 'Enregistré le ' + hxEsc(b.enregistreLe) : '') + '</span></div>';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hx-btn-pdf';
+        btn.textContent = b.pdfUrl ? '📄 Ouvrir le PDF' : 'Pas de PDF';
+        btn.disabled = !b.pdfUrl;
+        if (b.pdfUrl) btn.onclick = () => bhOuvrirPdf(b.numero, btn);
+        carte.querySelector('.hx-pied').appendChild(btn);
+        zone.appendChild(carte);
+    });
+}
+// PDF envoyé par le script en base64 → fichier téléchargé sur la tablette (le lecteur PDF l'ouvre)
+function bhOuvrirPdf(numero, btn) {
+    if (btn) btn.disabled = true;
+    showLoading();
+    google.script.run
+        .withSuccessHandler(res => {
+            hideLoading();
+            if (btn) btn.disabled = false;
+            if (!res || !res.success) { showError((res && res.error) || 'PDF indisponible.'); return; }
+            try {
+                const bin = atob(res.base64);
+                const octets = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([octets], { type: 'application/pdf' }));
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = res.nom || ('Bon ' + numero + '.pdf');
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                showToast('PDF du bon n° ' + numero + ' téléchargé.', 'success');
+            } catch (e) { showError('Ouverture du PDF impossible : ' + e.message); }
+        })
+        .withFailureHandler(e => { hideLoading(); if (btn) btn.disabled = false; showError('PDF indisponible : ' + e.message); })
+        .getPdfBonEmballage(numero);
+}
+
+// --- Palettes iso : recherche sur toutes les dates ---
+function riRechercheEffacer() {
+    ['riRchTexte', 'riRchDu', 'riRchAu'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('riRchResultats').innerHTML = '';
+}
+function riRechercher() {
+    const texte = document.getElementById('riRchTexte').value.trim();
+    const dates = hxDates('riRchDu', 'riRchAu');
+    if (!dates) return;
+    if (!texte && !dates.du && !dates.au) { showError('Saisir un n° de palette, de client ou de tournée, ou une période.'); return; }
+    const zone = document.getElementById('riRchResultats');
+    zone.innerHTML = '<div class="ri-vide">Recherche…</div>';
+    google.script.run
+        .withSuccessHandler(res => {
+            if (!res || !res.success) { zone.innerHTML = ''; showError('Recherche impossible : ' + ((res && res.error) || 'erreur inconnue')); return; }
+            riAfficherRecherche(res, texte);
+        })
+        .withFailureHandler(e => { zone.innerHTML = ''; showError('Recherche impossible : ' + e.message); })
+        .rechercherRollsIso({ texte: texte, du: dates.du, au: dates.au });
+}
+function riAfficherRecherche(res, texte) {
+    const zone = document.getElementById('riRchResultats');
+    zone.innerHTML = '';
+    if (!res.resultats.length) { zone.innerHTML = '<div class="ri-vide">Aucune saisie trouvée.</div>'; return; }
+    const tete = document.createElement('div');
+    tete.className = 'hx-compte';
+    tete.textContent = res.total + ' saisie(s) · ' + res.palettes + ' palette(s)'
+        + (res.total > res.resultats.length ? ' · ' + res.resultats.length + ' plus récentes affichées' : '');
+    zone.appendChild(tete);
+    const mots = texte.toLowerCase().split(/\s+/).filter(Boolean);
+    res.resultats.forEach(l => {
+        const carte = document.createElement('button');
+        carte.type = 'button';
+        carte.className = 'hx-carte hx-carte-iso';
+        // Palettes recherchées mises en évidence
+        const rolls = String(l.rolls).split('-').filter(Boolean).map(r =>
+            mots.some(m => r.indexOf(m) !== -1) ? '<mark>' + hxEsc(r) + '</mark>' : hxEsc(r)).join(' - ');
+        carte.innerHTML = '<div class="hx-carte-tete"><span class="hx-num">' + hxEsc(l.date) + '</span>'
+            + '<span class="hx-mvt">Tournée ' + hxEsc(l.tournee) + '</span><span class="hx-date">' + hxEsc(l.heure) + '</span></div>'
+            + '<div class="hx-ligne"><span>Client</span><b>' + hxEsc(l.client) + '</b></div>'
+            + '<div class="ri-h-rolls">' + rolls + '</div>'
+            + (l.obs ? '<div class="hx-obs">' + hxEsc(l.obs) + '</div>' : '')
+            + '<div class="hx-pied"><span>' + hxEsc(l.agent) + '</span><span class="hx-voir">Voir la journée ›</span></div>';
+        carte.onclick = () => {
+            document.getElementById('ri_h_date').value = l.dateIso;
+            riChargerHisto();
+            document.querySelector('#formRollsIsoHisto .hx-titre-jour').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        zone.appendChild(carte);
+    });
+}
+
+// ===== [DATES] SAISIE DE DATE AU PAVÉ NUMÉRIQUE : « / » AJOUTÉS AUTOMATIQUEMENT =====
+// Tous les champs texte de date (placeholder JJ/MM/AAAA, JJ/MM/AA ou MM/AA, ou attribut data-date="JJ/MM/AAAA")
+// se formatent pendant la frappe : 2311 → 23/11, 23112026 → 23/11/2026.
+// Écouteur en phase de capture : la valeur est déjà formatée quand les autres écouteurs « input » la lisent.
+function mcMasqueDate(champ) {
+    const masque = (champ.getAttribute('data-date') || champ.getAttribute('placeholder') || '').toUpperCase();
+    if (!/^(JJ\/MM\/AAAA|JJ\/MM\/AA|MM\/AA)$/.test(masque)) return null;
+    return masque.split('/').map(b => b.length); // ex. [2, 2, 4]
+}
+document.addEventListener('input', e => {
+    const champ = e.target;
+    if (!champ || champ.tagName !== 'INPUT' || (champ.type && champ.type !== 'text' && champ.type !== 'tel')) return;
+    const blocs = mcMasqueDate(champ);
+    if (!blocs) return;
+    const max = blocs.reduce((a, b) => a + b, 0);
+    const chiffres = champ.value.replace(/\D/g, '').slice(0, max);
+    const efface = /^delete/.test(e.inputType || '');
+    let res = '', pos = 0;
+    for (let i = 0; i < blocs.length && pos < chiffres.length; i++) {
+        const morceau = chiffres.slice(pos, pos + blocs[i]);
+        res += (i ? '/' : '') + morceau;
+        pos += morceau.length;
+        // « / » ajouté dès qu'un bloc est complet (pas pendant un effacement, pour pouvoir revenir en arrière)
+        if (!efface && morceau.length === blocs[i] && i < blocs.length - 1 && pos === chiffres.length) res += '/';
+    }
+    if (res !== champ.value) {
+        champ.value = res;
+        try { champ.setSelectionRange(res.length, res.length); } catch (x) {}
+    }
+}, true);
+document.addEventListener('focusin', e => {
+    const champ = e.target;
+    if (champ && champ.tagName === 'INPUT' && mcMasqueDate(champ)) {
+        champ.setAttribute('inputmode', 'numeric');
+        const blocs = mcMasqueDate(champ);
+        champ.maxLength = blocs.reduce((a, b) => a + b, 0) + blocs.length - 1;
+    }
+});
 
 // ===== SOUMISSIONS =====
 function getNow() {
@@ -11588,7 +11854,7 @@ const MC_ICONE_ECRAN = {
     form1: 'couches', form3: 'balai', formNettoyage: 'liste',
     formAnomalie: 'alerte', form5: 'recond', formRollHorsZone: 'roll', formBacCasse: 'bac', formTransfertPicking: 'transf', formColisFragiles: 'fragile',
     form2: 'warn', form6: 'print', form4: 'film', formEngins: 'engin', form8: 'porte', form9: 'crayon',
-    formRollsIso: 'neige', formRollsIsoHisto: 'agenda', formBonEmballage: 'bon',
+    formRollsIso: 'neige', formRollsIsoHisto: 'agenda', formBonEmballage: 'bon', formBonsHisto: 'liste',
     formRemontees: 'chart', formDemande: 'idee',
     menuLocaux: 'locaux', formPause: 'tasse', formChambre: 'neige', formToilettes: 'wc', formVestiaire: 'cadenas', formDivers: 'crayon',
     menuVetements: 'tshirt', formVetements: 'liste', formVetEpi: 'botte', formVetRep: 'veste', formRefEpi: 'fiches', formInvEpi: 'inventaire',
