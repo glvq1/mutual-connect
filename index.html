@@ -4895,7 +4895,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                     <div class="menu-card-icon">📋</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Inventaire EPI</div>
-                        <div class="menu-card-description">Compter le stock, entrées de stock, articles sous le seuil (code inventaire)</div>
+                        <div class="menu-card-description">Compter le stock, entrées de stock, articles sous le seuil (code PIN)</div>
                     </div>
                 </div>
             </div>
@@ -5011,8 +5011,8 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📋</div><div class="form-title">Inventaire EPI</div></div>
             <div id="invVerrou" class="form-group">
-                <label class="field-label" for="invCode">Code inventaire ou code PIN <span class="required">*</span></label>
-                <input type="password" id="invCode" class="op-input" placeholder="Code ou PIN" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
+                <label class="field-label" for="invCode">Code PIN <span class="required">*</span></label>
+                <input type="password" id="invCode" class="op-input" placeholder="Code PIN" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
                 <button class="btn-submit" onclick="invDeverrouiller()">🔓 Déverrouiller</button>
             </div>
             <div id="invContenu" style="display:none;">
@@ -7558,7 +7558,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ===== MARQUER TRAITÉ / REMETTRE À TRAITER =====
-// [TRAITÉ PAR] Toutes les remontées : mot de passe de l'appli (Admin, Technique, QHSE, Inventaire EPI, RH)
+// [TRAITÉ PAR] Toutes les remontées : mot de passe de l'appli (Admin, Technique, QHSE, RH)
 // ou code PIN d'un agent d'entretien. Le serveur revérifie et note « Traité par » (nom de l'agent ou du mot de passe).
 let issueToTreat = null;
 let issueDecocher = false;
@@ -9767,7 +9767,7 @@ function invOuvrirEcran() {
 }
 function invDeverrouiller() {
     const code = document.getElementById('invCode').value;
-    if (!requireFields([[code, 'Saisir le code inventaire.']])) return;
+    if (!requireFields([[code, 'Saisir le code PIN.']])) return;
     invCodeSession = code;
     invAppel('invOuvrir', []);
 }
