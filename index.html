@@ -52,7 +52,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     // [ENTRETIEN] tâches des agents d'entretien : tout en direct (pas de version Apps Script)
     entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier' },
     // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
-    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine' }
+    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares' }
   };
   var routeSb = {};
   if (SB && SB.url && SB.cle) {
@@ -5472,7 +5472,16 @@ function mcNormaliser(t) {
 
 function mcChargerPersonnes() {
     google.script.run
-        .withSuccessHandler(res => { if (res && res.success && Array.isArray(res.personnes)) mcPersonnes = res.personnes; })
+        .withSuccessHandler(res => {
+            if (res && res.success && Array.isArray(res.personnes)) mcPersonnes = res.personnes.slice();
+            // [AGENTS] agents d'expédition (Configuration) reconnus aussi dans « Qui signale ? » (remontées depuis le PC)
+            if (res && res.success) {
+                const agents = Array.isArray(res.agentsExpedition) && res.agentsExpedition.length ? res.agentsExpedition
+                    : (typeof EQUIPE_EXPEDITION !== 'undefined' ? EQUIPE_EXPEDITION : []);
+                const connus = new Set(mcPersonnes.map(p => mcNormaliser(p.nom)));
+                agents.forEach(n => { if (n && !connus.has(mcNormaliser(n))) { connus.add(mcNormaliser(n)); mcPersonnes.push({ nom: String(n), poste: 'Agent d\'expédition' }); } });
+            }
+        })
         .withFailureHandler(err => console.warn('Liste équipe :', err && err.message))
         .getParametresClient();
 }
