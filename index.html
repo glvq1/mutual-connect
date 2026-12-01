@@ -765,6 +765,21 @@ html.mc-sombre .hx-carte mark { background: #6b5a2a; }
 .bn-autre-suppr:disabled { opacity: .5; }
 .bn-total { text-align: right; padding: 10px 4px 0; font-size: 15px; color: var(--dark); }
 .bn-aide { margin: 0; font-size: 13px; color: #777; }
+/* [NOUVEAU] Photo de la lettre de voiture */
+.bn-lv { flex-direction: column; padding: 14px 16px; border-style: dashed; border-color: var(--primary); background: #fdfbf6; gap: 10px; }
+.bn-lv.bn-lv-manque { border-color: #c0392b; background: #fdf1ef; }
+.bn-lv-titre { font-size: 16px; font-weight: 800; color: var(--dark); }
+.bn-lv-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.bn-lv-btn { flex: 1; min-width: 200px; min-height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); background-color: var(--secondary); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; text-align: center; padding: 0 12px; }
+.bn-lv-btn-sec { background: #fff; color: var(--secondary); border: 2px solid var(--primary); }
+.bn-lv-btn.bn-lv-off { opacity: .45; pointer-events: none; }
+.bn-lv-vignettes { display: flex; gap: 14px; flex-wrap: wrap; }
+.bn-lv-vignettes:empty { display: none; }
+.bn-lv-vig { position: relative; width: 110px; height: 150px; border-radius: 8px; border: 2px solid var(--border-color); background: #fff center / cover no-repeat; }
+.bn-lv-vig span { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; font-weight: 700; text-align: center; padding: 3px 0; border-radius: 0 0 6px 6px; }
+.bn-lv-vig button { position: absolute; top: -12px; right: -12px; width: 36px; height: 36px; border-radius: 50%; border: none; background: #c0392b; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+.bn-lv-etat { font-size: 14px; font-weight: 700; color: #c0392b; }
+.bn-lv-etat.ok { color: #2e7d32; }
 .bn-sup-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .bn-sup.bn-sup-incomplet input { border-color: #e67e22; }
 .bn-sup { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 18px 5px 5px; border: 2px solid var(--border-color); border-radius: 8px; background: #faf8f3; }
@@ -2535,6 +2550,11 @@ html.mc-sombre .be-recap-ref { color: #888; }
 html.mc-sombre .be-qr { background: #26231f; border: 1px solid #3f392a; }
 html.mc-sombre .be-qr img, html.mc-sombre .be-qr svg { border: 0; }
 html.mc-sombre .bn-carte { background: #26231f; border: 2px solid var(--border-color); }
+html.mc-sombre .bn-lv { background: #2b2721; border: 2px dashed var(--primary); }
+html.mc-sombre .bn-lv.bn-lv-manque { background: #3a2220; border-color: #e57368; }
+html.mc-sombre .bn-lv-btn-sec { background: #26231f; }
+html.mc-sombre .bn-lv-etat { color: #e57368; }
+html.mc-sombre .bn-lv-etat.ok { color: #7bc67e; }
 html.mc-sombre .bn-col + .bn-col { border-left: 2px solid #423924; }
 html.mc-sombre .bn-champ label, html.mc-sombre .bn-label { color: var(--dark); }
 html.mc-sombre .bn-champ input, html.mc-sombre .bn-champ select { border: 2px solid #363636; outline: none; background: #26231f; }
@@ -4272,6 +4292,17 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                     <div class="bn-champ bn-champ-court"><span class="bn-label">N°</span><span class="bn-numero" id="beNumeroAff">Attribué à l'enregistrement</span></div>
                     <div class="bn-ref">Réf. formulaire : <b>OMP.004.D01.V5</b></div>
                 </div>
+            </div>
+
+            <!-- [NOUVEAU] Photo de la lettre de voiture (obligatoire, ajoutée au PDF après le bon) -->
+            <div class="bn-carte bn-lv" id="beLvZone">
+                <div class="bn-lv-titre">📄 Photo de la lettre de voiture <span class="required">*</span></div>
+                <p class="bn-aide">Obligatoire. Photographiez la lettre de voiture à plat, en entier et lisible (3 pages au maximum). Elle sera ajoutée au PDF du bon.</p>
+                <div class="bn-lv-btns">
+                    <label class="bn-lv-btn" id="beLvBtnPhoto">📸 Prendre la photo<input type="file" accept="image/*" capture="environment" hidden onchange="beLvAjouter(this)"></label>
+                </div>
+                <div class="bn-lv-vignettes" id="beLvVignettes"></div>
+                <div class="bn-lv-etat" id="beLvEtat"></div>
             </div>
 
             <!-- Matériel (une seule colonne selon l'opération) + supports isothermes -->
@@ -10126,12 +10157,97 @@ const BE_ISO = BE_MATERIEL.indexOf('PALETTE ISOTHERME');
 const BE_MAX_AUTRES = 2;       // lignes libres restantes sur le carnet (13 lignes − 11 matériels)
 const BE_MAX_SUPPORTS = 54;    // 6 colonnes × 9 lignes sur le carnet
 const BE_STOCKAGE = 'mc_bonEmballage_v2';
+// [NOUVEAU] Photo(s) de la lettre de voiture : obligatoires, ajoutées au PDF après la page du bon
+const BE_LV_MAX = 3;                       // pages de LV au maximum
+const BE_LV_COTE = 1800;                   // plus grand côté après compression (px) : lisible et léger
+const BE_LV_QUALITE = 0.72;                // JPEG (~250 à 400 Ko par photo)
+const BE_LV_STOCKAGE = 'mc_bonEmballage_lv_v1';
+let beLvPhotos = [];                       // [{ data: 'data:image/jpeg;base64,…', w, h }]
 
 // Zones manuscrites : taille logique à l'écran + emplacement sur le carnet (unités du feuillet)
 const BE_PADS = {
     visaTransp: { w: 600, h: 200, cv: 'beCvVisaTransp', zone: { x1: 180, y1: 1100, x2: 816,  y2: 1236 } },
     visaRecept: { w: 600, h: 200, cv: 'beCvVisaRecept', zone: { x1: 834, y1: 1100, x2: 1612, y2: 1236 } }
 };
+
+// --- [NOUVEAU] Photos de la lettre de voiture (gardées à part du brouillon : plus lourdes) ---
+function beLvSauver() {
+    try { localStorage.setItem(BE_LV_STOCKAGE, JSON.stringify(beLvPhotos)); }
+    catch (e) { try { localStorage.removeItem(BE_LV_STOCKAGE); } catch (x) {} } // mémoire pleine : photos gardées jusqu'à la fermeture de l'appli
+}
+function beLvCharger() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(BE_LV_STOCKAGE) || 'null'); } catch (e) {}
+    beLvPhotos = Array.isArray(d)
+        ? d.filter(p => p && typeof p.data === 'string' && p.data.indexOf('data:image/jpeg;base64,') === 0 && p.w > 0 && p.h > 0).slice(0, BE_LV_MAX)
+        : [];
+}
+// Photo → JPEG compressé (orientation de l'appareil respectée par le navigateur)
+function beLvCompresser(fichier) {
+    return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(fichier);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const r = Math.min(1, BE_LV_COTE / Math.max(img.naturalWidth, img.naturalHeight));
+                const w = Math.max(1, Math.round(img.naturalWidth * r)), h = Math.max(1, Math.round(img.naturalHeight * r));
+                const cv = document.createElement('canvas');
+                cv.width = w; cv.height = h;
+                const ctx = cv.getContext('2d');
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                resolve({ data: cv.toDataURL('image/jpeg', BE_LV_QUALITE), w: w, h: h });
+            } catch (e) { reject(e); }
+            finally { URL.revokeObjectURL(url); }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image illisible.')); };
+        img.src = url;
+    });
+}
+async function beLvAjouter(input) {
+    const fichiers = Array.from(input.files || []);
+    input.value = '';
+    for (const f of fichiers) {
+        if (beLvPhotos.length >= BE_LV_MAX) { showToast(BE_LV_MAX + ' photos au maximum.', 'info', 3000); break; }
+        if (!/^image\//.test(f.type)) { showError('Ce fichier n\'est pas une photo.'); continue; }
+        try { beLvPhotos.push(await beLvCompresser(f)); }
+        catch (e) { showError('Photo illisible, reprenez-la.'); }
+    }
+    beLvSauver();
+    beLvRendre();
+}
+function beLvRetirer(i) {
+    beLvPhotos.splice(i, 1);
+    beLvSauver();
+    beLvRendre();
+}
+function beLvRendre() {
+    const zone = document.getElementById('beLvVignettes');
+    zone.innerHTML = '';
+    beLvPhotos.forEach((p, i) => {
+        const v = document.createElement('div');
+        v.className = 'bn-lv-vig';
+        v.style.backgroundImage = 'url("' + p.data + '")';
+        const lib = document.createElement('span');
+        lib.textContent = 'Page ' + (i + 1);
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.textContent = '✕';
+        x.setAttribute('aria-label', 'Retirer la page ' + (i + 1));
+        x.onclick = () => beLvRetirer(i);
+        v.appendChild(lib);
+        v.appendChild(x);
+        zone.appendChild(v);
+    });
+    const n = beLvPhotos.length, plein = n >= BE_LV_MAX;
+    document.getElementById('beLvBtnPhoto').classList.toggle('bn-lv-off', plein);
+    const etat = document.getElementById('beLvEtat');
+    etat.className = 'bn-lv-etat' + (n ? ' ok' : '');
+    etat.textContent = n ? '✓ ' + n + ' page(s) de lettre de voiture' + (plein ? ' (maximum atteint)' : '')
+                         : 'Aucune photo : enregistrement impossible.';
+    if (n) document.getElementById('beLvZone').classList.remove('bn-lv-manque');
+}
 
 // --- État du bon (brouillon gardé sur la tablette) ---
 function beAujourdhui() {
@@ -10152,6 +10268,7 @@ function beCharger() {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(BE_STOCKAGE) || 'null'); } catch (e) {}
     beEtat = Object.assign(beEtatVide(), d || {});
+    beLvCharger();
     if (!Array.isArray(beEtat.qte) || beEtat.qte.length !== BE_MATERIEL.length) beEtat.qte = BE_MATERIEL.map(() => 0);
     if (d && !Array.isArray(d.autres) && (d.autreNom || d.autreQte)) {
         // ancien brouillon : une seule ligne « Autre matériel »
@@ -10190,6 +10307,7 @@ function beRendreTout() {
     beRendreSupports();
     beRendreObsMode();
     beRendreNumero();
+    beLvRendre();
     Object.keys(BE_PADS).forEach(beDessinerPad);
     beMajResume();
 }
@@ -10599,6 +10717,9 @@ function beFermer(id) { document.getElementById(id).classList.remove('show'); }
 function beReset() {
     beEtat = beEtatVide();
     beSauver();
+    beLvPhotos = [];
+    beLvSauver();
+    document.getElementById('beLvZone').classList.remove('bn-lv-manque');
     beRendreTout();
 }
 function beLayout() { if (beEtat) Object.keys(BE_PADS).forEach(beDessinerPad); }
@@ -10644,7 +10765,7 @@ function beDateIso(fr) {
     if (d.getFullYear() !== a || d.getMonth() !== mo - 1 || d.getDate() !== j) return '';
     return a + '-' + String(mo).padStart(2, '0') + '-' + String(j).padStart(2, '0');
 }
-// [NOUVEAU] N° de lettre de voiture (obligatoire) : 40 caractères max, sans caractères spéciaux
+// [NOUVEAU] N° de lettre de voiture (facultatif ; seule la photo est obligatoire) : 40 caractères max, sans caractères spéciaux
 function beLv() { return String((beEtat && beEtat.lv) || '').replace(/[<>"'\\=+@]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
 function beNettoyer(t) { return String(t || '').replace(/[\\\/:*?"<>|#%]+/g, ' ').replace(/\s+/g, ' ').trim(); }
 function beMouvement() { return beEtat.mouvement; }
@@ -10673,7 +10794,8 @@ function beDonnees() {
         materiel: materiel, lpr: lpr, supports: supports,
         observations: beEtat.obsTexte.trim(),
         visaChauffeur: beEtat.traits.some(t => t.z === 'visaTransp'),
-        visaReceptionnaire: beEtat.traits.some(t => t.z === 'visaRecept')
+        visaReceptionnaire: beEtat.traits.some(t => t.z === 'visaRecept'),
+        photosLv: beLvPhotos.length
     };
 }
 function beValider() {
@@ -10681,6 +10803,10 @@ function beValider() {
     const manque = [];
     if (!beEtat.mouvement) manque.push('Réception ou Chargement');
     if (!beNettoyer(beEtat.livrePar)) manque.push('« Livré par »');
+    if (!beLvPhotos.length) {
+        manque.push('la photo de la lettre de voiture');
+        document.getElementById('beLvZone').classList.add('bn-lv-manque');
+    }
     if (!beEtat.donneur.trim()) manque.push('« Donneur d\'ordre »');
     if (!beDateIso(beEtat.date)) manque.push('une date valide (JJ/MM/AAAA)');
     if (beEtat.autres.some(a => a.qte > 0 && !a.nom.trim())) manque.push('le nom du support exceptionnel');
@@ -10701,6 +10827,7 @@ function beRecapHtml() {
     ajout('Date', beEtat.date);
     ajout('Livré par', beNettoyer(beEtat.livrePar));
     if (beLv()) ajout('N° lettre de voiture', beLv());
+    ajout('Photo(s) de la LV', beLvPhotos.length + ' page(s), ajoutée(s) au PDF');
     ajout('Donneur d\'ordre', beEtat.donneur.trim());
     if (beEtat.interDepot.trim()) ajout('Inter-dépôt', beEtat.interDepot.trim());
     BE_MATERIEL.forEach((m, i) => { if (beEtat.qte[i] > 0) ajout(m, beEtat.qte[i]); });
@@ -10744,6 +10871,19 @@ async function beGenererPdf(numero) {
         const doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4', compress: true });
         doc.setProperties({ title: 'Bon d\'emballages n° ' + numero, subject: 'OMP.004.D01.V5' });
         doc.addImage(cv.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 297, 210);
+        // [NOUVEAU] Pages suivantes : photo(s) de la lettre de voiture, A4 dans le sens de la photo
+        beLvPhotos.forEach((p, i) => {
+            const paysage = p.w > p.h;
+            const W = paysage ? 297 : 210, H = paysage ? 210 : 297, marge = 10, entete = 10;
+            doc.addPage('a4', paysage ? 'landscape' : 'portrait');
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.text('Lettre de voiture' + (beLv() ? ' n° ' + beLv() : '') + '  -  bon d\'emballages n° ' + numero
+                     + '  -  page ' + (i + 1) + '/' + beLvPhotos.length, marge, marge + 2);
+            const r = Math.min((W - 2 * marge) / p.w, (H - 2 * marge - entete) / p.h);
+            const w = p.w * r, h = p.h * r;
+            doc.addImage(p.data, 'JPEG', (W - w) / 2, marge + entete, w, h);
+        });
         return doc.output('datauristring').split(',')[1];
     } catch (e) {
         console.warn('PDF non généré :', e);
@@ -10758,6 +10898,8 @@ async function beEnregistrer() {
         if (!beNumeroReserve) beNumeroReserve = (await beAppel('reserverNumeroBon')).numero;
         const numero = beNumeroReserve;
         const pdfBase64 = await beGenererPdf(numero);
+        // [NOUVEAU] Sans PDF, la photo de la LV serait perdue : on n'enregistre pas
+        if (!pdfBase64) throw new Error('PDF non généré (vérifiez la connexion internet)');
         const res = await beAppel('enregistrerBonEmballage', { numero: numero, donnees: beDonnees(), pdfBase64: pdfBase64 });
         beNumeroReserve = null;
         beNumero = res.prochainNumero;
