@@ -3464,7 +3464,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             </div>
             <div class="modal-footer">
                 <button class="btn-modal btn-modal-cancel" onclick="closeTechPasswordModal()">Annuler</button>
-                <button class="btn-modal btn-modal-confirm" onclick="confirmTechTreated()">Valider</button>
+                <button class="btn-modal btn-modal-confirm" id="techValiderBtn" onclick="confirmTechTreated()">Valider</button>
             </div>
         </div>
     </div>
@@ -7724,6 +7724,14 @@ function requestTechTreated(id, formType) {
 function closeTechPasswordModal() {
     document.getElementById('techPasswordModal').classList.remove('show');
     issueToTreat = null;
+    traitementEnCours(false);
+}
+// [ANTI-DOUBLON] Pendant l'enregistrement : bouton grisé, Entrée et 2e clic ignorés
+let traitementEnvoye = false;
+function traitementEnCours(oui) {
+    traitementEnvoye = oui;
+    const b = document.getElementById('techValiderBtn');
+    if (b) { b.disabled = oui; b.textContent = oui ? 'Enregistrement…' : 'Valider'; }
 }
 function erreurModaleTraitement(message) {
     const errEl = document.getElementById('techPasswordError');
@@ -7731,16 +7739,20 @@ function erreurModaleTraitement(message) {
     errEl.classList.add('show');
 }
 function confirmTechTreated() {
+    if (traitementEnvoye) return; // [ANTI-DOUBLON] demande déjà partie
     const pwd = document.getElementById('techPassword').value.trim();
     const commentaire = issueDecocher ? '' : document.getElementById('techComment').value.trim();
     if (!issueToTreat) { closeTechPasswordModal(); return; }
     if (!pwd) { erreurModaleTraitement('Saisissez un mot de passe ou un code PIN.'); return; }
     const id = issueToTreat;
+    traitementEnCours(true);
     // La modale reste ouverte tant que l'identifiant est refusé
+    // [ANTI-DOUBLON] état voulu envoyé au serveur (traitée ou non) : un 2e envoi ne repasse plus la remontée à l'état inverse
     toggleTreated(id, commentaire, pwd, erreur => {
+        traitementEnCours(false);
         if (erreur) { erreurModaleTraitement(erreur); return; }
         closeTechPasswordModal();
-    });
+    }, !issueDecocher);
 }
 
 // ===== [v2.2] MISE EN ATTENTE (remontées techniques) =====
@@ -7811,7 +7823,7 @@ function confirmAttente(retirer) {
 
 // ===== TOGGLE TRAITÉ — déclenche l'archivage automatique =====
 // fin(erreur) : appelée à la fin (erreur = texte si l'identifiant est refusé, sinon null)
-async function toggleTreated(issueId, commentaire, motDePasse, fin) {
+async function toggleTreated(issueId, commentaire, motDePasse, fin, cible) {
     const terminer = typeof fin === 'function' ? fin : () => {};
     for (const i of FORM_NUMBERS) {
         const records = await getCachedRecords(i);
@@ -7839,7 +7851,7 @@ async function toggleTreated(issueId, commentaire, motDePasse, fin) {
                 invalidateCache(i);
                 showError('Erreur : ' + (err && err.message || err));
             })
-            .basculerTraite(i, issueId, commentaire || '', motDePasse || '', pushToken);
+            .basculerTraite(i, issueId, commentaire || '', motDePasse || '', pushToken, typeof cible === 'boolean' ? cible : null);
         return;
     }
     terminer(null);
