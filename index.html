@@ -4248,7 +4248,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="bn-carte bn-entete">
                 <div class="bn-col bn-col-champs">
                     <div class="bn-champ"><label for="be_livrePar">Livré par <span class="required">*</span></label><input id="be_livrePar" type="text" maxlength="60" autocomplete="off" placeholder="Transporteur"></div>
-                    <div class="bn-champ"><label for="be_lv">N° lettre de voiture <span class="required">*</span></label><input id="be_lv" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="N° de la lettre de voiture"></div>
+                    <div class="bn-champ"><label for="be_lv">N° lettre de voiture</label><input id="be_lv" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Facultatif"></div>
                     <div class="bn-champ"><label for="be_donneur">Donneur d'ordre <span class="required">*</span></label><select id="be_donneur">
                         <option value="">-- Choisir --</option>
                         <option value="BDB">BDB</option>
@@ -4259,6 +4259,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                         <option value="CHEP">CHEP</option>
                         <option value="EPALIA">EPALIA</option>
                         <option value="LPR">LPR</option>
+                        <option value="MARIE">MARIE</option>
                     </select></div>
                     <div class="bn-champ"><label for="be_inter">Inter-dépôt</label><input id="be_inter" type="text" maxlength="60" autocomplete="off" placeholder="Facultatif"></div>
                 </div>
@@ -10680,7 +10681,6 @@ function beValider() {
     const manque = [];
     if (!beEtat.mouvement) manque.push('Réception ou Chargement');
     if (!beNettoyer(beEtat.livrePar)) manque.push('« Livré par »');
-    if (!beLv()) manque.push('« N° lettre de voiture »');
     if (!beEtat.donneur.trim()) manque.push('« Donneur d\'ordre »');
     if (!beDateIso(beEtat.date)) manque.push('une date valide (JJ/MM/AAAA)');
     if (beEtat.autres.some(a => a.qte > 0 && !a.nom.trim())) manque.push('le nom du support exceptionnel');
@@ -10700,7 +10700,7 @@ function beRecapHtml() {
     ajout('Opération', beEtat.mouvement);
     ajout('Date', beEtat.date);
     ajout('Livré par', beNettoyer(beEtat.livrePar));
-    ajout('N° lettre de voiture', beLv());
+    if (beLv()) ajout('N° lettre de voiture', beLv());
     ajout('Donneur d\'ordre', beEtat.donneur.trim());
     if (beEtat.interDepot.trim()) ajout('Inter-dépôt', beEtat.interDepot.trim());
     BE_MATERIEL.forEach((m, i) => { if (beEtat.qte[i] > 0) ajout(m, beEtat.qte[i]); });
