@@ -772,7 +772,7 @@ html.mc-sombre .hx-carte mark { background: #6b5a2a; }
 /* [NOUVEAU] Photo de la lettre de voiture */
 .bn-lv { flex-direction: column; padding: 14px 16px; border-style: dashed; border-color: var(--primary); background: #fdfbf6; gap: 10px; }
 .bn-lv.bn-lv-manque { border-color: #c0392b; background: #fdf1ef; }
-/* [PAS-LV] case « Pas de LV » : réception seulement, photo facultative mais observations obligatoires */
+/* [PAS-LV] case « Pas de LV » : réception et chargement, photo facultative mais observations obligatoires */
 .bn-lv-pas { display: none; flex: none; align-items: center; gap: 12px; min-height: 56px; padding: 0 18px; border-radius: 10px; border: 2px solid var(--border-color); background: #fff; font-size: 16px; font-weight: 700; color: var(--dark); cursor: pointer; }
 .bn-lv.bn-lv-recep .bn-lv-pas { display: flex; }
 .bn-lv-pas input { width: 28px; height: 28px; margin: 0; accent-color: var(--secondary); flex: none; }
@@ -10301,9 +10301,9 @@ function beLvRendre() {
     const n = beLvPhotos.length, plein = n >= BE_LV_MAX;
     document.getElementById('beLvBtnPhoto').classList.toggle('bn-lv-off', plein);
     const etat = document.getElementById('beLvEtat');
-    // [PAS-LV] case visible en réception seulement ; cochée → photo facultative, observations obligatoires
+    // [PAS-LV] case visible dès que Réception ou Chargement est coché ; cochée → photo facultative, observations obligatoires
     const sans = bePasLv(), zoneLv = document.getElementById('beLvZone');
-    zoneLv.classList.toggle('bn-lv-recep', beEtat.mouvement === 'Réception');
+    zoneLv.classList.toggle('bn-lv-recep', !!beEtat.mouvement); // réception et chargement
     zoneLv.classList.toggle('bn-lv-sans', sans);
     document.getElementById('be_pasLv').checked = sans;
     document.getElementById('beLvAide').textContent = sans
@@ -10319,8 +10319,8 @@ function beLvRendre() {
                          : 'Aucune photo : enregistrement impossible.';
     if (n || sans) zoneLv.classList.remove('bn-lv-manque');
 }
-// [PAS-LV] Uniquement pour une réception (en chargement la case est cachée et ignorée)
-function bePasLv() { return !!(beEtat && beEtat.pasLv && beEtat.mouvement === 'Réception'); }
+// [PAS-LV] Réception ou chargement (ignorée tant qu'aucune opération n'est cochée)
+function bePasLv() { return !!(beEtat && beEtat.pasLv && beEtat.mouvement); }
 function beLvPasChanger(v) {
     beEtat.pasLv = !!v;
     beSauver();
