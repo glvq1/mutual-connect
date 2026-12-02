@@ -5502,7 +5502,21 @@ function mcNormaliser(t) {
     return String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-function mcChargerPersonnes() {
+// [AGENTS-NOMS] clé d'un nom indépendante de l'écriture : majuscules, accents, ordre des mots
+// (« Dimitri Abadie » = « ABADIE Dimitri »)
+function mcCleNom(n) {
+    return String(n == null ? '' : n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()
+        .split(/[\s-]+/).filter(Boolean).sort().join(' ');
+}
+// Nom tel qu'écrit dans Configuration (liste des agents d'expédition), sinon le nom reçu
+function mcNomAgent(n) {
+    const k = mcCleNom(n);
+    const a = k ? EQUIPE_EXPEDITION.find(x => mcCleNom(x) === k) : null;
+    return a || n;
+}
+const MC_CLE_AGENTS_EXP = 'mc_agents_expedition'; // dernière liste reçue : boutons justes dès l'ouverture
+
+function mcChargerPersonnes(apres) {
     google.script.run
         .withSuccessHandler(res => {
             if (res && res.success && Array.isArray(res.personnes)) mcPersonnes = res.personnes.slice();
@@ -5512,6 +5526,13 @@ function mcChargerPersonnes() {
                     : (typeof EQUIPE_EXPEDITION !== 'undefined' ? EQUIPE_EXPEDITION : []);
                 const connus = new Set(mcPersonnes.map(p => mcNormaliser(p.nom)));
                 agents.forEach(n => { if (n && !connus.has(mcNormaliser(n))) { connus.add(mcNormaliser(n)); mcPersonnes.push({ nom: String(n), poste: 'Agent d\'expédition' }); } });
+            }
+            // [AGENTS] liste « Agents d'expédition » de Configuration : les boutons des palettes iso suivent
+            if (res && res.success && Array.isArray(res.agentsExpedition) && res.agentsExpedition.length
+                && res.agentsExpedition.join('|') !== EQUIPE_EXPEDITION.join('|')) {
+                EQUIPE_EXPEDITION.splice(0, EQUIPE_EXPEDITION.length, ...res.agentsExpedition);
+                try { localStorage.setItem(MC_CLE_AGENTS_EXP, JSON.stringify(res.agentsExpedition)); } catch (e) {}
+                if (apres) apres(true);
             }
         })
         .withFailureHandler(err => console.warn('Liste équipe :', err && err.message))
@@ -9128,7 +9149,7 @@ async function cfgEnregistrer() {
         cfgTable = res;
         cfgAfficherTable();
         showToast(res.message || 'Enregistré', 'success');
-        if (id === 'equipe') mcChargerPersonnes();
+        if (id === 'equipe' || id === 'agents') mcChargerPersonnes(); // [AGENTS]
         if (res.journal) cfgAfficherJournal(res.journal);
     }).withFailureHandler(cfgEchec_).cfgEnregistrer(cfgMdpSession, id, cfgTable.empreinte, c);
 }
@@ -9393,11 +9414,17 @@ const EQUIPE_EXPEDITION = [
     'SEDILLIERE Anthony',
     'SEPRE Thomas'
 ];
+// [AGENTS-NOMS] liste de Configuration gardée sur l'appareil : pas d'anciens noms à l'ouverture
+try {
+    const l = JSON.parse(localStorage.getItem(MC_CLE_AGENTS_EXP) || 'null');
+    if (Array.isArray(l) && l.length && l.every(x => typeof x === 'string')) EQUIPE_EXPEDITION.splice(0, EQUIPE_EXPEDITION.length, ...l);
+} catch (e) {}
 const RENFORT_EXPEDITION = ['Matin', 'Après midi', 'Nuit'];
 let riAgent = '';
 let riDateSaisie = null; // 'yyyy-mm-dd' quand on saisit pour une autre date que aujourd'hui
 
 function riBuildAgents() {
+    const garde = riAgent && RENFORT_EXPEDITION.indexOf(riAgent) === -1 ? mcNomAgent(riAgent) : ''; // [AGENTS-NOMS]
     const remplir = (containerId, liste) => {
         const c = document.getElementById(containerId);
         c.innerHTML = '';
@@ -9428,6 +9455,7 @@ function riBuildAgents() {
     riAgent = '';
     document.getElementById('riAutreBloc').style.display = 'none';
     document.getElementById('ri_autre_nom').value = '';
+    if (garde) { const b = [...document.querySelectorAll('#riAgentGroup .ri-agent-btn')].find(x => x.dataset.value === garde); if (b) b.click(); } // [AGENTS-NOMS]
     document.getElementById('ri_autre_nom').classList.remove('ri-invalide');
 }
 
@@ -9498,6 +9526,7 @@ function resetRollsIso() {
     riDateSaisie = null;
     riMajBandeauDate();
     riBuildAgents();
+    mcChargerPersonnes(change => { if (change && RENFORT_EXPEDITION.indexOf(riAgent) === -1) riBuildAgents(); }); // [AGENTS] liste modifiée dans Configuration
     riAjouterClient(false);
 }
 
