@@ -1615,6 +1615,21 @@ html.mc-sombre .xr-dates span, html.mc-sombre .xr-aide { color: #a9a294; }
 .stats-container { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 600px) { .stats-container { grid-template-columns: repeat(4, 1fr); } }
 .btn-modal-retirer { background: #fff; color: #8a5a0f; border: 2px solid #e0a84a; }
+/* [VIDAGE] Gravité des équipements abîmés + demande de vidage des emplacements */
+.grav-choix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+.grav-choix button { min-height: 56px; border-radius: 10px; border: 2px solid #e4dccb; background: #fff; font-size: 15px; font-weight: 700; color: #4a3f2c; cursor: pointer; touch-action: manipulation; }
+.grav-choix button.on[data-g="Faible"] { border-color: #2e8b57; background: #e6f4ec; color: #1f6b41; }
+.grav-choix button.on[data-g="Moyen"] { border-color: #d98a1c; background: #fdf0d8; color: #8a5a0f; }
+.grav-choix button.on[data-g="Urgent"] { border-color: #c0392b; background: #fbe4e1; color: #a12a1e; }
+.issue-chip.grav-Faible { background: #e6f4ec; color: #1f6b41; }
+.issue-chip.grav-Moyen { background: #fdf0d8; color: #8a5a0f; }
+.issue-chip.grav-Urgent { background: #fbe4e1; color: #a12a1e; }
+.vidage-bloc { margin: 8px 0 4px; padding: 10px 14px; border-radius: 10px; background: #eef3fa; border: 1px solid #c9d8ee; color: #23446e; font-size: 14px; line-height: 1.5; }
+.vidage-bloc.fait { background: #e6f4ec; border-color: #b9dcc7; color: #1f6b41; }
+.vidage-bloc b { display: block; font-size: 14.5px; }
+.btn-vidage-issue { background: #fff; color: #23446e; border: 2px solid #7a9cc6; padding: 0 18px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 600; min-height: 60px; width: 100%; touch-action: manipulation; }
+.btn-vidage-issue.fait { color: #1f6b41; border-color: #4aa874; }
+@media (min-width: 768px) { .btn-vidage-issue { width: auto; } }
 
 .empty-state { text-align: center; padding: 50px 20px; color: #999; }
 .empty-state-icon { font-size: 56px; margin-bottom: 16px; }
@@ -2785,6 +2800,14 @@ html.mc-sombre .attente-bloc .attente-date { color: #dec69b; }
 html.mc-sombre .btn-attente-issue { background: #26231f; color: #f3ce93; border: 2px solid #e0a84a; }
 html.mc-sombre .btn-attente-issue:hover { background: #403218; }
 html.mc-sombre .btn-modal-retirer { background: #26231f; color: #f3ce93; border: 2px solid #e0a84a; }
+html.mc-sombre .grav-choix button { background: #26231f; border-color: #4a4236; color: #e8dfcf; }
+html.mc-sombre .grav-choix button.on[data-g="Faible"], html.mc-sombre .issue-chip.grav-Faible { background: rgba(46,139,87,.22); color: #8fd6ab; border-color: #4aa874; }
+html.mc-sombre .grav-choix button.on[data-g="Moyen"], html.mc-sombre .issue-chip.grav-Moyen { background: rgba(217,138,28,.22); color: #f3ce93; border-color: #e0a84a; }
+html.mc-sombre .grav-choix button.on[data-g="Urgent"], html.mc-sombre .issue-chip.grav-Urgent { background: rgba(192,57,43,.25); color: #f4a69c; border-color: #e0675a; }
+html.mc-sombre .vidage-bloc { background: #1f2a38; border-color: #3a4d66; color: #bcd2ee; }
+html.mc-sombre .vidage-bloc.fait { background: #1d3027; border-color: #3c6b50; color: #9fdcb8; }
+html.mc-sombre .btn-vidage-issue { background: #26231f; color: #bcd2ee; border-color: #5d7fa8; }
+html.mc-sombre .btn-vidage-issue.fait { color: #9fdcb8; border-color: #4aa874; }
 html.mc-sombre .empty-state { color: #999; }
 html.mc-sombre .loading-overlay { background: rgba(0,0,0,0.5); }
 html.mc-sombre .loading-spinner { background: #26231f; }
@@ -3449,8 +3472,17 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
     <!-- ===== [v2.2] MODAL MISE EN ATTENTE (technique) ===== -->
     <div class="modal-overlay" id="attenteModal">
         <div class="modal-content">
-            <div class="modal-header">Mettre en attente</div>
+            <div class="modal-header" id="attenteTitre">Mettre en attente</div>
             <div class="modal-body">
+                <div id="attenteInfoVidage" style="display:none;margin-bottom:10px;font-size:14px;color:#23446e;">📦 Un mail part à l'exploitation (RAE / GV) pour vider les emplacements. La remontée passe « en attente ». Relance automatique au bout d'une semaine sans retour.</div>
+                <div id="attenteGraviteBloc" style="display:none;">
+                    <label>Gravité :</label>
+                    <div class="grav-choix" id="attenteGravite">
+                        <button type="button" data-g="Faible" onclick="choisirGravite(this)">🟢 Faible</button>
+                        <button type="button" data-g="Moyen" onclick="choisirGravite(this)">🟠 Moyen</button>
+                        <button type="button" data-g="Urgent" onclick="choisirGravite(this)">🔴 Urgent</button>
+                    </div>
+                </div>
                 <label>Commentaire (optionnel) :</label>
                 <textarea id="attenteComment" maxlength="300" placeholder="Pièce commandée, intervention prévue jeudi..." style="width:100%;min-height:70px;"></textarea>
                 <label style="margin-top:10px;display:block;" id="attentePasswordLabel">Mot de passe technique :</label>
@@ -3461,7 +3493,26 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="modal-footer" style="flex-wrap:wrap;">
                 <button class="btn-modal btn-modal-cancel" onclick="closeAttenteModal()">Annuler</button>
                 <button class="btn-modal btn-modal-retirer" id="attenteRetirerBtn" onclick="confirmAttente(true)">Retirer l'attente</button>
-                <button class="btn-modal btn-modal-confirm" onclick="confirmAttente(false)">Valider</button>
+                <button class="btn-modal btn-modal-confirm" id="attenteValiderBtn" onclick="confirmAttente(false)">Valider</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== [VIDAGE] MODAL « EMPLACEMENTS VIDÉS » (exploitation) ===== -->
+    <div class="modal-overlay" id="vidageFaitModal">
+        <div class="modal-content">
+            <div class="modal-header">Emplacements vidés</div>
+            <div class="modal-body">
+                <div id="vidageFaitInfo" style="margin-bottom:10px;font-size:14px;"></div>
+                <label>Votre nom :</label>
+                <input type="text" id="vidageFaitNom" maxlength="60" list="vidageFaitNoms" autocomplete="off" placeholder="Nom Prénom">
+                <datalist id="vidageFaitNoms"></datalist>
+                <div style="margin-top:8px;font-size:13px;color:#8c7a5a;">La technique est prévenue par mail que la réparation peut être faite.</div>
+                <div class="error-message" id="vidageFaitError"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" onclick="closeVidageFaitModal()">Annuler</button>
+                <button class="btn-modal btn-modal-confirm" id="vidageFaitBtn" onclick="confirmVidageFait()">Confirmer</button>
             </div>
         </div>
     </div>
@@ -3545,7 +3596,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.2.1</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.3.0</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -7670,7 +7721,7 @@ function createIssueCard(issue) {
     let detailsHTML = '';
     for (let key in issue) {
         // [BORNE] Valeurs échappées : la borne est en libre-service, un texte saisi ne doit jamais devenir du HTML
-        if (!['timestamp','id','formType','treated','sortTs','Source','Nb signalements','archivee','Traité le','Traité par'].concat(CHAMPS_ATTENTE).includes(key)) {
+        if (!['timestamp','id','formType','treated','sortTs','Source','Nb signalements','archivee','Traité le','Traité par'].concat(CHAMPS_ATTENTE, CHAMPS_VIDAGE).includes(key)) {
             const multi = key === 'Signalements' ? ' multi' : '';
             detailsHTML += `<div class="issue-field"><span class="issue-field-label">${dbEsc(key)} : </span><span class="issue-field-value${multi}">${dbEsc(issue[key])}</span></div>`;
         }
@@ -7679,7 +7730,10 @@ function createIssueCard(issue) {
     const chips = (issue['Source'] === 'Borne' ? '<span class="issue-chip">📟 Borne</span>' : '')
         + (nbSig > 1 ? `<span class="issue-chip doublon">🔁 Signalé ${nbSig} fois</span>` : '')
         + (issue['Possible doublon'] ? '<span class="issue-chip doublon">🔁 Possible doublon</span>' : '')
-        + (issue.archivee ? '<span class="issue-chip">📦 Archivée</span>' : '');
+        + (issue.archivee ? '<span class="issue-chip">📦 Archivée</span>' : '')
+        + (GRAVITES[issue['Gravité']] ? `<span class="issue-chip grav-${issue['Gravité']}">${GRAVITES[issue['Gravité']]} ${dbEsc(issue['Gravité'])}</span>` : '');
+    const vidageDemande = !!issue['Vidage demandé le'], vidageFait = !!issue['Vidage fait le'];
+    const vidagePossible = issue.formType === 'equipements' && !issue.treated && !issue.archivee;
     const avecAttente = TYPES_TECHNIQUE.includes(issue.formType) || TYPES_LOCAUX.includes(issue.formType);
     card.innerHTML = `
         <div class="issue-type ${issue.formType}">${getFormTypeLabel(issue.formType)}</div>${chips ? `<span class="issue-chips">${chips}</span>` : ''}
@@ -7687,8 +7741,13 @@ function createIssueCard(issue) {
         <div class="issue-timestamp">📅 ${issue.timestamp}</div>
         ${issue.treated && (issue['Traité par'] || issue['Traité le']) ? `<div class="traite-bloc">✅ <b>${issue['Traité par'] ? 'Traité par ' + dbEsc(issue['Traité par']) : 'Traité'}</b>${issue['Traité le'] ? ' · ' + dbEsc(issue['Traité le']) : ''}</div>` : ''}
         ${attente ? `<div class="attente-bloc"><b>⏳ En attente</b>${issue.commentaireAttente ? dbEsc(issue.commentaireAttente) + '<br>' : ''}<span class="attente-date">Depuis le ${dbEsc(issue.dateAttente || '')}</span></div>` : ''}
+        ${vidageDemande ? `<div class="vidage-bloc${vidageFait ? ' fait' : ''}"><b>${vidageFait ? '✅ Emplacements vidés' : '📦 Vidage des emplacements demandé'}</b>`
+            + (vidageFait ? `Le ${dbEsc(issue['Vidage fait le'])}${issue['Vidage fait par'] ? ' par ' + dbEsc(issue['Vidage fait par']) : ''}`
+                          : `Le ${dbEsc(issue['Vidage demandé le'])} · en attente de l'exploitation (RAE / GV)`) + '</div>' : ''}
         ${issue.archivee ? '' : `<div class="issue-actions">
             ${avecAttente && !issue.treated ? `<button class="btn-attente-issue" onclick="requestAttente('${issue.id}')">${attente ? '✏️ Modifier l\'attente' : '⏳ Mettre en attente'}</button>` : ''}
+            ${vidagePossible && (!vidageDemande || vidageFait) ? `<button class="btn-vidage-issue" onclick="requestAttente('${issue.id}', true)">📦 Demander à ce que les emplacements soient vidés</button>` : ''}
+            ${vidagePossible && vidageDemande && !vidageFait ? `<button class="btn-vidage-issue fait" onclick="requestVidageFait('${issue.id}')">✅ Emplacements vidés</button>` : ''}
             <div class="checkbox-treated" onclick="requestTechTreated('${issue.id}', '${issue.formType}')">
                 <input type="checkbox" id="treated_${issue.id}" ${issue.treated ? 'checked' : ''} onchange="event.stopPropagation()">
                 <label for="treated_${issue.id}">Marquer comme traité</label>
@@ -7723,6 +7782,7 @@ document.addEventListener('keydown', e => {
         closePasswordModal();
         closeTechPasswordModal();
         closeAttenteModal();
+        if (document.getElementById('vidageFaitModal').classList.contains('show')) closeVidageFaitModal();
         const cm = document.getElementById('confirmModal');
         if (cm && cm.classList.contains('show')) document.getElementById('confirmModalCancel').click();
     }
@@ -7797,6 +7857,9 @@ function confirmTechTreated() {
 // Statut intermédiaire : la remontée reste « à réparer » (compteurs, engins en panne)
 // mais tout le monde voit qu'elle est prise en charge et pourquoi elle traîne.
 const CHAMPS_ATTENTE = ['enAttente', 'commentaireAttente', 'dateAttente'];
+// [VIDAGE] Gravité (équipements abîmés) et demande de vidage des emplacements : affichées à part sur la carte
+const CHAMPS_VIDAGE = ['Gravité', 'Vidage demandé le', 'Vidage demandé par', 'Vidage fait le', 'Vidage fait par', 'vidageTs'];
+const GRAVITES = { Faible: '🟢', Moyen: '🟠', Urgent: '🔴' };
 function estEnAttente(i) { return String(i.enAttente) === 'true' && String(i.treated) !== 'true'; }
 
 let issueEnAttente = null;
@@ -7810,20 +7873,30 @@ async function trouverRemontee(issueId) {
     return null;
 }
 
-async function requestAttente(id) {
+// vidage = true : [VIDAGE] demande de vidage des emplacements (équipements abîmés) : même fenêtre, mot de passe technique
+async function requestAttente(id, vidage) {
     const trouve = await trouverRemontee(id);
     if (!trouve) return;
     const locaux = TYPES_LOCAUX.includes(trouve.record.formType);
-    issueEnAttente = { id: id, formNumber: trouve.formNumber, locaux: locaux };
+    const gravite = trouve.record.formType === 'equipements';
+    issueEnAttente = { id: id, formNumber: trouve.formNumber, locaux: locaux, gravite: gravite, vidage: !!vidage };
+    document.getElementById('attenteTitre').textContent = vidage ? 'Demander à ce que les emplacements soient vidés' : 'Mettre en attente';
+    document.getElementById('attenteInfoVidage').style.display = vidage ? '' : 'none';
+    document.getElementById('attenteGraviteBloc').style.display = gravite ? '' : 'none';
+    document.querySelectorAll('#attenteGravite button').forEach(b => b.classList.toggle('on', b.dataset.g === trouve.record['Gravité']));
+    document.getElementById('attenteValiderBtn').textContent = vidage ? 'Envoyer la demande' : 'Valider';
     document.getElementById('attentePasswordLabel').style.display = locaux ? 'none' : '';
     document.getElementById('attentePassword').style.display = locaux ? 'none' : '';
     document.getElementById('attenteInfoBorne').style.display = locaux ? '' : 'none';
-    document.getElementById('attenteComment').value = trouve.record.commentaireAttente || '';
+    document.getElementById('attenteComment').value = vidage ? '' : (trouve.record.commentaireAttente || '');
     document.getElementById('attentePassword').value = '';
     document.getElementById('attenteError').classList.remove('show');
-    document.getElementById('attenteRetirerBtn').style.display = estEnAttente(trouve.record) ? '' : 'none';
+    document.getElementById('attenteRetirerBtn').style.display = !vidage && estEnAttente(trouve.record) ? '' : 'none';
     document.getElementById('attenteModal').classList.add('show');
     setTimeout(() => document.getElementById('attenteComment').focus(), 50);
+}
+function choisirGravite(btn) {
+    document.querySelectorAll('#attenteGravite button').forEach(b => b.classList.toggle('on', b === btn));
 }
 function closeAttenteModal() {
     const m = document.getElementById('attenteModal');
@@ -7836,9 +7909,12 @@ function confirmAttente(retirer) {
     const commentaire = document.getElementById('attenteComment').value.trim();
     const pwd = document.getElementById('attentePassword').value.trim();
     const errEl = document.getElementById('attenteError');
+    const gBtn = document.querySelector('#attenteGravite button.on');
+    const gravite = gBtn ? gBtn.dataset.g : '';
+    if (cible.gravite && !retirer && !gravite) { errEl.textContent = 'Choisissez la gravité'; errEl.classList.add('show'); return; }
     if (!pwd && !cible.locaux) { errEl.textContent = 'Mot de passe requis'; errEl.classList.add('show'); return; }
     showLoading();
-    google.script.run
+    const appel = google.script.run
         .withSuccessHandler(r => {
             hideLoading();
             if (!r || !r.success) {
@@ -7850,13 +7926,66 @@ function confirmAttente(retirer) {
             cache[`form${cible.formNumber}`] = r.records || [];
             displayAllIssues();
             updateAllBadges();
+            if (cible.vidage) showToast(r.avertissement || 'Demande de vidage envoyée à l\'exploitation', r.avertissement ? 'error' : 'success'); // [VIDAGE]
         })
         .withFailureHandler(err => {
             hideLoading();
             errEl.textContent = 'Erreur : ' + (err && err.message || err);
             errEl.classList.add('show');
         })
-        .mettreEnAttente(cible.formNumber, cible.id, commentaire, pwd, !!retirer);
+    ;
+    if (cible.vidage) appel.demanderVidageEmplacements(cible.id, gravite, commentaire, pwd);
+    else appel.mettreEnAttente(cible.formNumber, cible.id, commentaire, pwd, !!retirer, gravite);
+}
+
+// ===== [VIDAGE] Retour de l'exploitation : emplacements vidés =====
+let issueVidageFait = null;
+async function requestVidageFait(id) {
+    const trouve = await trouverRemontee(id);
+    if (!trouve) return;
+    const r = trouve.record;
+    issueVidageFait = { id: id, formNumber: trouve.formNumber };
+    document.getElementById('vidageFaitInfo').textContent = 'Allée ' + (r['Allées'] || '?') + (r['Emplacement'] ? ' · empl. ' + r['Emplacement'] : '')
+        + (r['Niveau'] ? ' · niveau ' + r['Niveau'] : '') + ' — demandé le ' + (r['Vidage demandé le'] || '');
+    document.getElementById('vidageFaitNoms').innerHTML = (mcPersonnes || []).map(p => '<option value="' + dbEsc(p.nom) + '">').join('');
+    document.getElementById('vidageFaitNom').value = '';
+    document.getElementById('vidageFaitError').classList.remove('show');
+    document.getElementById('vidageFaitBtn').disabled = false;
+    document.getElementById('vidageFaitModal').classList.add('show');
+    setTimeout(() => document.getElementById('vidageFaitNom').focus(), 50);
+}
+function closeVidageFaitModal() {
+    document.getElementById('vidageFaitModal').classList.remove('show');
+    issueVidageFait = null;
+}
+function confirmVidageFait() {
+    if (!issueVidageFait) { closeVidageFaitModal(); return; }
+    const cible = issueVidageFait;
+    const nom = document.getElementById('vidageFaitNom').value.trim();
+    const errEl = document.getElementById('vidageFaitError');
+    const btn = document.getElementById('vidageFaitBtn');
+    if (!nom) { errEl.textContent = 'Indiquez votre nom'; errEl.classList.add('show'); return; }
+    if (btn.disabled) return;
+    btn.disabled = true;
+    showLoading();
+    google.script.run
+        .withSuccessHandler(r => {
+            hideLoading();
+            btn.disabled = false;
+            if (!r || !r.success) { errEl.textContent = (r && r.error) || 'Mise à jour impossible'; errEl.classList.add('show'); return; }
+            closeVidageFaitModal();
+            cache[`form${cible.formNumber}`] = r.records || [];
+            displayAllIssues();
+            updateAllBadges();
+            showToast('Merci, la technique est prévenue', 'success');
+        })
+        .withFailureHandler(err => {
+            hideLoading();
+            btn.disabled = false;
+            errEl.textContent = 'Erreur : ' + (err && err.message || err);
+            errEl.classList.add('show');
+        })
+        .signalerEmplacementsVides(cible.id, nom);
 }
 
 // ===== TOGGLE TRAITÉ — déclenche l'archivage automatique =====
