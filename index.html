@@ -773,7 +773,7 @@ html.mc-sombre .hx-carte mark { background: #6b5a2a; }
 .bn-lv { flex-direction: column; padding: 14px 16px; border-style: dashed; border-color: var(--primary); background: #fdfbf6; gap: 10px; }
 .bn-lv.bn-lv-manque { border-color: #c0392b; background: #fdf1ef; }
 /* [PAS-LV] case « Pas de LV » : réception seulement, photo facultative mais observations obligatoires */
-.bn-lv-pas { display: none; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border-radius: 10px; border: 2px solid var(--border-color); background: #fff; font-size: 16px; font-weight: 700; color: var(--dark); cursor: pointer; }
+.bn-lv-pas { display: none; flex: none; align-items: center; gap: 12px; min-height: 56px; padding: 0 18px; border-radius: 10px; border: 2px solid var(--border-color); background: #fff; font-size: 16px; font-weight: 700; color: var(--dark); cursor: pointer; }
 .bn-lv.bn-lv-recep .bn-lv-pas { display: flex; }
 .bn-lv-pas input { width: 28px; height: 28px; margin: 0; accent-color: var(--secondary); flex: none; }
 .bn-lv.bn-lv-sans { border-color: #d68a00; background: #fff8ec; }
@@ -4313,10 +4313,10 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <div class="bn-carte bn-lv" id="beLvZone">
                 <div class="bn-lv-titre">📄 Photo de la lettre de voiture <span class="required">*</span></div>
                 <p class="bn-aide" id="beLvAide">Obligatoire. Photographiez la lettre de voiture à plat, en entier et lisible (3 pages au maximum). Elle sera ajoutée au PDF du bon.</p>
-                <!-- [PAS-LV] Réception sans lettre de voiture : photo facultative, justification obligatoire dans Observations -->
-                <label class="bn-lv-pas" for="be_pasLv"><input type="checkbox" id="be_pasLv" onchange="beLvPasChanger(this.checked)">Pas de LV</label>
                 <div class="bn-lv-btns">
                     <label class="bn-lv-btn" id="beLvBtnPhoto">📸 Prendre la photo<input type="file" accept="image/*" capture="environment" hidden onchange="beLvAjouter(this)"></label>
+                    <!-- [PAS-LV] Réception sans lettre de voiture : photo facultative, justification obligatoire dans Observations -->
+                    <label class="bn-lv-pas" for="be_pasLv"><input type="checkbox" id="be_pasLv" onchange="beLvPasChanger(this.checked)">Pas de LV</label>
                 </div>
                 <div class="bn-lv-vignettes" id="beLvVignettes"></div>
                 <div class="bn-lv-etat" id="beLvEtat"></div>
