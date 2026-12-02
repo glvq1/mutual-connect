@@ -52,7 +52,9 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     // [ENTRETIEN] tâches des agents d'entretien : tout en direct (pas de version Apps Script)
     entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier' },
     // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
-    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares' }
+    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares' },
+    // [INDICATEURS] chiffres des briefs lus dans les fichiers Excel par le navigateur du poste
+    indicateurs: { indLire: 'ind_lire', indEnregistrer: 'ind_enregistrer', indEnregistrerLot: 'ind_enregistrer_lot' }
   };
   var routeSb = {};
   if (SB && SB.url && SB.cle) {
@@ -155,7 +157,8 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     stockage: ['stockage'],
     colis: ['stockage'],
     entretien: ['entretien_executions', 'remontees'],
-    chargement: ['chg_voyages', 'chg_journees', 'gares_attributions', 'portes_attributions']
+    chargement: ['chg_voyages', 'chg_journees', 'gares_attributions', 'portes_attributions'],
+    indicateurs: ['indicateurs']
   };
   // Modules de synchro de l'appli touchés par un changement (payload Supabase)
   var CIBLES = {
@@ -180,9 +183,10 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
       var f = ((p.new || {}).form) || ((p.old || {}).form);
       return (f === undefined || Number(f) === 11) ? ['entretien'] : [];
     },
-    chargement: function () { return ['chargement']; }
+    chargement: function () { return ['chargement']; },
+    indicateurs: function () { return ['indicateurs']; }
   };
-  var SYNCHROS = { gares: ['gares'], remontees: [], stockage: ['tournees', 'anomalie', 'nettoyage', 'pointages'], colis: ['colis'], entretien: ['entretien'], chargement: ['chargement'] };
+  var SYNCHROS = { gares: ['gares'], remontees: [], stockage: ['tournees', 'anomalie', 'nettoyage', 'pointages'], colis: ['colis'], entretien: ['entretien'], chargement: ['chargement'], indicateurs: ['indicateurs'] };
   // Action directe : remontées → relecture immédiate (sinon toutes les 15 s)
   var ACTIONS = {
     remontees: function () { if (typeof window.rafraichirRemontees === 'function') { try { window.rafraichirRemontees(); } catch (e) {} } }
@@ -768,6 +772,13 @@ html.mc-sombre .hx-carte mark { background: #6b5a2a; }
 /* [NOUVEAU] Photo de la lettre de voiture */
 .bn-lv { flex-direction: column; padding: 14px 16px; border-style: dashed; border-color: var(--primary); background: #fdfbf6; gap: 10px; }
 .bn-lv.bn-lv-manque { border-color: #c0392b; background: #fdf1ef; }
+/* [PAS-LV] case « Pas de LV » : réception seulement, photo facultative mais observations obligatoires */
+.bn-lv-pas { display: none; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border-radius: 10px; border: 2px solid var(--border-color); background: #fff; font-size: 16px; font-weight: 700; color: var(--dark); cursor: pointer; }
+.bn-lv.bn-lv-recep .bn-lv-pas { display: flex; }
+.bn-lv-pas input { width: 28px; height: 28px; margin: 0; accent-color: var(--secondary); flex: none; }
+.bn-lv.bn-lv-sans { border-color: #d68a00; background: #fff8ec; }
+.bn-lv-etat.info { color: #a86a00; }
+#be_obsTexte.bn-obs-manque { border-color: #c0392b; background: #fdf1ef; }
 .bn-lv-titre { font-size: 16px; font-weight: 800; color: var(--dark); }
 .bn-lv-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .bn-lv-btn { flex: 1; min-width: 200px; min-height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); background-color: var(--secondary); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; text-align: center; padding: 0 12px; }
@@ -2555,6 +2566,10 @@ html.mc-sombre .bn-lv.bn-lv-manque { background: #3a2220; border-color: #e57368;
 html.mc-sombre .bn-lv-btn-sec { background: #26231f; }
 html.mc-sombre .bn-lv-etat { color: #e57368; }
 html.mc-sombre .bn-lv-etat.ok { color: #7bc67e; }
+html.mc-sombre .bn-lv-pas { background: #26231f; border-color: #4a443b; color: inherit; }
+html.mc-sombre .bn-lv.bn-lv-sans { background: #33291a; border-color: #d68a00; }
+html.mc-sombre .bn-lv-etat.info { color: #f0b450; }
+html.mc-sombre #be_obsTexte.bn-obs-manque { background: #3a2220; border-color: #e57368; }
 html.mc-sombre .bn-col + .bn-col { border-left: 2px solid #423924; }
 html.mc-sombre .bn-champ label, html.mc-sombre .bn-label { color: var(--dark); }
 html.mc-sombre .bn-champ input, html.mc-sombre .bn-champ select { border: 2px solid #363636; outline: none; background: #26231f; }
@@ -3530,7 +3545,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v1.0</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.2.1</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4297,7 +4312,9 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <!-- [NOUVEAU] Photo de la lettre de voiture (obligatoire, ajoutée au PDF après le bon) -->
             <div class="bn-carte bn-lv" id="beLvZone">
                 <div class="bn-lv-titre">📄 Photo de la lettre de voiture <span class="required">*</span></div>
-                <p class="bn-aide">Obligatoire. Photographiez la lettre de voiture à plat, en entier et lisible (3 pages au maximum). Elle sera ajoutée au PDF du bon.</p>
+                <p class="bn-aide" id="beLvAide">Obligatoire. Photographiez la lettre de voiture à plat, en entier et lisible (3 pages au maximum). Elle sera ajoutée au PDF du bon.</p>
+                <!-- [PAS-LV] Réception sans lettre de voiture : photo facultative, justification obligatoire dans Observations -->
+                <label class="bn-lv-pas" for="be_pasLv"><input type="checkbox" id="be_pasLv" onchange="beLvPasChanger(this.checked)">Pas de LV</label>
                 <div class="bn-lv-btns">
                     <label class="bn-lv-btn" id="beLvBtnPhoto">📸 Prendre la photo<input type="file" accept="image/*" capture="environment" hidden onchange="beLvAjouter(this)"></label>
                 </div>
@@ -4325,7 +4342,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
             <!-- Observations et visas -->
             <div class="bn-carte bn-bas">
                 <div class="bn-bloc-ink bn-obs">
-                    <div class="bn-ink-tete"><label class="bn-ink-titre" for="be_obsTexte">Observations</label></div>
+                    <div class="bn-ink-tete"><label class="bn-ink-titre" for="be_obsTexte">Observations <span class="required" id="beObsRequis" hidden>*</span></label></div>
                     <textarea id="be_obsTexte" maxlength="400" placeholder="Observations (facultatif)…"></textarea>
                 </div>
                 <div class="bn-bloc-ink">
@@ -10284,10 +10301,31 @@ function beLvRendre() {
     const n = beLvPhotos.length, plein = n >= BE_LV_MAX;
     document.getElementById('beLvBtnPhoto').classList.toggle('bn-lv-off', plein);
     const etat = document.getElementById('beLvEtat');
-    etat.className = 'bn-lv-etat' + (n ? ' ok' : '');
+    // [PAS-LV] case visible en réception seulement ; cochée → photo facultative, observations obligatoires
+    const sans = bePasLv(), zoneLv = document.getElementById('beLvZone');
+    zoneLv.classList.toggle('bn-lv-recep', beEtat.mouvement === 'Réception');
+    zoneLv.classList.toggle('bn-lv-sans', sans);
+    document.getElementById('be_pasLv').checked = sans;
+    document.getElementById('beLvAide').textContent = sans
+        ? 'Pas de LV : photo facultative. Expliquez l\'absence de lettre de voiture dans « Observations » (obligatoire).'
+        : 'Obligatoire. Photographiez la lettre de voiture à plat, en entier et lisible (3 pages au maximum). Elle sera ajoutée au PDF du bon.';
+    document.getElementById('beObsRequis').hidden = !sans;
+    const obs = document.getElementById('be_obsTexte');
+    obs.placeholder = sans ? 'Pourquoi pas de lettre de voiture ? (obligatoire)…' : 'Observations (facultatif)…';
+    if (!sans) obs.classList.remove('bn-obs-manque');
+    etat.className = 'bn-lv-etat' + (n ? ' ok' : sans ? ' info' : '');
     etat.textContent = n ? '✓ ' + n + ' page(s) de lettre de voiture' + (plein ? ' (maximum atteint)' : '')
+                         : sans ? 'Pas de LV : justification à écrire dans « Observations ».'
                          : 'Aucune photo : enregistrement impossible.';
-    if (n) document.getElementById('beLvZone').classList.remove('bn-lv-manque');
+    if (n || sans) zoneLv.classList.remove('bn-lv-manque');
+}
+// [PAS-LV] Uniquement pour une réception (en chargement la case est cachée et ignorée)
+function bePasLv() { return !!(beEtat && beEtat.pasLv && beEtat.mouvement === 'Réception'); }
+function beLvPasChanger(v) {
+    beEtat.pasLv = !!v;
+    beSauver();
+    beLvRendre();
+    if (v && !beEtat.obsTexte.trim()) showToast('Expliquez l\'absence de LV dans « Observations ».', 'info', 4000);
 }
 
 // --- État du bon (brouillon gardé sur la tablette) ---
@@ -10299,7 +10337,8 @@ function beEtatVide() {
     return {
         mouvement: '', livrePar: '', lv: '', donneur: '', interDepot: '', date: beAujourdhui(),
         qte: BE_MATERIEL.map(() => 0), autres: [],
-        supports: [], obsMode: 'clavier', obsTexte: '', traits: []
+        supports: [], obsMode: 'clavier', obsTexte: '', traits: [],
+        pasLv: false // [PAS-LV]
     };
 }
 function beSauver() {
@@ -10324,6 +10363,7 @@ function beCharger() {
     beEtat.obsMode = 'clavier';
     beEtat.traits = beEtat.traits.filter(t => t.z !== 'obs');
     if (!beEtat.date) beEtat.date = beAujourdhui();
+    beEtat.pasLv = !!beEtat.pasLv; // [PAS-LV]
 }
 function beADesQuantites() {
     return beEtat.qte.some(q => q > 0) || beEtat.autres.some(a => a.qte > 0) || beEtat.supports.some(s => s.serie);
@@ -10362,6 +10402,7 @@ function beRendreMouvement() {
         b.classList.toggle('selected', on);
         b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
+    beLvRendre(); // [PAS-LV] case « Pas de LV » selon l'opération
 }
 function beRendreMateriel() {
     const actif = !!beEtat.mouvement;
@@ -10688,7 +10729,7 @@ function beDrawValeurs(ctx) {
         else { ctx.textAlign = 'left'; ctx.fillText(v, x1 + 4 + BE_OX, y); }
     };
     // [NOUVEAU] n° de lettre de voiture écrit à la suite du transporteur (pas de case sur le carnet papier)
-    ecrire(beNettoyer(beEtat.livrePar) + (beLv() ? '   –   LV n° ' + beLv() : ''), 532, 1030, 112, 141);
+    ecrire(beNettoyer(beEtat.livrePar) + (beLv() ? '   –   LV n° ' + beLv() : bePasLv() ? '   –   Pas de LV' : ''), 532, 1030, 112, 141);
     ecrire(beEtat.donneur.trim(), 592, 1030, 146, 175);
     ecrire(beEtat.interDepot.trim(), 536, 1030, 180, 209);
     ecrire(beEtat.date.trim(), 1118, 1600, 84, 114);
@@ -10779,6 +10820,7 @@ function beOuvrir() {
         lier('be_inter', 'interDepot');
         lier('be_date', 'date');
         lier('be_obsTexte', 'obsTexte');
+        document.getElementById('be_obsTexte').addEventListener('input', e => { if (e.target.value.trim()) e.target.classList.remove('bn-obs-manque'); }); // [PAS-LV]
         Object.keys(BE_PADS).forEach(beAttacherPad);
         let t;
         window.addEventListener('resize', () => {
@@ -10836,7 +10878,8 @@ function beDonnees() {
         observations: beEtat.obsTexte.trim(),
         visaChauffeur: beEtat.traits.some(t => t.z === 'visaTransp'),
         visaReceptionnaire: beEtat.traits.some(t => t.z === 'visaRecept'),
-        photosLv: beLvPhotos.length
+        photosLv: beLvPhotos.length,
+        pasLv: bePasLv() // [PAS-LV]
     };
 }
 function beValider() {
@@ -10844,9 +10887,14 @@ function beValider() {
     const manque = [];
     if (!beEtat.mouvement) manque.push('Réception ou Chargement');
     if (!beNettoyer(beEtat.livrePar)) manque.push('« Livré par »');
-    if (!beLvPhotos.length) {
-        manque.push('la photo de la lettre de voiture');
+    if (!beLvPhotos.length && !bePasLv()) {
+        manque.push('la photo de la lettre de voiture (ou cochez « Pas de LV »)');
         document.getElementById('beLvZone').classList.add('bn-lv-manque');
+    }
+    // [PAS-LV] justification obligatoire
+    if (bePasLv() && beEtat.obsTexte.trim().length < 5) {
+        manque.push('dans « Observations » la raison de l\'absence de LV');
+        document.getElementById('be_obsTexte').classList.add('bn-obs-manque');
     }
     if (!beEtat.donneur.trim()) manque.push('« Donneur d\'ordre »');
     if (!beDateIso(beEtat.date)) manque.push('une date valide (JJ/MM/AAAA)');
@@ -10868,7 +10916,8 @@ function beRecapHtml() {
     ajout('Date', beEtat.date);
     ajout('Livré par', beNettoyer(beEtat.livrePar));
     if (beLv()) ajout('N° lettre de voiture', beLv());
-    ajout('Photo(s) de la LV', beLvPhotos.length + ' page(s), ajoutée(s) au PDF');
+    if (bePasLv()) ajout('Lettre de voiture', 'Pas de LV (voir observations)'); // [PAS-LV]
+    if (beLvPhotos.length || !bePasLv()) ajout('Photo(s) de la LV', beLvPhotos.length + ' page(s), ajoutée(s) au PDF');
     ajout('Donneur d\'ordre', beEtat.donneur.trim());
     if (beEtat.interDepot.trim()) ajout('Inter-dépôt', beEtat.interDepot.trim());
     BE_MATERIEL.forEach((m, i) => { if (beEtat.qte[i] > 0) ajout(m, beEtat.qte[i]); });
@@ -10939,7 +10988,7 @@ async function beEnregistrer() {
         if (!beNumeroReserve) beNumeroReserve = (await beAppel('reserverNumeroBon')).numero;
         const numero = beNumeroReserve;
         const pdfBase64 = await beGenererPdf(numero);
-        // [NOUVEAU] Sans PDF, la photo de la LV serait perdue : on n'enregistre pas
+        // [NOUVEAU] Sans PDF, la photo de la LV serait perdue : on n'enregistre pas (PDF exigé aussi avec « Pas de LV »)
         if (!pdfBase64) throw new Error('PDF non généré (vérifiez la connexion internet)');
         const res = await beAppel('enregistrerBonEmballage', { numero: numero, donnees: beDonnees(), pdfBase64: pdfBase64 });
         beNumeroReserve = null;
