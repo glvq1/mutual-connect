@@ -3502,7 +3502,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="modal-content">
             <div class="modal-header" id="attenteTitre">Mettre en attente</div>
             <div class="modal-body">
-                <div id="attenteInfoVidage" style="display:none;margin-bottom:10px;font-size:14px;color:#23446e;">📦 Un mail part à l'exploitation (RAE / GV) pour vider les emplacements. La remontée passe « en attente ». Relance automatique au bout d'une semaine sans retour.</div>
+                <div id="attenteInfoVidage" style="display:none;margin-bottom:10px;font-size:14px;color:#23446e;">📦 Un mail part à l'exploitation (RAE / GV) pour vider les emplacements. La remontée passe « en attente ». Relance automatique sans retour au bout de 2 jours (urgent) ou d'une semaine.</div>
                 <div id="attenteGraviteBloc" style="display:none;">
                     <label>Gravité :</label>
                     <div class="grav-choix" id="attenteGravite">
@@ -3646,7 +3646,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.0</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.1</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -7510,7 +7510,7 @@ async function getAllIssues() {
     const results = await Promise.all(FORM_NUMBERS.map(i => getCachedRecords(i)));
     let all = [];
     results.forEach(r => { all = all.concat(r); });
-    all.sort((a, b) => (b.sortTs || b.id || 0) - (a.sortTs || a.id || 0));
+    all.sort((a, b) => (b.remonteTs || b.sortTs || b.id || 0) - (a.remonteTs || a.sortTs || a.id || 0)); // remonteTs : remontée relancée, remise en haut
     return all;
 }
 
@@ -7984,7 +7984,7 @@ function confirmTechTreated() {
 // mais tout le monde voit qu'elle est prise en charge et pourquoi elle traîne.
 const CHAMPS_ATTENTE = ['enAttente', 'commentaireAttente', 'dateAttente'];
 // [VIDAGE] Gravité (équipements abîmés) et demande de vidage des emplacements : affichées à part sur la carte
-const CHAMPS_VIDAGE = ['Gravité', 'Vidage demandé le', 'Vidage demandé par', 'Vidage fait le', 'Vidage fait par', 'vidageTs'];
+const CHAMPS_VIDAGE = ['Gravité', 'Vidage demandé le', 'Vidage demandé par', 'Vidage fait le', 'Vidage fait par', 'vidageTs', 'remonteTs'];
 const GRAVITES = { Faible: '🟢', Moyen: '🟠', Urgent: '🔴' };
 function estEnAttente(i) { return String(i.enAttente) === 'true' && String(i.treated) !== 'true'; }
 
