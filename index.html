@@ -3511,7 +3511,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                         <button type="button" data-g="Urgent" onclick="choisirGravite(this)">🔴 Urgent</button>
                     </div>
                 </div>
-                <label>Commentaire (optionnel) :</label>
+                <label id="attenteCommentLabel">Commentaire (optionnel) :</label>
                 <textarea id="attenteComment" maxlength="300" placeholder="Pièce commandée, intervention prévue jeudi..." style="width:100%;min-height:70px;"></textarea>
                 <label style="margin-top:10px;display:block;" id="attentePasswordLabel">Mot de passe technique :</label>
                 <input type="password" id="attentePassword" placeholder="Mot de passe technique">
@@ -3646,7 +3646,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.2</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.3</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -8015,6 +8015,7 @@ async function requestAttente(id, vidage) {
     document.getElementById('attentePassword').style.display = locaux ? 'none' : '';
     document.getElementById('attenteInfoBorne').style.display = locaux ? '' : 'none';
     document.getElementById('attenteComment').value = vidage ? '' : (trouve.record.commentaireAttente || '');
+    document.getElementById('attenteCommentLabel').innerHTML = vidage ? 'Commentaire (optionnel) :' : 'Commentaire <span class="required">*</span> (raison de l\'attente) :';
     document.getElementById('attentePassword').value = '';
     document.getElementById('attenteError').classList.remove('show');
     document.getElementById('attenteRetirerBtn').style.display = !vidage && estEnAttente(trouve.record) ? '' : 'none';
@@ -8038,6 +8039,7 @@ function confirmAttente(retirer) {
     const gBtn = document.querySelector('#attenteGravite button.on');
     const gravite = gBtn ? gBtn.dataset.g : '';
     if (cible.gravite && !retirer && !gravite) { errEl.textContent = 'Choisissez la gravité'; errEl.classList.add('show'); return; }
+    if (!cible.vidage && !retirer && commentaire.length < 5) { errEl.textContent = 'Commentaire obligatoire : indiquez la raison de l\'attente (pièce commandée, intervention prévue…)'; errEl.classList.add('show'); return; }
     if (!pwd && !cible.locaux) { errEl.textContent = 'Mot de passe requis'; errEl.classList.add('show'); return; }
     showLoading();
     const appel = google.script.run
