@@ -3653,7 +3653,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.5</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.6</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -5294,7 +5294,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
                 <div class="radio-grid" id="vr_motif"></div>
             </div>
             <div class="form-group">
-                <label class="field-label">Commentaire <span style="font-weight:400;color:#888;font-size:14px;">(optionnel, obligatoire si motif « Autre »)</span></label>
+                <label class="field-label">Commentaire <span style="font-weight:400;color:#888;font-size:14px;">(optionnel, obligatoire si « Autre »)</span></label>
                 <textarea id="vr_commentaire" maxlength="150" placeholder="ex. manche gauche décousue"></textarea>
             </div>
             <button class="btn-submit" onclick="vrEnvoyer()">✅ Envoyer la demande</button>
@@ -6335,6 +6335,23 @@ function toggleNotes(id) {
     arrow.textContent = isOpen ? '▼' : '▲';
 }
 
+// [AUTRE] Choix « Autre » dans une sélection : la description du formulaire devient obligatoire
+function descObligatoireSiAutre(champId, obligatoire) {
+    const champ = document.getElementById(champId);
+    if (!champ) return;
+    const groupe = champ.closest('.form-group');
+    const toggleTxt = groupe && groupe.querySelector('.notes-toggle span');
+    const label = toggleTxt || (groupe && groupe.querySelector('.field-label'));
+    if (label) {
+        if (label.dataset.lblInit === undefined) label.dataset.lblInit = label.innerHTML;
+        label.innerHTML = obligatoire
+            ? (toggleTxt ? '📝 ' : '') + 'Description <span class="required">*</span> <span style="font-weight:400;color:#888;font-size:14px;">(précisez « Autre »)</span>'
+            : label.dataset.lblInit;
+    }
+    const zone = champ.closest('.notes-area');
+    if (obligatoire && zone && !zone.classList.contains('open')) toggleNotes(zone.id.replace('notesArea', ''));
+}
+
 // ===== [NOUVEAU] PORTES =====
 // Sas (1 et 7) + accès quais (2 à 6) — ordre d'affichage validé au preview
 const PORTES_SAS = [
@@ -6354,7 +6371,8 @@ function initForms() {
     const filmeuseNums = Array.from({length: 8}, (_, i) => i + 1);
 
     buildNomSelector('nomGroup2', '2');
-    buildRadioGroup('quoiGroup2', ['Lisse', 'Montant', 'Sabot', 'Grille', 'Structure', 'Sac film', 'Sac carton'], 'quoi2');
+    buildRadioGroup('quoiGroup2', ['Lisse', 'Montant', 'Sabot', 'Grille', 'Structure', 'Sac film', 'Sac carton', 'Autre'], 'quoi2',
+        v => descObligatoireSiAutre('description2', v === 'Autre')); // [AUTRE]
     buildAlleesSelector('allees2', 'allee2', alleeNums, false);
     buildNumpad('numpad_emplacement2', 'display_emplacement2', 'emplacement2', 'Saisissez l\'emplacement');
     buildRadioGroup('niveauGroup2', ['Sol', '10', '20', '30', '40', '50', '60', '70'], 'niveau2');
@@ -6393,16 +6411,17 @@ function initForms() {
 // ===== [BORNE] REMONTÉES LOCAUX DEPUIS L'APPLI (bureaux) =====
 // Mêmes listes et même contrôle des doublons que la borne (serveur : envoyerRemonteeLocaux).
 const LOCAUX_FORMS = {
-    formPause:     { type: 'pause',     probs: ['Micro-ondes', 'Frigo', 'Machine à café', 'Distributeur', 'Casse', 'Micro-ondes à nettoyer', 'Frigo à nettoyer', 'Salle à nettoyer'] },
-    formChambre:   { type: 'chambre',   probs: ['Plaque de glace', 'Flaque au sol', 'Givre sur une porte'] },
-    formToilettes: { type: 'toilettes', probs: ['Toilette bouchée', 'Lunette cassée', 'Lavabo cassé', 'Distributeur de mouchoirs vide', 'Toilettes à nettoyer', 'Papier toilette vide', 'Savon vide'], cotes: ['Hommes', 'Femmes', 'Chauffeurs'] },
-    formVestiaire: { type: 'vestiaire', probs: ['Casier cassé', 'Armoire chauffage', 'Douches à nettoyer', 'Vestiaire à nettoyer'], cotes: ['Hommes', 'Femmes', 'Accueil chauffeurs'] },
+    // [AUTRE] « Autre » en fin de liste : description obligatoire (même règle côté serveur, Borne.gs)
+    formPause:     { type: 'pause',     probs: ['Micro-ondes', 'Frigo', 'Machine à café', 'Distributeur', 'Casse', 'Micro-ondes à nettoyer', 'Frigo à nettoyer', 'Salle à nettoyer', 'Autre'] },
+    formChambre:   { type: 'chambre',   probs: ['Plaque de glace', 'Flaque au sol', 'Givre sur une porte', 'Autre'] },
+    formToilettes: { type: 'toilettes', probs: ['Toilette bouchée', 'Lunette cassée', 'Lavabo cassé', 'Distributeur de mouchoirs vide', 'Toilettes à nettoyer', 'Papier toilette vide', 'Savon vide', 'Autre'], cotes: ['Hommes', 'Femmes', 'Chauffeurs'] },
+    formVestiaire: { type: 'vestiaire', probs: ['Casier cassé', 'Armoire chauffage', 'Douches à nettoyer', 'Vestiaire à nettoyer', 'Autre'], cotes: ['Hommes', 'Femmes', 'Accueil chauffeurs'] },
     formDivers:    { type: 'divers' }
 };
 // ===== [VÊTEMENTS] RÉPARATION / CHANGEMENT DE VESTE OU COTTE =====
 // Mêmes listes que la borne (contrôlées côté serveur : Vetements.gs → VET_REPARATION)
 const VR_LISTES = {
-    vetement: ['🧥 Veste', '👖 Cotte'],
+    vetement: ['🧥 Veste', '👖 Cotte', '👕 Autre'], // [AUTRE] commentaire obligatoire
     action: ['🪡 Réparation', '🔄 Changement'],
     taille: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
     motif: ['Déchirure', 'Fermeture cassée', 'Usure', 'Mauvaise taille', 'Autre']
@@ -6436,7 +6455,8 @@ function vrEnvoyer() {
         [getSelectedValue('vr_action'), 'Veuillez choisir réparation ou changement.'],
         [getSelectedValue('vr_taille'), 'Veuillez choisir la taille.'],
         [motif, 'Veuillez choisir le motif.'],
-        [motif !== 'Autre' || commentaire, 'Motif « Autre » : précisez dans le commentaire.']
+        [motif !== 'Autre' || commentaire, 'Motif « Autre » : précisez dans le commentaire.'],
+        [getSelectedValue('vr_vetement') !== '👕 Autre' || commentaire, 'Vêtement « Autre » : précisez lequel dans le commentaire.'] // [AUTRE]
     ])) return;
     const demande = {
         vetement: vrSansIcone(getSelectedValue('vr_vetement')), action: vrSansIcone(getSelectedValue('vr_action')),
@@ -6460,7 +6480,7 @@ function vrEnvoyer() {
 // ===== [QHSE] REMONTÉES QUALITÉ / HYGIÈNE / SÉCURITÉ / ENVIRONNEMENT (Qhse.gs) =====
 const QHSE_CATS = { qualite: 'Qualité', hygiene: 'Hygiène', securite: 'Sécurité', environnement: 'Environnement' };
 const QHSE_ICONES = { qualite: '✅', hygiene: '🧼', securite: '🦺', environnement: '🌱' };
-const QHSE_PREVENUS = ['RAE', "Chef d'équipe", 'GV', 'Technique', 'QHSE', 'REX', 'Admin', 'Personne'];
+const QHSE_PREVENUS = ['RAE', "Chef d'équipe", 'GV', 'Technique', 'QHSE', 'REX', 'Admin', 'Autre', 'Personne']; // [AUTRE] même liste que Qhse.gs
 let qhseCategorie = 'qualite', qhseCle = null, qhseEnCours = false;
 let qhseRemontees = [], qhseFiltreCat = 'tout', qhseFiltreStatut = 'tout', qhseMdpSession = '';
 
@@ -6822,7 +6842,7 @@ function initLocaux() {
     Object.keys(LOCAUX_FORMS).forEach(fid => {
         const cfg = LOCAUX_FORMS[fid];
         buildNomSelector('nomGroup_' + fid, fid);
-        if (cfg.probs) buildRadioGroup('prob_' + fid, cfg.probs, 'prob_' + fid);
+        if (cfg.probs) buildRadioGroup('prob_' + fid, cfg.probs, 'prob_' + fid, v => descObligatoireSiAutre('desc_' + fid, v === 'Autre')); // [AUTRE]
         if (cfg.cotes) buildRadioGroup('cote_' + fid, cfg.cotes, 'cote_' + fid, () => locauxFiltrerMotifs_(fid));
     });
     buildAlleesSelector('allees_formChambre', 'allee_formChambre', Array.from({ length: 20 }, (_, i) => i + 1), false);
@@ -6843,6 +6863,7 @@ function resetLocaux(fid) {
     if (fid === 'formVestiaire') document.getElementById('numpad_casier_formVestiaire')._reset();
     if (fid === 'formDivers') document.getElementById('lieu_formDivers').value = '';
     document.getElementById('desc_' + fid).value = '';
+    descObligatoireSiAutre('desc_' + fid, false); // [AUTRE]
     delete submitLocaux['cle_' + fid];
 }
 function lireLocaux(fid) {
@@ -6855,7 +6876,7 @@ function lireLocaux(fid) {
     if (cote) champs['Côté'] = cote;
     const checks = [[getSelectedValue('nom_' + fid), 'Veuillez saisir votre nom.']];
     if (LOCAUX_FORMS[fid].cotes) checks.push([cote, 'Veuillez choisir ' + LOCAUX_FORMS[fid].cotes.join(', ').replace(/, ([^,]*)$/, ' ou $1') + '.']);
-    if (LOCAUX_FORMS[fid].probs) checks.push([prob, 'Veuillez choisir le problème.']);
+    if (LOCAUX_FORMS[fid].probs) checks.push([prob, 'Veuillez choisir le problème.'], [prob !== 'Autre' || desc, 'Choix « Autre » : décrivez le problème.']); // [AUTRE]
     if (fid === 'formChambre') {
         champs['Allées'] = getSelectedValue('allee_formChambre');
         champs['Emplacement'] = document.getElementById('empl_formChambre').value;
@@ -6917,6 +6938,7 @@ function resetForm2() {
     clearGroup('nom_2'); clearGroup('quoi2'); clearGroup('allee2'); clearGroup('niveau2');
     document.getElementById('numpad_emplacement2')._reset();
     document.getElementById('description2').value = '';
+    descObligatoireSiAutre('description2', false); // [AUTRE]
     resetPhotos2();
 }
 function resetForm3() {
@@ -11629,7 +11651,8 @@ function submitForm2() {
         [quoi, 'Veuillez sélectionner le type d\'élément.'],
         [allees.length > 0, 'Veuillez sélectionner une allée.'],
         [emplacement, 'Veuillez saisir l\'emplacement.'],
-        [niveau, 'Veuillez sélectionner le niveau.']
+        [niveau, 'Veuillez sélectionner le niveau.'],
+        [quoi !== 'Autre' || document.getElementById('description2').value.trim(), 'Choix « Autre » : décrivez l\'élément dans la description.'] // [AUTRE]
     ])) { submitForm2._isSubmitting = false; return; }
     const { date, time, timestamp, sortTs } = getNow();
     const recordData = {
@@ -11923,7 +11946,8 @@ const MAT_TYPES = [
       apres: 'Déposez le scan à la technique.' },
     { id: 'terminal', libelle: 'Terminal piéton cariste', mode: 'mail', champ: 'Terminal concerné (n° ou libellé)', service: 'la technique', dest: 'à la technique',
       apres: 'Déposez le terminal à la technique.' },
-    { id: 'thermometre', libelle: 'Thermomètre expédition / réception', mode: 'mail', champ: 'Thermomètre concerné', service: 'le QHSE', dest: 'au QHSE' }
+    { id: 'thermometre', libelle: 'Thermomètre expédition / réception', mode: 'mail', champ: 'Thermomètre concerné', service: 'le QHSE', dest: 'au QHSE' },
+    { id: 'autre', libelle: 'Autre', mode: 'mail', champ: 'Matériel concerné', service: 'la technique', dest: 'à la technique' } // [AUTRE]
 ];
 let matType = null;
 
