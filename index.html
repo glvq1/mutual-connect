@@ -3653,7 +3653,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.4</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.4.5</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6393,10 +6393,10 @@ function initForms() {
 // ===== [BORNE] REMONTÉES LOCAUX DEPUIS L'APPLI (bureaux) =====
 // Mêmes listes et même contrôle des doublons que la borne (serveur : envoyerRemonteeLocaux).
 const LOCAUX_FORMS = {
-    formPause:     { type: 'pause',     probs: ['Micro-ondes HS', 'Frigo HS', 'Machine à café en panne', 'Distributeur en panne', 'Casse', 'Micro-ondes à nettoyer', 'Frigo à nettoyer', 'Salle à nettoyer'] },
+    formPause:     { type: 'pause',     probs: ['Micro-ondes', 'Frigo', 'Machine à café', 'Distributeur', 'Casse', 'Micro-ondes à nettoyer', 'Frigo à nettoyer', 'Salle à nettoyer'] },
     formChambre:   { type: 'chambre',   probs: ['Plaque de glace', 'Flaque au sol', 'Givre sur une porte'] },
     formToilettes: { type: 'toilettes', probs: ['Toilette bouchée', 'Lunette cassée', 'Lavabo cassé', 'Distributeur de mouchoirs vide', 'Toilettes à nettoyer', 'Papier toilette vide', 'Savon vide'], cotes: ['Hommes', 'Femmes', 'Chauffeurs'] },
-    formVestiaire: { type: 'vestiaire', probs: ['Casier cassé', 'Armoire chauffage HS', 'Douches à nettoyer', 'Vestiaire à nettoyer'], cotes: ['Hommes', 'Femmes', 'Accueil chauffeurs'] },
+    formVestiaire: { type: 'vestiaire', probs: ['Casier cassé', 'Armoire chauffage', 'Douches à nettoyer', 'Vestiaire à nettoyer'], cotes: ['Hommes', 'Femmes', 'Accueil chauffeurs'] },
     formDivers:    { type: 'divers' }
 };
 // ===== [VÊTEMENTS] RÉPARATION / CHANGEMENT DE VESTE OU COTTE =====
@@ -6808,7 +6808,7 @@ function reAjouter() {
 }
 
 // [LOCAUX] Accueil chauffeurs : pas de casier ni d'armoire chauffage (même règle côté serveur, Borne.gs)
-const LOCAUX_VESTIAIRE_SALARIES = ['Casier cassé', 'Armoire chauffage HS'];
+const LOCAUX_VESTIAIRE_SALARIES = ['Casier cassé', 'Armoire chauffage'];
 function locauxFiltrerMotifs_(fid) {
     if (fid !== 'formVestiaire') return;
     const chauffeurs = getSelectedValue('cote_formVestiaire') === 'Accueil chauffeurs';
