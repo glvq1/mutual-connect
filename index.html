@@ -1085,6 +1085,18 @@ html.mc-sombre .mat-consigne-mail { color: var(--primary); }
 /* [MULTI-SITE] modules, règles, formulaires, mails, choix du site */
 .cfg-bloc-ico.c-mod { background: #eef0e2; } .cfg-bloc-ico.c-regle { background: #f6ece0; } .cfg-bloc-ico.c-fp { background: #e8f1f7; } .cfg-bloc-ico.c-envoi { background: #f3e8ef; }
 .cfg-tab tr.cfg-off td { opacity: .45; }
+.cfg-tab tr.cfg-off td.cfg-ordre { opacity: 1; }
+.cfg-tab tr.cfg-off td.cfg-ordre > button:not(.cfg-suppr) { opacity: .45; }
+.cfg-tab tr:not(.cfg-off) .cfg-suppr { display: none; }
+/* Modules : vue par bloc (sections repliables) ou liste */
+.cfg-tab tr.cfg-grp th { text-align: left; cursor: pointer; background: #f3f0e8; padding: 0 12px; min-height: 52px; height: 52px; font-size: 15px; user-select: none; }
+.cfg-tab tr.cfg-grp small { font-weight: 400; color: var(--text-muted); margin-left: 8px; }
+.cfg-tab tr.cfg-grp .cfg-fleche { display: inline-block; width: 22px; transition: transform .15s; }
+.cfg-tab tr.cfg-grp.ouvert .cfg-fleche { transform: rotate(90deg); }
+.cfg-tab tr.cfg-ferme { display: none; }
+.cfg-tab.cfg-par-bloc tr > :nth-child(3):not([colspan]) { display: none; }
+.cfg-ordre button.cfg-suppr { border-color: #e2b4ae; background: #fff6f5; }
+.cfg-resto { min-height: 48px; padding: 0 14px; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; font-size: 15px; cursor: pointer; }
 .cfg-muted { color: var(--text-muted); font-size: 13px; padding: 0 8px !important; white-space: nowrap; }
 .cfg-ordre { white-space: nowrap; width: 110px; }
 .cfg-ordre button, .cfg-fp-act button { min-width: 48px; min-height: 48px; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; font-size: 16px; cursor: pointer; margin: 2px; }
@@ -4106,7 +4118,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.1</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.2</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -5768,12 +5780,21 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     </div>
                     <div class="form-group cfg-carte">
                         <label class="field-label">Modules des blocs</label>
-                        <div class="cfg-aide">Nom vide : nom d'origine. L'ordre se règle à l'intérieur de chaque bloc.</div>
+                        <div class="fp-onglets">
+                            <button type="button" class="radio-btn" id="cfgModVueBloc" onclick="cfgModVue('bloc')">🗂️ Par bloc</button>
+                            <button type="button" class="radio-btn" id="cfgModVueListe" onclick="cfgModVue('liste')">📋 Liste</button>
+                        </div>
+                        <div class="cfg-aide">Nom vide : nom d'origine. L'ordre se règle à l'intérieur de chaque bloc. Une ligne désactivée peut être supprimée (🗑️) : elle quitte cette liste.</div>
                         <div class="cfg-tab-zone"><table class="cfg-tab" id="cfgTabModules"></table></div>
                         <div class="cfg-actions">
                             <button type="button" class="btn-reset" onclick="cfgAfficherModules()">↩️ Annuler les changements</button>
                             <button type="button" class="btn-submit" onclick="cfgEnregistrerModules()">💾 Enregistrer</button>
                         </div>
+                    </div>
+                    <div class="form-group cfg-carte" id="cfgCarteSuppr" style="display:none;">
+                        <label class="field-label">Supprimés</label>
+                        <div class="cfg-aide">Retirés de l'appli et de la liste ci-dessus. Les données restent en base. « Restaurer » remet la ligne dans la liste, désactivée.</div>
+                        <div class="cfg-tab-zone"><table class="cfg-tab" id="cfgTabSuppr"></table></div>
                     </div>
                 </div>
 
@@ -11710,18 +11731,106 @@ function cfgAfficherModules() {
             + '<td><label class="cfg-inter"><input type="checkbox"' + (c.actif === false ? '' : ' checked') + ' onchange="this.closest(\'tr\').classList.toggle(\'cfg-off\', !this.checked)"><span></span></label></td>'
             + '<td><input type="text" class="cfg-in" maxlength="60" value="' + dbEsc(c.nom || x.nom) + '" data-orig="' + dbEsc(x.nom) + '"></td>'
             + (type === 'modules' ? '<td class="cfg-muted">' + dbEsc(x.blocNom) + '</td>' : '')
-            + '<td class="cfg-ordre"><button type="button" onclick="cfgMonter(this,-1)" aria-label="Monter">▲</button><button type="button" onclick="cfgMonter(this,1)" aria-label="Descendre">▼</button></td></tr>';
+            + '<td class="cfg-ordre"><button type="button" onclick="cfgMonter(this,-1)" aria-label="Monter">▲</button><button type="button" onclick="cfgMonter(this,1)" aria-label="Descendre">▼</button>'
+            + '<button type="button" class="cfg-suppr" onclick="cfgSupprimerModule(this)" aria-label="Supprimer" title="Supprimer">🗑️</button></td></tr>';
     };
+    const vivant = (type, x) => !(conf[type][x.id] || {}).supprime;
     const trier = (type, l) => l.slice().sort((a, b) => {
         const oa = (conf[type][a.id] || {}).ordre, ob = (conf[type][b.id] || {}).ordre;
         return (isFinite(oa) ? oa : a.ordre) - (isFinite(ob) ? ob : b.ordre);
     });
     document.getElementById('cfgTabBlocs').innerHTML = '<tr><th>Actif</th><th>Nom affiché</th><th>Ordre</th></tr>'
-        + trier('blocs', cat.blocs).map((x, i) => ligne('blocs', x, i)).join('');
+        + trier('blocs', cat.blocs.filter(x => vivant('blocs', x))).map((x, i) => ligne('blocs', x, i)).join('');
     const parBloc = {};
-    cat.modules.forEach(m => { (parBloc[m.bloc] = parBloc[m.bloc] || []).push(m); });
-    document.getElementById('cfgTabModules').innerHTML = '<tr><th>Actif</th><th>Nom affiché</th><th>Bloc</th><th>Ordre</th></tr>'
-        + Object.keys(parBloc).map(b => trier('modules', parBloc[b]).map((x, i) => ligne('modules', x, i)).join('')).join('');
+    cat.modules.filter(x => vivant('modules', x)).forEach(m => { (parBloc[m.bloc] = parBloc[m.bloc] || []).push(m); });
+    // blocs dans l'ordre de l'accueil (réglé plus haut), puis ceux qui n'y sont pas
+    const ordreBlocs = trier('blocs', cat.blocs).map(b => b.id).filter(b => parBloc[b]);
+    Object.keys(parBloc).forEach(b => { if (ordreBlocs.indexOf(b) === -1) ordreBlocs.push(b); });
+    const parBlocVue = cfgModMode() === 'bloc';
+    const tab = document.getElementById('cfgTabModules');
+    tab.classList.toggle('cfg-par-bloc', parBlocVue);
+    tab.innerHTML = '<tr><th>Actif</th><th>Nom affiché</th><th>Bloc</th><th>Ordre</th></tr>'
+        + ordreBlocs.map(b => {
+            const l = trier('modules', parBloc[b]);
+            const cb = conf.blocs[b] || {};
+            const nomBloc = cb.nom || (l[0] && l[0].blocNom) || b;
+            const off = l.filter(x => (conf.modules[x.id] || {}).actif === false).length;
+            const ouvert = !!cfgModOuverts[b];
+            const tete = parBlocVue ? '<tr class="cfg-grp' + (ouvert ? ' ouvert' : '') + '" data-grp="' + dbEsc(b) + '" onclick="cfgModPlier(this)"><th colspan="4"><span class="cfg-fleche">▶</span>'
+                + dbEsc(nomBloc) + '<small>' + l.length + ' module' + (l.length > 1 ? 's' : '') + (off ? ' · ' + off + ' désactivé' + (off > 1 ? 's' : '') : '')
+                + (cb.supprime ? ' · bloc supprimé' : cb.actif === false ? ' · bloc désactivé' : '') + '</small></th></tr>' : '';
+            return tete + l.map((x, i) => ligne('modules', x, i).replace('<tr ', '<tr data-bloc="' + dbEsc(b) + '"' + (parBlocVue && !ouvert ? ' class="cfg-ferme"' : '') + ' ')).join('');
+        }).join('');
+    // une ligne désactivée déjà marquée « cfg-off » : fusionner les deux attributs class
+    tab.querySelectorAll('tr[data-bloc]').forEach(tr => {
+        const c = (conf.modules[tr.dataset.id] || {});
+        if (c.actif === false) tr.classList.add('cfg-off');
+    });
+    document.getElementById('cfgModVueBloc').classList.toggle('selected', parBlocVue);
+    document.getElementById('cfgModVueListe').classList.toggle('selected', !parBlocVue);
+    // Supprimés : hors des tableaux, gardés pour pouvoir les restaurer
+    const suppr = [];
+    cat.blocs.forEach(x => { if (!vivant('blocs', x)) suppr.push({ type: 'blocs', x: x, quoi: 'Bloc' }); });
+    cat.modules.forEach(x => { if (!vivant('modules', x)) suppr.push({ type: 'modules', x: x, quoi: x.blocNom }); });
+    document.getElementById('cfgCarteSuppr').style.display = suppr.length ? '' : 'none';
+    document.getElementById('cfgTabSuppr').innerHTML = suppr.length ? '<tr><th>Nom</th><th>Bloc</th><th></th></tr>' + suppr.map(s => {
+        const c = conf[s.type][s.x.id] || {};
+        return '<tr data-type="' + s.type + '" data-id="' + dbEsc(s.x.id) + '"><td>' + dbEsc(c.nom || s.x.nom) + '</td><td class="cfg-muted">' + dbEsc(s.quoi) + '</td>'
+            + '<td><button type="button" class="cfg-resto" onclick="cfgRestaurerModule(this)">↩️ Restaurer</button></td></tr>';
+    }).join('') : '';
+}
+// Vue des modules : « bloc » (sections repliables, par défaut) ou « liste » ; choix gardé sur l'appareil
+let cfgModOuverts = {};
+function cfgModMode() { try { return localStorage.getItem('mc_cfg_mod_vue') === 'liste' ? 'liste' : 'bloc'; } catch (e) { return 'bloc'; } }
+function cfgModVue(m) {
+    try { localStorage.setItem('mc_cfg_mod_vue', m); } catch (e) {}
+    cfgModGarderSaisie_(cfgAfficherModules);
+}
+// Changer de vue reconstruit le tableau : on garde ce qui est en cours (actif, nom, ordre)
+function cfgModGarderSaisie_(fn) {
+    const sauve = {};
+    document.querySelectorAll('#cfgTabBlocs tr[data-id], #cfgTabModules tr[data-id]').forEach((tr, i) => {
+        sauve[tr.dataset.type + ':' + tr.dataset.id] = { actif: tr.querySelector('input[type=checkbox]').checked, nom: tr.querySelector('.cfg-in').value, rang: i };
+    });
+    fn();
+    const tab = document.getElementById('cfgTabModules');
+    document.querySelectorAll('#cfgTabBlocs tr[data-id], #cfgTabModules tr[data-id]').forEach(tr => {
+        const v = sauve[tr.dataset.type + ':' + tr.dataset.id];
+        if (!v) return;
+        tr.querySelector('input[type=checkbox]').checked = v.actif;
+        tr.classList.toggle('cfg-off', !v.actif);
+        tr.querySelector('.cfg-in').value = v.nom;
+        tr.dataset.rang = v.rang;
+    });
+    // ordre en cours : réappliqué à l'intérieur de chaque bloc
+    [document.getElementById('cfgTabBlocs'), tab].forEach(t => {
+        const groupes = {};
+        t.querySelectorAll('tr[data-id]').forEach(tr => { const g = tr.dataset.bloc || '_'; (groupes[g] = groupes[g] || []).push(tr); });
+        Object.keys(groupes).forEach(g => {
+            const l = groupes[g], ancre = l[l.length - 1].nextSibling, parent = l[0].parentNode;
+            l.slice().sort((a, b) => Number(a.dataset.rang || 0) - Number(b.dataset.rang || 0)).forEach(tr => parent.insertBefore(tr, ancre));
+        });
+    });
+}
+function cfgModPlier(tete) {
+    const b = tete.dataset.grp, ouvert = !tete.classList.contains('ouvert');
+    cfgModOuverts[b] = ouvert;
+    tete.classList.toggle('ouvert', ouvert);
+    document.querySelectorAll('#cfgTabModules tr[data-bloc="' + CSS.escape(b) + '"]').forEach(tr => tr.classList.toggle('cfg-ferme', !ouvert));
+}
+// 🗑️ sur une ligne désactivée : confirmation puis enregistrement immédiat (avec le reste de l'écran)
+async function cfgSupprimerModule(btn) {
+    const tr = btn.closest('tr');
+    if (tr.querySelector('input[type=checkbox]').checked) return;
+    const nom = tr.querySelector('.cfg-in').value.trim() || tr.querySelector('.cfg-in').dataset.orig;
+    const bloc = tr.dataset.type === 'blocs';
+    if (!(await askConfirm('Supprimer « ' + nom + ' » ?' + (bloc ? ' Tout le bloc disparaît de l\'accueil et de « Signaler un problème ».' : '')
+        + ' Les données restent en base. Les autres changements de l\'écran sont enregistrés en même temps.', { title: 'Supprimer', okLabel: 'Supprimer' }))) return;
+    cfgEnregistrerModules({ type: tr.dataset.type, id: tr.dataset.id, supprime: true });
+}
+function cfgRestaurerModule(btn) {
+    const tr = btn.closest('tr');
+    cfgEnregistrerModules({ type: tr.dataset.type, id: tr.dataset.id, supprime: false, lib: tr.children[0].textContent });
 }
 function cfgMonter(btn, sens) {
     const tr = btn.closest('tr');
@@ -11729,8 +11838,17 @@ function cfgMonter(btn, sens) {
     if (!autre || !autre.dataset.id || (tr.dataset.type === 'modules' && autre.children[2].textContent !== tr.children[2].textContent)) return;
     if (sens < 0) tr.parentNode.insertBefore(tr, autre); else tr.parentNode.insertBefore(autre, tr);
 }
-function cfgEnregistrerModules() {
+function cfgEnregistrerModules(chg) {
     const d = { blocs: {}, modules: {} };
+    // lignes déjà supprimées : reprises telles quelles (sauf celle qu'on restaure)
+    ['blocs', 'modules'].forEach(type => {
+        const conf = (cfgSiteDonnees && cfgSiteDonnees[type]) || {};
+        Object.keys(conf).forEach(id => {
+            if (!conf[id].supprime) return;
+            if (chg && chg.type === type && chg.id === id && chg.supprime === false) d[type][id] = Object.assign({}, conf[id], { supprime: false, actif: false, lib: chg.lib });
+            else d[type][id] = Object.assign({}, conf[id]);
+        });
+    });
     ['cfgTabBlocs', 'cfgTabModules'].forEach(tab => {
         const rang = {};
         document.querySelectorAll('#' + tab + ' tr[data-id]').forEach(tr => {
@@ -11740,6 +11858,7 @@ function cfgEnregistrerModules() {
             const e = { ordre: rang[groupe] };
             if (!tr.querySelector('input[type=checkbox]').checked) e.actif = false;
             if (inp.value.trim() && inp.value.trim() !== inp.dataset.orig) e.nom = inp.value.trim();
+            if (chg && chg.supprime && chg.type === type && chg.id === tr.dataset.id) { e.supprime = true; e.actif = false; e.lib = inp.value.trim() || inp.dataset.orig; }
             d[type][tr.dataset.id] = e;
         });
     });
