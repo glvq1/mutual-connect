@@ -74,7 +74,8 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     },
     colis: { listerColisFragiles: 'cf_lister', enregistrerColisFragiles: 'cf_enregistrer' },
     // [ENTRETIEN] tâches des agents d'entretien : tout en direct (pas de version Apps Script)
-    entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier' },
+    entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier',
+                 entPause: 'ent_pause', entReprendre: 'ent_reprendre', entCatalogue: 'ent_catalogue', entAutre: 'ent_autre' }, // [ENTRETIEN GESTION]
     // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
     chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares', chgHorsPlan: 'chg_hors_plan' },
     // [EXPORTS] lecture directe ; import, saisie et tournées : Apps Script (mot de passe Transport, mail + notification)
@@ -3635,6 +3636,64 @@ html.mc-sombre .ent-pin { background: #26231f; }
 html.mc-sombre .ent-pin-touches button { background: #1c1a17; border-color: #363636; }
 html.mc-sombre .ent-row.s-en_cours { background: #2f2714; }
 html.mc-sombre .ent-row.urg { background: #341714; }
+/* [ENTRETIEN PAUSE] tâche en pause pendant son exécution */
+.ent-row.s-pause { box-shadow: inset 5px 0 0 #546e7a; background: #f4f6f8; }
+.ent-row.s-pause.tard { box-shadow: inset 5px 0 0 #c0392b; }
+.ent-pill.s-pause { background: #eceff1; color: #455a64; }
+.ent-btn.pause { min-height: 48px; font-size: 15px; background: #fff; border: 2px solid #546e7a; color: #455a64; }
+.ent-btn.reprise { background: #1e8449; color: #fff; }
+.ent-pill.ent-qte { background: #e8f0fb; color: #1f4e79; }
+html.mc-sombre .ent-row.s-pause { background: #23282c; }
+html.mc-sombre .ent-pill.s-pause { background: #2a2f33; color: #aab7c4; }
+html.mc-sombre .ent-btn.pause { background: #26231f; color: #aab7c4; border-color: #7f8c8d; }
+/* [ENTRETIEN] fenêtres (pause, quantité, édition d'une tâche) */
+.ent-fen-fond { position: fixed; inset: 0; z-index: 10040; background: rgba(0,0,0,.55); display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow: auto; }
+.ent-fen { width: min(620px, 100%); background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+.ent-fen-t { background: linear-gradient(135deg, var(--secondary), var(--primary)); color: #fff; font-weight: 800; font-size: 18px; padding: 14px 18px; }
+.ent-fen-c { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.ent-fen-c label.ent-l { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.ent-fen-c input[type=text], .ent-fen-c input[type=password], .ent-fen-c input[type=number], .ent-fen-c select {
+  width: 100%; min-height: 52px; font: inherit; font-size: 16px; padding: 0 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--dark); box-sizing: border-box; }
+.ent-fen-p { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; padding: 12px 18px 16px; }
+.ent-fen-p .ent-btn { min-width: 0; }
+.ent-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.ent-choix button { min-height: 52px; border-radius: 12px; border: 2px solid var(--line); background: #faf8f3; font: inherit; font-weight: 700; font-size: 15px; color: var(--dark); cursor: pointer; padding: 6px 10px; touch-action: manipulation; }
+.ent-choix button.on { border-color: var(--secondary); background: var(--secondary); color: #fff; }
+.ent-qte-saisie { display: flex; align-items: center; gap: 10px; justify-content: center; }
+.ent-qte-saisie button { width: 64px; height: 64px; border-radius: 14px; border: 2px solid var(--line); background: #faf8f3; font: inherit; font-size: 28px; font-weight: 800; cursor: pointer; }
+.ent-fen-c .ent-qte-saisie input { width: 130px; height: 64px; text-align: center; font-size: 30px; font-weight: 800; border: 2px solid var(--secondary); }
+.ent-fen-encart { padding: 12px 14px; border-radius: 10px; background: #fdf0d8; color: #7a4a00; font-weight: 700; font-size: 14px; }
+.ent-fen-aide { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+html.mc-sombre .ent-fen { background: #26231f; }
+html.mc-sombre .ent-fen-c input, html.mc-sombre .ent-fen-c select, html.mc-sombre .ent-choix button, html.mc-sombre .ent-qte-saisie button { background: #1c1a17; color: var(--dark); border-color: #363636; }
+html.mc-sombre .ent-choix button.on { background: var(--primary); color: #171512; border-color: var(--primary); }
+/* [ENTRETIEN GESTION] catalogue des tâches et fréquences */
+.ent-gest { margin: 0 0 18px; padding: 14px; border: 2px solid var(--line); border-radius: 14px; background: #fbfaf6; }
+.ent-gest-t { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+.ent-gest-t th { background: #f3ead7; text-align: left; padding: 8px; font-size: 13px; }
+.ent-gest-t td { padding: 6px 8px; border-top: 1px solid var(--line); }
+.ent-gest-t input, .ent-gest-t select { width: 100%; min-height: 44px; font: inherit; font-size: 14px; border: 2px solid var(--line); border-radius: 8px; padding: 0 8px; background: #fff; color: var(--dark); box-sizing: border-box; }
+.ent-gest-defil { overflow-x: auto; border: 2px solid var(--line); border-radius: 12px; }
+html.mc-sombre .ent-gest { background: #1f1d1a; }
+html.mc-sombre .ent-gest-t, html.mc-sombre .ent-gest-t input, html.mc-sombre .ent-gest-t select { background: #26231f; color: var(--dark); border-color: #363636; }
+html.mc-sombre .ent-gest-t th { background: #33302a; }
+/* [CASIERS] casiers à casques (formulaire Matériel) */
+.cas-armoires { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.cas-armoire { min-height: 84px; border-radius: 14px; border: 2px solid var(--line); background: #fff; font: inherit; cursor: pointer; padding: 10px; text-align: center; touch-action: manipulation; }
+.cas-armoire b { display: block; font-size: 22px; color: var(--dark); }
+.cas-armoire span { font-size: 14px; color: var(--text-muted); font-weight: 700; }
+.cas-armoire.on { border-color: var(--secondary); background: var(--secondary); }
+.cas-armoire.on b, .cas-armoire.on span { color: #fff; }
+.cas-grille { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+@media (max-width: 560px) { .cas-grille { grid-template-columns: repeat(6, 1fr); } }
+.cas-casier { min-height: 56px; border-radius: 10px; border: 2px solid var(--line); background: #faf8f3; font: inherit; font-size: 18px; font-weight: 800; color: var(--dark); cursor: pointer; position: relative; touch-action: manipulation; }
+.cas-casier.on { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.cas-casier.sig::after { content: ''; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: #d68910; }
+.cas-legende { font-size: 13px; color: var(--text-muted); margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+.cas-legende i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #d68910; }
+html.mc-sombre .cas-armoire, html.mc-sombre .cas-casier { background: #26231f; border-color: #363636; }
+html.mc-sombre .cas-armoire.on, html.mc-sombre .cas-casier.on { background: var(--primary); border-color: var(--primary); color: #171512; }
+html.mc-sombre .cas-armoire.on b, html.mc-sombre .cas-armoire.on span { color: #171512; }
 html.mc-sombre .ent-pill.s-a_faire { background: #3d321a; color: var(--secondary); }
 html.mc-sombre .ent-pill.s-en_cours, html.mc-sombre .ent-pill.s-fait_retard, html.mc-sombre .ent-pill.p-Moyen { background: #3d2c10; color: #f3b35c; }
 html.mc-sombre .ent-pill.s-retard, html.mc-sombre .ent-pill.p-Forte { background: #341714; color: #ff8a7a; }
@@ -4118,7 +4177,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.2</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.3</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -5330,8 +5389,10 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div id="entTaches"></div>
             </div>
             <div id="entVueSuivi" style="display:none">
-                <div class="ent-titre" style="margin-top:0">Agents<button type="button" onclick="entEditionAgents(true)">✏️ Modifier les agents</button></div>
+                <div class="ent-titre" style="margin-top:0">Agents<span style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" onclick="entEditionAgents(true)">✏️ Modifier les agents</button><button type="button" onclick="entGestBasculer()">🗂️ Gérer les tâches</button></span></div>
                 <div id="entAgentsEdition" style="display:none"></div>
+                <!-- [ENTRETIEN GESTION] catalogue des tâches et fréquences (mot de passe Admin) ; même écran dans Configuration › Entretien -->
+                <div id="entGestion" style="display:none"></div>
                 <div class="ent-filtres" id="entSuiviPeriodes"></div>
                 <div class="ent-dates" id="entSuiviDates" style="display:none"><label>Du <input type="date" id="entDu"></label><label>au <input type="date" id="entAu"></label><button type="button" class="ent-btn" onclick="entAppliquerDates()">Afficher</button></div>
                 <div class="ent-filtres" id="entSuiviAgents"></div>
@@ -5669,6 +5730,32 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <button class="btn-submit" onclick="submitMateriel()">&#10003; Signaler</button>
                 <button class="btn-reset" onclick="resetMateriel()">🔄 Réinitialiser</button>
             </div>
+            <!-- [CASIERS] demande sur un casier à casque : mail « technique » + remontée technique (formulaire 9) -->
+            <div id="matCasier" style="display:none;">
+                <div class="form-group">
+                    <label class="field-label">Votre nom <span class="required">*</span></label>
+                    <div class="btn-select-group" id="nomGroupCas"></div>
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Armoire <span class="required">*</span></label>
+                    <div class="cas-armoires" id="casArmoires"></div>
+                </div>
+                <div class="form-group">
+                    <label class="field-label">N° du casier <span class="required">*</span> <span id="casChoisi" style="color:var(--secondary)"></span></label>
+                    <div class="cas-grille" id="casGrille"></div>
+                    <div class="cas-legende"><i></i> demande déjà en cours sur ce casier</div>
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Demande <span class="required">*</span></label>
+                    <div class="radio-grid" id="casDemandes"></div>
+                </div>
+                <div class="form-group">
+                    <label class="field-label">Commentaire (facultatif)</label>
+                    <textarea id="casCommentaire" maxlength="1000" placeholder="Précisez si besoin…" style="min-height:100px;"></textarea>
+                </div>
+                <button class="btn-submit" onclick="submitCasier()">&#10003; Envoyer la demande</button>
+                <button class="btn-reset" onclick="resetMateriel()">🔄 Réinitialiser</button>
+            </div>
             <div id="successMat" class="success-message"><div class="success-icon">✅</div><div id="successMatTexte">Mail envoyé !</div></div>
         </div>
 
@@ -5739,11 +5826,19 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('gares')"><span class="cfg-bloc-ico c-gare">🅿️</span><span><b>Paramétrage du plan de gares</b><small>Capacités des gares, motifs de blocage</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('fichiers')"><span class="cfg-bloc-ico c-fich">📂</span><span><b>Fichiers des briefs</b><small>Chemins des fichiers Excel lus pour les indicateurs</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('contacts')"><span class="cfg-bloc-ico c-cont">📞</span><span><b>Contacts dépannage</b><small>Xerox, PC Mutual, CRF (ticket CARE)</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('casiers')"><span class="cfg-bloc-ico c-cont">🎧</span><span><b>Casiers casques</b><small>Armoires, équipes, nombre de casiers, demandes</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('entretien')"><span class="cfg-bloc-ico c-util">🧹</span><span><b>Entretien</b><small>Tâches des agents, fréquences, rappels de pause</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('mdp')"><span class="cfg-bloc-ico c-mdp">🔑</span><span><b>Gestion des mots de passe</b><small>Admin, technique, QHSE</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('sante')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Santé de l'appli</b><small>Stockage, mails, archivage, maintenance</small></span><span class="cfg-badge" id="cfgBadgeSante"></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('journal')"><span class="cfg-bloc-ico c-jour">📋</span><span><b>Journal des modifications</b><small>Date et détail de chaque changement</small></span><span class="cfg-badge" id="cfgBadgeJournal"></span></button>
                     </div>
                     <button class="btn-reset cfg-quitter" onclick="cfgVerrouiller()">🔒 Quitter la configuration</button>
+                </div>
+
+                <!-- [ENTRETIEN GESTION] tâches et fréquences d'entretien (même écran que Suivi › Gérer les tâches) -->
+                <div id="cfgVueEntretien" class="cfg-vue" style="display:none;">
+                    <p class="cfg-aide">Tâches des agents d'entretien (libellé, agent, fréquence, jour d'échéance, quantité demandée à la fin, rappel de pause) et liste des fréquences. Les noms, secteurs et fins de poste des agents se modifient dans Entretien › Suivi, les codes PIN dans Gestion des mots de passe.</p>
+                    <div id="cfgEntGestion"></div>
                 </div>
 
                 <!-- Bloc avec listes (destinataires, utilisateurs, plan de gares) -->
@@ -6769,6 +6864,13 @@ function mcChargerPersonnes(apres) {
                 mcContacts = res.contacts;
                 try { localStorage.setItem(MC_CLE_CONTACTS, JSON.stringify(mcContacts)); } catch (e) {}
             }
+            // [CASIERS] armoires et demandes (Configuration › Casiers casques), gardées pour l'ouverture suivante
+            if (res && res.success && Array.isArray(res.casiers) && typeof mcCasiers !== 'undefined') {
+                mcCasiers = { armoires: res.casiers, demandes: Array.isArray(res.casiersDemandes) ? res.casiersDemandes : [] };
+                try { localStorage.setItem(MC_CLE_CASIERS, JSON.stringify(mcCasiers)); } catch (e) {}
+                const mc = document.getElementById('matCasier');
+                if (mc && mc.style.display !== 'none') casRendre_();
+            }
             // [AGENTS] agents d'expédition (Configuration) reconnus aussi dans « Qui signale ? » (remontées depuis le PC)
             // [MULTI-SITE] autre site : ses listes, même vides (jamais les noms d'Allonnes écrits dans l'appli)
             const autreSite = !!(res && res.site && res.site !== 'allonnes');
@@ -7453,6 +7555,7 @@ function initForms() {
     renderPorteTable();
     buildNomSelector('nomGroup9', '9');
     buildNomSelector('nomGroupMat', 'Mat'); // [MATÉRIEL]
+    buildNomSelector('nomGroupCas', 'Cas'); // [CASIERS]
     buildRadioGroup('matChoixGroup', MAT_TYPES.map(t => t.libelle), 'matChoix', matChoisir);
 
     buildRadioGroup('demandeTypeGroup', ['Modification', 'Ajout'], 'demandeType');
@@ -9529,11 +9632,14 @@ gaMajBoutonPapier();
 // Chaque tâche a un agent « favori », mais chacun peut valider les tâches de l'autre.
 // Horodatage : « Début » puis « Fin ». Urgences = remontées « Chambre » et « mouchoirs » non traitées (la fin les passe en « traitée »).
 const ENT_FREQ = { J2: '2 fois par jour', J1: 'Chaque jour', S2: '2 fois par semaine', S1: 'Chaque semaine', W3: 'Toutes les 3 semaines', M1: 'Chaque mois' };
-const ENT_STATUTS = { a_faire: 'À faire', en_cours: 'En cours', retard: 'En retard', fait: 'Fait', fait_retard: 'Fait en retard', non_fait: 'Non fait' };
-const ENT_RANG = { retard: 0, en_cours: 1, a_faire: 2, fait_retard: 3, fait: 3, non_fait: 3 };
-// Regroupement à l'écran et dans l'export : quotidien / hebdomadaire / mensuel (toutes les 3 semaines avec le mensuel)
+const ENT_STATUTS = { a_faire: 'À faire', en_cours: 'En cours', pause: 'En pause', retard: 'En retard', fait: 'Fait', fait_retard: 'Fait en retard', non_fait: 'Non fait' };
+const ENT_RANG = { retard: 0, pause: 1, en_cours: 1, a_faire: 2, fait_retard: 3, fait: 3, non_fait: 3 };
+// Regroupement à l'écran et dans l'export : quotidien / hebdomadaire / mensuel (toutes les N semaines, mois, trimestre…)
+// [ENTRETIEN GESTION] fréquences modifiables : le groupe vient de la base (t.groupe), les codes d'origine servent de repli
 const ENT_GROUPES = [['quotidien', 'Quotidien', ['J2', 'J1']], ['hebdo', 'Hebdomadaire', ['S2', 'S1']], ['mensuel', 'Mensuel', ['W3', 'M1']]];
-function entGroupe_(f) { const g = ENT_GROUPES.find(x => x[2].indexOf(f) !== -1); return g ? g[1] : ''; }
+function entGroupeCle_(t) { if (t && t.groupe) return t.groupe; const g = ENT_GROUPES.find(x => x[2].indexOf(t && t.frequence) !== -1); return g ? g[0] : 'mensuel'; }
+function entGroupe_(t) { const g = ENT_GROUPES.find(x => x[0] === entGroupeCle_(t)); return g ? g[1] : ''; }
+function entFreqLib_(t) { return (t && t.freq_libelle) || ENT_FREQ[t && t.frequence] || (t && t.frequence) || ''; }
 const ENT_CLE_AGENT = 'mc_ent_agent'; // agent choisi sur cet appareil (tant qu'aucun code PIN n'est défini)
 // [ENTRETIEN PIN] Dès qu'un agent a un code PIN, c'est le PIN qui dit qui agit (Début, Fin, Non fait, Annuler).
 // Le PIN est gardé sur l'appareil 30 min après la dernière action, puis redemandé.
@@ -9685,23 +9791,51 @@ function entStatut_(t) {
     if (t.statut === 'a_faire' && t.echeance && Date.now() > new Date(t.echeance).getTime()) return 'retard';
     return t.statut;
 }
+// [ENTRETIEN PAUSE] minutes de travail (pauses déduites)
+function entTravailMin_(t) {
+    if (!t.debut) return 0;
+    const bout = t.pause_debut ? new Date(t.pause_debut).getTime() : Date.now();
+    return Math.max(0, Math.round((bout - new Date(t.debut).getTime()) / 60000) - (Number(t.pause_min) || 0));
+}
+// [ENTRETIEN LOTS] quantité saisie par lots (à chaque pause, puis à la clôture) : total + nombre de lots
+function entQte_(t) {
+    if (!t.quantite_libelle || t.quantite === null || t.quantite === undefined) return '';
+    const n = Array.isArray(t.lots) ? t.lots.length : 0;
+    return ' · ' + dbEsc(t.quantite_libelle) + ' : ' + Number(t.quantite) + (n > 1 ? ' (' + n + ' lots)' : '');
+}
 function entExec_(t, agents) {
-    if (t.debut && !t.fin) return '▶ Commencé à ' + entHeure_(t.debut) + ' par ' + dbEsc(entNomAgent_(t.fait_par, agents));
+    if (t.debut && !t.fin && t.pause_debut) {
+        const veille = entJourCle_(new Date(t.pause_debut)) !== entJourCle_(new Date());
+        return '⏸ En pause depuis ' + (veille ? entQuand_(t.pause_debut) : entHeure_(t.pause_debut)) + (t.pause_motif ? ' (' + dbEsc(t.pause_motif) + ')' : '')
+            + ' · ' + entDuree_(entTravailMin_(t)) + ' de travail · ' + dbEsc(entNomAgent_(t.fait_par, agents))
+            + (t.pause_rappel && !veille ? ' · rappel à ' + entHeure_(t.pause_rappel) : '')
+            + (veille ? ' · à clore' : ' · à terminer aujourd\'hui') + (t.quantite_libelle ? entQte_(t).replace(' : ', ' déjà saisis : ') : '');
+    }
+    if (t.debut && !t.fin) return '▶ Commencé à ' + entHeure_(t.debut) + ' par ' + dbEsc(entNomAgent_(t.fait_par, agents))
+        + (Number(t.pause_min) ? ' · ' + entDuree_(t.pause_min) + ' de pause' : '') + (t.quantite_libelle ? entQte_(t).replace(' : ', ' déjà saisis : ') : '');
     if (t.statut === 'non_fait') {
         return '✗ Non fait' + (t.non_fait_le ? ' (' + entHeure_(t.non_fait_le) + ')' : '') + ' par ' + dbEsc(entNomAgent_(t.termine_par || t.fait_par, agents))
             + ' · motif : ' + dbEsc(t.justification || '');
     }
     if (t.fin) {
         const par = entNomAgent_(t.fait_par, agents), fin = t.termine_par && t.termine_par !== t.fait_par ? entNomAgent_(t.termine_par, agents) : '';
-        return '✓ ' + entHeure_(t.debut) + ' → ' + entHeure_(t.fin) + ' · ' + entDuree_(t.duree_min) + ' · ' + dbEsc(par) + (fin ? ' (terminé par ' + dbEsc(fin) + ')' : '');
+        return '✓ ' + entHeure_(t.debut) + ' → ' + entHeure_(t.fin) + ' · ' + entDuree_(t.duree_min) + (Number(t.pause_min) ? ' (hors ' + entDuree_(t.pause_min) + ' de pause)' : '')
+            + ' · ' + dbEsc(par) + (fin ? ' (terminé par ' + dbEsc(fin) + ')' : '') + entQte_(t);
     }
     return '';
 }
 function entBoutons_(t, statut) {
     const d = 'data-t="' + dbEsc(t.tache) + '" data-o="' + dbEsc(t.occurrence) + '"';
     const urgence = String(t.tache).indexOf('rem:') === 0;
-    const nonFait = urgence ? '' : '<button type="button" class="ent-btn nonfait" data-a="nonfait" ' + d + '>✗ Non fait</button>';
-    if (statut === 'en_cours') return '<button type="button" class="ent-btn fin" data-a="fin" ' + d + '>⏹ Fin</button>' + nonFait
+    const autre = String(t.tache).indexOf('aut:') === 0; // [ENTRETIEN AUTRE] tâche non prévue : pas de « non fait » (Annuler la retire)
+    const nonFait = urgence || autre ? '' : '<button type="button" class="ent-btn nonfait" data-a="nonfait" ' + d + '>✗ Non fait</button>';
+    const finLib = t.quantite_libelle ? '⏹ Clôturer' : '⏹ Fin'; // [ENTRETIEN LOTS] la fin clôture la journée
+    if (statut === 'en_cours') return '<button type="button" class="ent-btn fin" data-a="fin" ' + d + '>' + finLib + '</button>'
+        + (urgence ? '' : '<button type="button" class="ent-btn pause" data-a="pause" ' + d + '>⏸ Pause</button>') + nonFait
+        + '<button type="button" class="ent-btn annuler" data-a="annuler" ' + d + '>Annuler</button>';
+    // [ENTRETIEN PAUSE] tâche en pause : reprendre (ou la noter « non faite ») ; elle doit être close dans la journée
+    if (statut === 'pause') return '<button type="button" class="ent-btn reprise" data-a="reprise" ' + d + '>▶ Reprendre</button>'
+        + (t.quantite_libelle ? '<button type="button" class="ent-btn fin" data-a="fin" ' + d + '>' + finLib + '</button>' : '') + nonFait
         + '<button type="button" class="ent-btn annuler" data-a="annuler" ' + d + '>Annuler</button>';
     if (statut === 'a_faire' || statut === 'retard') return '<button type="button" class="ent-btn debut" data-a="debut" ' + d + '>▶ Début</button>' + nonFait;
     if (statut === 'non_fait') return '<button type="button" class="ent-btn annuler" data-a="annuler" ' + d + '>Annuler</button>';
@@ -9719,11 +9853,13 @@ function entZoneJustif_(t) {
 }
 function entLigne_(t, avecBoutons, agents) {
     const st = entStatut_(t);
-    const meta = [dbEsc(t.zone), ENT_FREQ[t.frequence] || '', 'échéance ' + entQuand_(t.echeance)];
+    const meta = [dbEsc(t.zone), dbEsc(entFreqLib_(t)), 'échéance ' + entQuand_(t.echeance)];
     if (t.preference) meta.push('de préférence : ' + dbEsc(t.preference));
-    const prio = t.priorite ? ' <span class="ent-pill p-' + dbEsc(t.priorite) + '">' + dbEsc(t.priorite) + '</span>' : '';
+    const prio = (t.priorite ? ' <span class="ent-pill p-' + dbEsc(t.priorite) + '">' + dbEsc(t.priorite) + '</span>' : '')
+        + (t.quantite_libelle && !t.fin && st !== 'non_fait' ? ' <span class="ent-pill ent-qte">🔢 ' + dbEsc(t.quantite_libelle) + '</span>' : '');
     const exec = entExec_(t, agents);
-    return '<div class="ent-row s-' + st + '"><div class="ent-txt">'
+    const tard = st === 'pause' && t.echeance && Date.now() > new Date(t.echeance).getTime() ? ' tard' : ''; // [ENTRETIEN PAUSE]
+    return '<div class="ent-row s-' + st + tard + '"><div class="ent-txt">'
         + '<div class="ent-lib">' + dbEsc(t.libelle) + '</div>'
         + '<div class="ent-meta"><span class="ent-pill s-' + st + '">' + ENT_STATUTS[st] + '</span>' + prio + ' ' + meta.filter(Boolean).join(' · ') + '</div>'
         + (exec ? '<div class="ent-exec">' + exec + '</div>' : '')
@@ -9734,7 +9870,7 @@ function entLigne_(t, avecBoutons, agents) {
 function entListeGroupee_(liste, avecBoutons, agents, prefixe) {
     let h = '';
     ENT_GROUPES.forEach(g => {
-        const l = liste.filter(t => g[2].indexOf(t.frequence) !== -1);
+        const l = liste.filter(t => entGroupeCle_(t) === g[0]);
         if (!l.length) return;
         const reste = l.filter(t => ENT_RANG[entStatut_(t)] < 3).length;
         h += '<div class="ent-sous-titre">' + g[1] + ' · ' + (avecBoutons ? reste + ' à faire' : l.length + ' tâche' + (l.length > 1 ? 's' : '')) + '</div>'
@@ -9752,6 +9888,16 @@ function entLigneUrgence_(u) {
     return '<div class="ent-row urg s-' + st + '"><div class="ent-txt">'
         + '<div class="ent-lib">🚨 ' + dbEsc(u.libelle) + '</div>'
         + '<div class="ent-meta">' + meta.filter(Boolean).join(' · ') + (u.description ? '<br>' + dbEsc(u.description) : '') + '</div>'
+        + (exec ? '<div class="ent-exec">' + exec + '</div>' : '')
+        + '</div><div class="ent-act">' + entBoutons_(u, st) + '</div></div>';
+}
+// [ENTRETIEN AUTRE] ligne d'une tâche « Autre »
+function entLigneAutre_(u) {
+    const st = u.statut;
+    const exec = entExec_(u);
+    return '<div class="ent-row s-' + st + '"><div class="ent-txt">'
+        + '<div class="ent-lib">📝 ' + dbEsc(String(u.libelle || '').replace(/^Autre : /, '')) + '</div>'
+        + '<div class="ent-meta"><span class="ent-pill s-' + st + '">' + ENT_STATUTS[st] + '</span> Autre tâche · ' + dbEsc(entNomAgent_(u.fait_par)) + '</div>'
         + (exec ? '<div class="ent-exec">' + exec + '</div>' : '')
         + '</div><div class="ent-act">' + entBoutons_(u, st) + '</div></div>';
 }
@@ -9785,6 +9931,10 @@ function entRendre_() {
     if (!entAgent) h += '<div class="ent-aide">👆 ' + (modePin ? 'Saisissez votre code PIN' : 'Choisissez d\'abord qui vous êtes') + ' pour commencer une tâche. Répartition des tâches ci-dessous.</div>';
     const urg = r.urgences || [];
     if (urg.length) h += '<div class="ent-titre">Urgences (' + urg.length + ')</div><div class="ent-liste">' + urg.map(entLigneUrgence_).join('') + '</div>';
+    // [ENTRETIEN AUTRE] tâches non prévues, créées sur le moment
+    const autres = r.autres || [];
+    if (autres.length) h += '<div class="ent-titre">Autres tâches (' + autres.length + ')</div><div class="ent-liste">' + autres.map(entLigneAutre_).join('') + '</div>';
+    h += '<button type="button" class="ent-relais" data-autre="1">＋ Autre tâche (non prévue)</button>';
 
     const taches = (r.taches || []).slice().sort(entTrier_);
     // [ENTRETIEN DISPATCH] Bloc « Lilian · Brigitte · Toutes les tâches », avec ou sans PIN.
@@ -9827,6 +9977,8 @@ function entRendre_() {
         if (b.classList.contains('ent-relais')) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }; });
     box.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => entAction_(b.dataset.a, b.dataset.t, b.dataset.o); });
+    const btAutre = box.querySelector('[data-autre]');
+    if (btAutre) btAutre.onclick = () => entAction_('autre', '', ''); // [ENTRETIEN AUTRE]
     const zone = document.getElementById('entJustifTexte');
     if (zone) {
         zone.value = entJustifBrouillon;
@@ -9835,26 +9987,32 @@ function entRendre_() {
     }
 }
 
-function entAction_(action, tache, occ) {
+function entAction_(action, tache, occ, extra) {
     if (entEnvoi) return;
     if (action === 'nonfait_x') { entJustif = null; entJustifBrouillon = ''; entRendre_(); return; }
     // [ENTRETIEN PIN] qui agit : le PIN (gardé 30 min) ou, sans PIN défini, l'agent choisi en haut
     let ident;
     if (entPinActif_()) {
         const p = entPinLire_();
-        if (!p) { entPinDemander_(() => entAction_(action, tache, occ)); return; }
+        if (!p) { entPinDemander_(() => entAction_(action, tache, occ, extra)); return; }
         ident = p.pin;
     } else {
         if (!entAgent) { showError('Choisissez d\'abord votre nom en haut de l\'écran.'); return; }
         ident = entAgent;
     }
     if (action === 'nonfait') { entJustif = tache + '|' + occ; entJustifBrouillon = ''; entRendre_(); return; }
+    // [ENTRETIEN PAUSE] pause : motif facultatif ; fin d'une tâche à quantité : le nombre est demandé
+    const ligneT = (entDonnees && entDonnees.taches || []).concat(entDonnees && entDonnees.autres || []).find(x => x.tache === tache && x.occurrence === occ);
+    // [ENTRETIEN AUTRE] tâche non prévue : description, puis elle démarre tout de suite
+    if (action === 'autre' && !extra) { entFenAutre_(lib => entAction_('autre', '', '', { lib: lib })); return; }
+    if (action === 'pause' && !extra) { entFenPause_(ligneT, (motif, qte) => entAction_('pause', tache, occ, { motif: motif, qte: qte })); return; }
+    if (action === 'fin' && !extra && ligneT && ligneT.quantite_libelle) { entFenQte_(ligneT, n => entAction_('fin', tache, occ, { qte: n })); return; }
     let justif = '';
     if (action === 'nonfait_ok') {
         justif = entJustifBrouillon.trim();
         if (justif.length < 3) { document.getElementById('entJustifErr').textContent = 'La justification est obligatoire.'; return; }
     }
-    const fn = { debut: 'entDebuter', fin: 'entTerminer', annuler: 'entAnnuler', nonfait_ok: 'entNonFait' }[action];
+    const fn = { debut: 'entDebuter', fin: 'entTerminer', annuler: 'entAnnuler', nonfait_ok: 'entNonFait', pause: 'entPause', reprise: 'entReprendre', autre: 'entAutre' }[action];
     if (!fn) return;
     const urgence = tache.indexOf('rem:') === 0;
     const avant = urgence ? (entDonnees.urgences || []).find(u => u.tache === tache) : null;
@@ -9865,7 +10023,7 @@ function entAction_(action, tache, occ) {
             hideLoading(); entEnvoi--;
             if (r && r.pin_refuse) { // [ENTRETIEN PIN] PIN changé ou faux : on le redemande
                 entPinOublier_(); entRendre_();
-                entPinDemander_(() => entAction_(action, tache, occ), r.error);
+                entPinDemander_(() => entAction_(action, tache, occ, extra), r.error);
                 return;
             }
             if (!r || !r.success) {
@@ -9876,12 +10034,100 @@ function entAction_(action, tache, occ) {
             if (typeof ident === 'string') entPinGarder_(ident, entAgent); // [ENTRETIEN PIN] 30 min de plus
             if (action === 'nonfait_ok') { entJustif = null; entJustifBrouillon = ''; showInfo('Tâche notée « non faite ».'); }
             entAppliquer_(r, true);
-            if (action === 'fin') showInfo('✅ Tâche terminée.');
+            if (action === 'fin') {
+                const fini = extra && extra.qte !== undefined ? (r.taches || []).find(x => x.tache === tache && x.occurrence === occ) : null;
+                showInfo('✅ Tâche terminée.' + (fini ? ' ' + dbEsc(fini.quantite_libelle) + ' : ' + Number(fini.quantite || 0) + ' au total.' : ''));
+            }
+            if (action === 'pause') showInfo('⏸ Tâche en pause. Rappel dans ' + entDuree_(r.rappel_min || 30) + '. Elle doit être terminée aujourd\'hui.');
+            if (action === 'reprise') showInfo('▶ Tâche reprise.');
+            if (action === 'autre') showInfo('▶ Tâche commencée. Appuyez sur « Fin » quand elle est faite.');
             if (action === 'fin' && urgence) entTraiterUrgence_(occ, avant, ident);
         })
         .withFailureHandler(err => { hideLoading(); entEnvoi--; showError('Connexion impossible : ' + dbEsc(err.message)); });
     if (action === 'nonfait_ok') run[fn](tache, occ, ident, justif);
+    else if (action === 'pause') run[fn](tache, occ, ident, (extra && extra.motif) || '', extra && extra.qte !== undefined ? extra.qte : null);
+    else if (action === 'autre') run[fn](ident, extra.lib);
+    else if (action === 'fin' && extra && extra.qte !== undefined) run[fn](tache, occ, ident, extra.qte);
     else run[fn](tache, occ, ident);
+}
+
+// ----- [ENTRETIEN] petites fenêtres (pause, quantité) -----
+function entFenetre_(titre, corps, boutons) {
+    const ancien = document.getElementById('entFenFond');
+    if (ancien) ancien.remove();
+    const fond = document.createElement('div');
+    fond.id = 'entFenFond';
+    fond.className = 'ent-fen-fond';
+    fond.innerHTML = '<div class="ent-fen" role="dialog" aria-modal="true"><div class="ent-fen-t">' + titre + '</div>'
+        + '<div class="ent-fen-c">' + corps + '</div><div class="ent-fen-p">'
+        + boutons.map((b, i) => '<button type="button" class="ent-btn ' + b[1] + '" data-i="' + i + '">' + b[0] + '</button>').join('') + '</div></div>';
+    document.body.appendChild(fond);
+    const fermer = () => fond.remove();
+    fond.querySelectorAll('.ent-fen-p [data-i]').forEach(b => { b.onclick = () => { const f = boutons[Number(b.dataset.i)][2]; if (!f || f() !== false) fermer(); }; });
+    return fond;
+}
+function entChoixUnique_(box) {
+    box.querySelectorAll('button').forEach(b => { b.onclick = () => { box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && !b.classList.contains('on'))); }; });
+}
+const ENT_MOTIFS_PAUSE = ['Urgence', 'Autre tâche', 'Pause', 'Autre'];
+function entFenAutre_(suite) { // [ENTRETIEN AUTRE]
+    const fond = entFenetre_('＋ Autre tâche',
+        '<div><label class="ent-l">Que faites-vous ? <span class="required">*</span></label>'
+        + '<input type="text" id="entAutreLib" maxlength="200" placeholder="Ex. : nettoyer une flaque d\'huile quai 4"></div>'
+        + '<div class="ent-fen-aide">La tâche démarre tout de suite (horodatage). Appuyez sur « Fin » quand elle est faite.</div>',
+        [['Annuler', 'annuler'], ['▶ Commencer', 'debut', () => {
+            const v = fond.querySelector('#entAutreLib').value.trim();
+            if (v.length < 3) { showError('Décrivez la tâche (3 caractères minimum).'); return false; }
+            suite(v);
+        }]]);
+    fond.querySelector('#entAutreLib').focus();
+}
+function entFenPause_(t, suite) {
+    const fond = entFenetre_('⏸ Mettre en pause',
+        '<div class="ent-fen-encart">' + dbEsc(t ? t.libelle : '') + '</div>'
+        + '<div><label class="ent-l">Pourquoi ? (facultatif)</label><div class="ent-choix" id="entPauseMotif">'
+        + ENT_MOTIFS_PAUSE.map(m => '<button type="button" data-v="' + dbEsc(m) + '">' + dbEsc(m) + '</button>').join('') + '</div></div>'
+        + (t && t.quantite_libelle ? entZoneQte_(t, 'ce lot') : '')
+        + '<div class="ent-fen-aide">Le temps de pause ne compte pas dans la durée. La tâche doit être terminée (ou notée « non faite ») aujourd\'hui : '
+        + 'un rappel part sur les téléphones de l\'entretien, puis 1 h avant la fin de poste.</div>',
+        [['Annuler', 'annuler'], ['⏸ Pause', 'pause', () => {
+            const m = fond.querySelector('#entPauseMotif .on');
+            let qte;
+            if (t && t.quantite_libelle) { qte = entLireQte_(fond); if (qte === null) return false; }
+            suite(m ? m.dataset.v : '', qte);
+        }]]);
+    entChoixUnique_(fond.querySelector('#entPauseMotif'));
+    if (t && t.quantite_libelle) entBrancherQte_(fond);
+}
+// [ENTRETIEN LOTS] saisie de la quantité d'un lot (pause) ou du dernier lot (clôture)
+function entZoneQte_(t, quoi) {
+    const deja = Number(t.quantite) || 0, n = Array.isArray(t.lots) ? t.lots.length : 0;
+    return '<div><label class="ent-l" style="text-align:center;font-size:17px">' + dbEsc(t.quantite_libelle) + ' : ' + quoi + ' <span class="required">*</span></label>'
+        + '<div class="ent-qte-saisie"><button type="button" data-d="-1">−</button>'
+        + '<input type="number" id="entQteSaisie" inputmode="numeric" min="0" max="100000" value="0"><button type="button" data-d="1">+</button></div>'
+        + '<div class="ent-fen-aide" style="text-align:center">' + (n ? 'Déjà saisi : ' + deja + ' en ' + n + ' lot' + (n > 1 ? 's' : '') + '. ' : '') + '0 accepté.</div></div>';
+}
+function entBrancherQte_(fond) {
+    const champ = fond.querySelector('#entQteSaisie');
+    fond.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => { champ.value = Math.max(0, (Number(champ.value) || 0) + Number(b.dataset.d)); }; });
+    champ.select();
+}
+function entLireQte_(fond) {
+    const n = Number(fond.querySelector('#entQteSaisie').value);
+    if (!Number.isInteger(n) || n < 0 || n > 100000) { showError('Saisissez un nombre entier.'); return null; }
+    return n;
+}
+function entFenQte_(t, suite) {
+    const n = Array.isArray(t.lots) ? t.lots.length : 0;
+    const fond = entFenetre_('⏹ Clôturer · ' + dbEsc(t.libelle),
+        entZoneQte_(t, n ? 'dernier lot' : 'total')
+        + '<div class="ent-fen-aide">La tâche est terminée pour aujourd\'hui. Pour continuer plus tard, utilisez plutôt « Pause ».</div>',
+        [['Retour', 'annuler'], ['✓ Clôturer', 'debut', () => {
+            const q = entLireQte_(fond);
+            if (q === null) return false;
+            suite(q);
+        }]]);
+    entBrancherQte_(fond);
 }
 
 // Fin d'une urgence : la remontée (Chambre, mouchoirs) passe en « traitée » (Apps Script : archive, push « traitée »)
@@ -9968,10 +10214,11 @@ function entRendreSuivi_() {
 
     const taches = (r.taches || []).filter(t => !entSuiviAgent || t.agent === entSuiviAgent);
     const urg = (r.urgences || []).filter(u => !entSuiviAgent || u.fait_par === entSuiviAgent);
+    const autres = (r.autres || []).filter(u => !entSuiviAgent || u.fait_par === entSuiviAgent); // [ENTRETIEN AUTRE]
     const n = { total: taches.length, fait: 0, en_cours: 0, retard: 0, a_faire: 0, non_fait: 0 };
     taches.forEach(t => {
         const s = entStatut_(t);
-        if (s === 'fait' || s === 'fait_retard') n.fait++; else n[s]++;
+        if (s === 'fait' || s === 'fait_retard') n.fait++; else if (s === 'pause') n.en_cours++; else n[s]++;
     });
     const taux = n.total ? Math.round(n.fait * 100 / n.total) : 0;
     document.getElementById('entSuiviKpis').innerHTML =
@@ -9979,11 +10226,12 @@ function entRendreSuivi_() {
         + '<div class="ent-kpi"><span>En cours</span><b>' + n.en_cours + '</b></div>'
         + '<div class="ent-kpi rouge"><span>En retard</span><b>' + n.retard + '</b></div>'
         + '<div class="ent-kpi rouge"><span>Non faites</span><b>' + n.non_fait + '</b></div>'
-        + '<div class="ent-kpi"><span>Urgences traitées</span><b>' + urg.filter(u => u.fin).length + '</b></div>';
+        + '<div class="ent-kpi"><span>Urgences traitées</span><b>' + urg.filter(u => u.fin).length + '</b></div>'
+        + '<div class="ent-kpi"><span>Autres tâches</span><b>' + autres.length + '</b></div>';
 
     // Temps passé par agent (qui a commencé la tâche), urgences comprises
     const temps = {};
-    taches.concat(urg).forEach(t => { if (t.fin && t.fait_par) temps[t.fait_par] = (temps[t.fait_par] || 0) + (Number(t.duree_min) || 0); });
+    taches.concat(urg, autres).forEach(t => { if (t.fin && t.fait_par) temps[t.fait_par] = (temps[t.fait_par] || 0) + (Number(t.duree_min) || 0); });
     const lignesTemps = agents.filter(a => temps[a.num] !== undefined).map(a => dbEsc(a.nom) + ' : ' + entDuree_(temps[a.num]));
     document.getElementById('entSuiviTemps').innerHTML = '⏱ Temps passé (horodatage) : ' + (lignesTemps.length ? lignesTemps.join(' · ') : 'aucune tâche terminée');
 
@@ -9991,6 +10239,7 @@ function entRendreSuivi_() {
         const s = entStatut_(t);
         if (entSuiviStatut === 'tous') return true;
         if (entSuiviStatut === 'fait') return s === 'fait' || s === 'fait_retard';
+        if (entSuiviStatut === 'en_cours') return s === 'en_cours' || s === 'pause';
         return s === entSuiviStatut;
     };
     const liste = taches.filter(garder).sort(entTrier_);
@@ -10000,6 +10249,12 @@ function entRendreSuivi_() {
         const lu = urg.filter(u => entSuiviStatut === 'tous' || (entSuiviStatut === 'fait' ? !!u.fin : !u.fin));
         if (lu.length) h += '<div class="ent-titre">Urgences</div><div class="ent-liste">' + lu.map(u =>
             '<div class="ent-row urg s-' + u.statut + '"><div class="ent-txt"><div class="ent-lib">🚨 ' + dbEsc(u.libelle) + '</div>'
+            + '<div class="ent-exec">' + entExec_(u, agents) + '</div></div></div>').join('') + '</div>';
+    }
+    if (autres.length && (entSuiviStatut === 'tous' || entSuiviStatut === 'fait' || entSuiviStatut === 'en_cours')) {
+        const la = autres.filter(u => entSuiviStatut === 'tous' || (entSuiviStatut === 'fait' ? !!u.fin : !u.fin));
+        if (la.length) h += '<div class="ent-titre">Autres tâches</div><div class="ent-liste">' + la.map(u =>
+            '<div class="ent-row s-' + u.statut + '"><div class="ent-txt"><div class="ent-lib">📝 ' + dbEsc(String(u.libelle || '').replace(/^Autre : /, '')) + '</div>'
             + '<div class="ent-exec">' + entExec_(u, agents) + '</div></div></div>').join('') + '</div>';
     }
     document.getElementById('entSuiviListe').innerHTML = h;
@@ -10016,7 +10271,7 @@ async function entExporterExcel() {
     try {
         await beChargerLib(ENT_XLSX_LIB);
         const agents = r.agents || [];
-        const taches = r.taches || [], urg = r.urgences || [];
+        const taches = r.taches || [], urg = r.urgences || [], autres = r.autres || [];
         const nom = n => entNomAgent_(n, agents);
         const fr = iso => { const p = String(iso).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
         const duree = t => (t.duree_min === null || t.duree_min === undefined) ? '' : Number(t.duree_min);
@@ -10027,7 +10282,9 @@ async function entExporterExcel() {
                 if (s === 'fait') c.faites++;
                 else if (s === 'fait_retard') { c.faites++; c.faites_retard++; }
                 else if (s === 'non_fait') c.non_faites++;
+                else if (s === 'pause') c.en_cours++;
                 else c[s]++;
+                if (t.quantite !== null && t.quantite !== undefined) c.qte = (c.qte || 0) + Number(t.quantite);
                 if (duree(t) !== '') { c.minutes += duree(t); c.avecDuree++; }
             });
             c.taux = c.prevues ? Math.round(c.faites * 1000 / c.prevues) / 10 : 0;
@@ -10040,7 +10297,7 @@ async function entExporterExcel() {
             ['Agent', 'Type', 'Prévues', 'Faites', 'dont faites en retard', 'Non faites', 'En retard (pas faites)', 'En cours', 'À faire', 'Taux de réalisation (%)', 'Temps passé (min)']];
         agents.forEach(a => {
             ENT_GROUPES.concat([['tout', 'Total', null]]).forEach(g => {
-                const l = taches.filter(t => t.agent === a.num && (!g[2] || g[2].indexOf(t.frequence) !== -1));
+                const l = taches.filter(t => t.agent === a.num && (!g[2] || entGroupeCle_(t) === g[0]));
                 if (!l.length) return;
                 const c = compte(l);
                 synth.push([a.nom, g[1], c.prevues, c.faites, c.faites_retard, c.non_faites, c.retard, c.en_cours, c.a_faire, c.taux, c.minutes]);
@@ -10050,38 +10307,48 @@ async function entExporterExcel() {
         synth.push(['Tous les agents', 'Total', ct.prevues, ct.faites, ct.faites_retard, ct.non_faites, ct.retard, ct.en_cours, ct.a_faire, ct.taux, ct.minutes]);
         synth.push([], ['Urgences (chambre, mouchoirs)', '', urg.length, urg.filter(u => u.fin).length, '', '', '', urg.filter(u => !u.fin).length, '', '',
             urg.reduce((m, u) => m + (Number(u.duree_min) || 0), 0)]);
+        synth.push(['Autres tâches (non prévues)', '', autres.length, autres.filter(u => u.fin).length, '', '', '', autres.filter(u => !u.fin).length, '', '',
+            autres.reduce((m, u) => m + (Number(u.duree_min) || 0), 0)]);
         const ws1 = XLSX.utils.aoa_to_sheet(synth);
         ws1['!cols'] = [{ wch: 26 }, { wch: 14 }].concat(Array(9).fill({ wch: 14 }));
         XLSX.utils.book_append_sheet(wb, ws1, 'Synthèse');
 
         // 2. Par tâche
-        const parTache = [['Type', 'Zone', 'Tâche', 'Agent', 'Fréquence', 'Prévues', 'Faites', 'Non faites', 'En retard', 'Taux (%)', 'Temps moyen (min)']];
+        const parTache = [['Type', 'Zone', 'Tâche', 'Agent', 'Fréquence', 'Prévues', 'Faites', 'Non faites', 'En retard', 'Taux (%)', 'Temps moyen (min)', 'Quantité', 'Total quantité']];
         const ids = Array.from(new Set(taches.map(t => t.tache)));
         ids.map(id => taches.filter(t => t.tache === id))
             .sort((a, b) => (a[0].ordre || 0) - (b[0].ordre || 0))
             .forEach(l => {
                 const t = l[0], c = compte(l);
-                parTache.push([entGroupe_(t.frequence), t.zone, t.libelle, nom(t.agent), ENT_FREQ[t.frequence] || t.frequence,
-                    c.prevues, c.faites, c.non_faites, c.retard, c.taux, c.avecDuree ? Math.round(c.minutes / c.avecDuree) : '']);
+                parTache.push([entGroupe_(t), t.zone, t.libelle, nom(t.agent), entFreqLib_(t),
+                    c.prevues, c.faites, c.non_faites, c.retard, c.taux, c.avecDuree ? Math.round(c.minutes / c.avecDuree) : '',
+                    t.quantite_libelle || '', t.quantite_libelle ? (c.qte || 0) : '']);
             });
         const ws2 = XLSX.utils.aoa_to_sheet(parTache);
-        ws2['!cols'] = [{ wch: 14 }, { wch: 22 }, { wch: 60 }, { wch: 14 }, { wch: 20 }].concat(Array(6).fill({ wch: 12 }));
-        ws2['!autofilter'] = { ref: 'A1:K' + parTache.length };
+        ws2['!cols'] = [{ wch: 14 }, { wch: 22 }, { wch: 60 }, { wch: 14 }, { wch: 20 }].concat(Array(6).fill({ wch: 12 }), [{ wch: 30 }, { wch: 12 }]);
+        ws2['!autofilter'] = { ref: 'A1:M' + parTache.length };
         XLSX.utils.book_append_sheet(wb, ws2, 'Par tâche');
 
         // 3. Détail (une ligne par échéance, + urgences)
-        const detail = [['Échéance', 'Type', 'Zone', 'Tâche', 'Agent prévu', 'Statut', 'Début', 'Fin', 'Durée (min)', 'Commencé par', 'Terminé par', 'Justification (non fait)']];
+        const detail = [['Échéance', 'Type', 'Zone', 'Tâche', 'Agent prévu', 'Statut', 'Début', 'Fin', 'Durée (min)', 'Commencé par', 'Terminé par', 'Justification (non fait)',
+            'Pause (min)', 'Nb de pauses', 'Quantité', 'Valeur']];
         taches.slice().sort((a, b) => new Date(a.echeance) - new Date(b.echeance) || (a.ordre || 0) - (b.ordre || 0)).forEach(t => {
-            detail.push([entDateCellule_(t.echeance), entGroupe_(t.frequence), t.zone, t.libelle, nom(t.agent), ENT_STATUTS[entStatut_(t)],
+            detail.push([entDateCellule_(t.echeance), entGroupe_(t), t.zone, t.libelle, nom(t.agent), ENT_STATUTS[entStatut_(t)],
                 entDateCellule_(t.debut), entDateCellule_(t.fin || t.non_fait_le), duree(t),
-                t.fait_par ? nom(t.fait_par) : '', t.termine_par ? nom(t.termine_par) : '', t.justification || '']);
+                t.fait_par ? nom(t.fait_par) : '', t.termine_par ? nom(t.termine_par) : '', t.justification || '',
+                Number(t.pause_min) || '', Number(t.nb_pauses) || '', t.quantite_libelle ? t.quantite_libelle + (Array.isArray(t.lots) && t.lots.length > 1 ? ' (' + t.lots.length + ' lots)' : '') : '',
+                t.quantite === null || t.quantite === undefined ? '' : Number(t.quantite)]);
         });
         urg.forEach(u => detail.push([entDateCellule_(u.debut), 'Urgence', (/^Urgence toilettes/.test(u.libelle || '') ? 'Toilettes' : 'Chambre'), u.libelle, '', u.fin ? 'Fait' : 'En cours',
             entDateCellule_(u.debut), entDateCellule_(u.fin), duree(u),
-            u.fait_par ? nom(u.fait_par) : '', u.termine_par ? nom(u.termine_par) : '', '']));
+            u.fait_par ? nom(u.fait_par) : '', u.termine_par ? nom(u.termine_par) : '', '', '', '', '', '']));
+        autres.forEach(u => detail.push([entDateCellule_(u.debut), 'Autre', '', String(u.libelle || '').replace(/^Autre : /, ''), '', ENT_STATUTS[u.statut] || '',
+            entDateCellule_(u.debut), entDateCellule_(u.fin), duree(u),
+            u.fait_par ? nom(u.fait_par) : '', u.termine_par ? nom(u.termine_par) : '', '', Number(u.pause_min) || '', Number(u.nb_pauses) || '', '', '']));
         const ws3 = XLSX.utils.aoa_to_sheet(detail, { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
-        ws3['!cols'] = [{ wch: 17 }, { wch: 13 }, { wch: 22 }, { wch: 60 }, { wch: 14 }, { wch: 14 }, { wch: 17 }, { wch: 17 }, { wch: 11 }, { wch: 14 }, { wch: 14 }, { wch: 50 }];
-        ws3['!autofilter'] = { ref: 'A1:L' + detail.length };
+        ws3['!cols'] = [{ wch: 17 }, { wch: 13 }, { wch: 22 }, { wch: 60 }, { wch: 14 }, { wch: 14 }, { wch: 17 }, { wch: 17 }, { wch: 11 }, { wch: 14 }, { wch: 14 }, { wch: 50 },
+            { wch: 11 }, { wch: 11 }, { wch: 30 }, { wch: 10 }];
+        ws3['!autofilter'] = { ref: 'A1:P' + detail.length };
         XLSX.utils.book_append_sheet(wb, ws3, 'Détail');
 
         XLSX.writeFile(wb, 'Entretien_' + r.du + '_au_' + r.au + '.xlsx', { cellDates: true });
@@ -10091,6 +10358,206 @@ async function entExporterExcel() {
         showError('Export impossible : ' + dbEsc(e.message || e));
     }
 }
+// ===== [ENTRETIEN GESTION] Gérer les tâches et les fréquences (Suivi › « Gérer les tâches » et Configuration › Entretien) =====
+// Lecture : entCatalogue (Supabase). Écriture : Apps Script (Entretien.gs), mot de passe Admin revérifié à chaque appel.
+// Dans Configuration, le mot de passe de la session sert directement.
+const ENT_JOURS_LONG = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+const ENT_RAPPELS_PAUSE = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h']];
+const ENT_RAPPELS_FREQ = [['3h', '3 h avant l\'échéance'], ['lundi', 'Lundi 9:00'], ['mercredi', 'Mercredi 9:00']];
+let entGest = { box: null, cfg: false, onglet: 'taches', cat: null, agent: 0, mdp: '', freqs: null };
+
+function entGestBasculer() {
+    const box = document.getElementById('entGestion');
+    if (box.style.display !== 'none') { box.style.display = 'none'; box.innerHTML = ''; entGest.mdp = ''; return; }
+    box.style.display = '';
+    entGestOuvrir('entGestion', false);
+}
+function entGestOuvrir(boxId, cfg) {
+    entGest.box = boxId; entGest.cfg = !!cfg; entGest.freqs = null;
+    entGestCharger_();
+}
+function entGestMdp_() { return entGest.cfg ? cfgMdpSession : entGest.mdp; }
+function entGestCharger_() {
+    const box = document.getElementById(entGest.box);
+    if (!box) return;
+    if (!entGest.cat) box.innerHTML = '<div class="ent-vide">Chargement…</div>';
+    google.script.run
+        .withSuccessHandler(r => {
+            if (!r || !r.success) { box.innerHTML = '<div class="ent-vide">' + dbEsc((r && r.error) || 'Catalogue indisponible.') + '</div>'; return; }
+            entGest.cat = r; entGestRendre_();
+        })
+        .withFailureHandler(err => { box.innerHTML = '<div class="ent-vide">Connexion impossible : ' + dbEsc(err.message) + '</div>'; })
+        .entCatalogue();
+}
+function entGestFreq_(code) { return ((entGest.cat && entGest.cat.frequences) || []).find(f => f.code === code); }
+function entGestFreqTxt_(t) {
+    const f = entGestFreq_(t.frequence);
+    let s = f ? f.libelle : t.frequence;
+    if (t.jour_echeance && f && f.unite === 'semaine' && f.fois === 1) s += ' · ' + ENT_JOURS_LONG[t.jour_echeance - 1].toLowerCase();
+    return s;
+}
+function entGestRendre_() {
+    const box = document.getElementById(entGest.box);
+    const r = entGest.cat;
+    if (!box || !r) return;
+    let h = '<div class="ent-gest">';
+    if (!entGest.cfg) {
+        h += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px">'
+            + '<input type="password" id="entGestMdp" placeholder="Mot de passe Admin (pour enregistrer)" autocomplete="off" value="' + dbEsc(entGest.mdp) + '" '
+            + 'style="flex:1 1 220px;min-height:48px;font-size:16px;padding:0 10px;border:2px solid var(--line);border-radius:10px;font-family:inherit">'
+            + '<button type="button" class="ent-btn annuler" onclick="entGestBasculer()">Fermer</button></div>';
+    }
+    h += '<div class="ent-onglets"><button type="button" class="ent-onglet' + (entGest.onglet === 'taches' ? ' on' : '') + '" data-o="taches">Tâches</button>'
+        + '<button type="button" class="ent-onglet' + (entGest.onglet === 'frequences' ? ' on' : '') + '" data-o="frequences">Fréquences</button></div>';
+    if (entGest.onglet === 'taches') {
+        const agents = r.agents || [];
+        h += '<div class="ent-titre" style="margin-top:0">Catalogue des tâches<button type="button" data-ed="">＋ Ajouter une tâche</button></div>'
+            + '<div class="ent-filtres">' + [[0, 'Toutes']].concat(agents.map(a => [a.num, a.nom])).map(x =>
+                '<button type="button" class="ent-chip' + (entGest.agent === x[0] ? ' on' : '') + '" data-ag="' + x[0] + '">' + dbEsc(x[1]) + '</button>').join('') + '</div>';
+        agents.filter(a => !entGest.agent || a.num === entGest.agent).forEach(a => {
+            const l = (r.taches || []).filter(t => t.agent === a.num);
+            h += '<div class="ent-sous-titre">' + dbEsc(a.nom) + ' · ' + l.length + ' tâche' + (l.length > 1 ? 's' : '') + '</div><div class="ent-liste">'
+                + (l.length ? l.map(t => '<div class="ent-row"><div class="ent-txt"><div class="ent-lib">' + dbEsc(t.libelle) + '</div>'
+                    + '<div class="ent-meta"><span class="ent-pill s-a_faire">' + dbEsc(entGestFreqTxt_(t)) + '</span>'
+                    + (t.priorite ? ' <span class="ent-pill p-' + dbEsc(t.priorite) + '">' + dbEsc(t.priorite) + '</span>' : '')
+                    + (t.quantite_libelle ? ' <span class="ent-pill ent-qte">🔢 ' + dbEsc(t.quantite_libelle) + '</span>' : '')
+                    + ' ' + dbEsc(t.zone) + (t.preference ? ' · conseillé : ' + dbEsc(t.preference) : '')
+                    + ' · rappel si en pause : ' + entDuree_(t.pause_rappel_min) + '</div></div>'
+                    + '<div class="ent-act"><button type="button" class="ent-btn annuler" data-ed="' + dbEsc(t.id) + '">✏️ Modifier</button></div></div>').join('')
+                  : '<div class="ent-vide">Aucune tâche.</div>') + '</div>';
+        });
+    } else {
+        if (!entGest.freqs) entGest.freqs = (r.frequences || []).map(f => Object.assign({}, f));
+        const opt = (liste, v) => liste.map(x => '<option value="' + dbEsc(x[0]) + '"' + (String(v === null || v === undefined ? '' : v) === String(x[0]) ? ' selected' : '') + '>' + dbEsc(x[1]) + '</option>').join('');
+        h += '<p class="ent-parag">Une ligne par fréquence. « 2 fois » : à 12:00 et en fin de poste (par jour), le mercredi et en fin de semaine (par semaine). '
+            + 'Jour d\'échéance vide = dernier jour ouvré de la période (modifiable tâche par tâche pour une fréquence hebdomadaire). '
+            + 'Les cycles de plusieurs semaines suivent le planning hygiène, ceux de plusieurs mois commencent en janvier. '
+            + 'Modifier une fréquence change aussi les tâches qui l\'utilisent ; une fréquence utilisée ne peut pas être supprimée.</p>'
+            + '<div class="ent-gest-defil"><table class="ent-gest-t"><tr><th>Libellé</th><th>Unité</th><th>Toutes les</th><th>Fois</th><th>Jour d\'échéance</th><th>Rappel</th><th>Tâches</th><th></th></tr>'
+            + entGest.freqs.map((f, i) => '<tr data-i="' + i + '">'
+                + '<td style="min-width:170px"><input type="text" data-c="libelle" maxlength="60" value="' + dbEsc(f.libelle) + '"></td>'
+                + '<td style="min-width:110px"><select data-c="unite">' + opt([['jour', 'Jour'], ['semaine', 'Semaine'], ['mois', 'Mois']], f.unite) + '</select></td>'
+                + '<td style="min-width:80px"><input type="number" data-c="tous_les" min="1" max="12" value="' + (Number(f.tous_les) || 1) + '"' + (f.unite === 'jour' ? ' disabled' : '') + '></td>'
+                + '<td style="min-width:90px"><select data-c="fois">' + opt([[1, '1 fois'], [2, '2 fois']], f.fois) + '</select></td>'
+                + '<td style="min-width:150px"><select data-c="jour_echeance"' + (f.unite !== 'semaine' ? ' disabled' : '') + '>' + opt([['', 'Dernier jour ouvré']].concat(ENT_JOURS_LONG.map((j, k) => [k + 1, j])), f.jour_echeance) + '</select></td>'
+                + '<td style="min-width:150px"><select data-c="rappel"' + (f.unite === 'jour' ? ' disabled' : '') + '>' + opt(ENT_RAPPELS_FREQ, f.rappel) + '</select></td>'
+                + '<td style="text-align:center">' + (Number(f.utilisee) || 0) + '</td>'
+                + '<td><button type="button" class="ent-btn annuler" data-suppr="' + i + '"' + (Number(f.utilisee) ? ' disabled title="Utilisée par une tâche"' : '') + '>🗑️</button></td></tr>').join('')
+            + '</table></div>'
+            + '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="ent-btn annuler" data-fajout="1">＋ Ajouter une fréquence</button>'
+            + '<button type="button" class="ent-btn debut" data-fenreg="1">Enregistrer les fréquences</button></div>';
+    }
+    h += '</div>';
+    box.innerHTML = h;
+    const mdp = document.getElementById('entGestMdp');
+    if (mdp) mdp.oninput = () => { entGest.mdp = mdp.value; };
+    box.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => { entGestLireFreqs_(); entGest.onglet = b.dataset.o; entGestRendre_(); }; });
+    box.querySelectorAll('[data-ag]').forEach(b => { b.onclick = () => { entGest.agent = Number(b.dataset.ag); entGestRendre_(); }; });
+    box.querySelectorAll('[data-ed]').forEach(b => { b.onclick = () => entGestEditer_(b.dataset.ed); });
+    box.querySelectorAll('.ent-gest-t select[data-c="unite"]').forEach(sel => { sel.onchange = () => { entGestLireFreqs_(); entGestRendre_(); }; });
+    box.querySelectorAll('[data-suppr]').forEach(b => { b.onclick = () => { entGestLireFreqs_(); entGest.freqs.splice(Number(b.dataset.suppr), 1); entGestRendre_(); }; });
+    const aj = box.querySelector('[data-fajout]');
+    if (aj) aj.onclick = () => { entGestLireFreqs_(); entGest.freqs.push({ code: '', libelle: '', unite: 'semaine', tous_les: 1, fois: 1, jour_echeance: null, rappel: '3h', utilisee: 0 }); entGestRendre_(); };
+    const enr = box.querySelector('[data-fenreg]');
+    if (enr) enr.onclick = entGestEnregistrerFreqs_;
+}
+function entGestLireFreqs_() {
+    const box = document.getElementById(entGest.box);
+    if (!box || !entGest.freqs) return;
+    box.querySelectorAll('.ent-gest-t tr[data-i]').forEach(tr => {
+        const f = entGest.freqs[Number(tr.dataset.i)];
+        if (!f) return;
+        tr.querySelectorAll('[data-c]').forEach(el => { f[el.dataset.c] = el.value; });
+        f.tous_les = Number(f.tous_les) || 1; f.fois = Number(f.fois) || 1;
+        f.jour_echeance = f.jour_echeance ? Number(f.jour_echeance) : null;
+    });
+}
+function entGestAppel_(fn, args, ok) {
+    const mdp = entGestMdp_();
+    if (!mdp) { showError('Saisissez le mot de passe Admin.'); return; }
+    showLoading();
+    google.script.run
+        .withSuccessHandler(r => {
+            hideLoading();
+            if (r && r.motDePasse && entGest.cfg) { cfgRefus_(r); return; }
+            if (!r || !r.success) { showError(dbEsc((r && r.error) || 'Enregistrement impossible.')); return; }
+            entGest.cat = r; entGest.freqs = null;
+            entDonnees = null; // l'écran des agents relit le tableau à la prochaine ouverture
+            entGestRendre_();
+            if (ok) ok(r);
+        })
+        .withFailureHandler(err => { hideLoading(); showError('Connexion impossible : ' + dbEsc(err.message)); })[fn].apply(null, [mdp].concat(args));
+}
+function entGestEnregistrerFreqs_() {
+    entGestLireFreqs_();
+    const l = entGest.freqs || [];
+    if (!l.length) { showError('Gardez au moins une fréquence.'); return; }
+    if (l.some(f => !String(f.libelle || '').trim())) { showError('Chaque fréquence doit avoir un libellé.'); return; }
+    entGestAppel_('modifierFrequencesEntretien', [l.map(f => ({ code: f.code || '', libelle: String(f.libelle).trim(), unite: f.unite,
+        tous_les: f.tous_les, fois: f.fois, jour_echeance: f.jour_echeance || '', rappel: f.rappel || '3h' }))],
+        () => showInfo('✅ Fréquences enregistrées.'));
+}
+// Fenêtre d'édition d'une tâche ('' = nouvelle)
+function entGestEditer_(id) {
+    const r = entGest.cat || {};
+    const t = id ? (r.taches || []).find(x => x.id === id) : null;
+    const v = t ? Object.assign({}, t) : { id: '', agent: entGest.agent || ((r.agents || [])[0] || {}).num || 1, zone: '', libelle: '', frequence: 'J1',
+        jour_echeance: null, preference: '', priorite: '', quantite_libelle: '', pause_rappel_min: 30 };
+    const zones = Array.from(new Set((r.taches || []).map(x => x.zone))).sort();
+    const freqs = r.frequences || [];
+    const fond = entFenetre_(t ? 'Modifier la tâche' : 'Nouvelle tâche',
+        '<div><label class="ent-l">Libellé <span class="required">*</span></label><input type="text" id="egLib" maxlength="200" value="' + dbEsc(v.libelle) + '"></div>'
+        + '<div><label class="ent-l">Zone <span class="required">*</span></label><input type="text" id="egZone" maxlength="60" list="egZones" value="' + dbEsc(v.zone) + '">'
+        + '<datalist id="egZones">' + zones.map(z => '<option value="' + dbEsc(z) + '">').join('') + '</datalist></div>'
+        + '<div><label class="ent-l">Agent qui s\'en charge</label><select id="egAgent">' + (r.agents || []).map(a => '<option value="' + a.num + '"' + (a.num === v.agent ? ' selected' : '') + '>' + dbEsc(a.nom) + '</option>').join('') + '</select></div>'
+        + '<div><label class="ent-l">Fréquence <span class="required">*</span></label><div class="ent-choix" id="egFreq">'
+        + freqs.map(f => '<button type="button" data-v="' + dbEsc(f.code) + '"' + (f.code === v.frequence ? ' class="on"' : '') + '>' + dbEsc(f.libelle) + '</button>').join('') + '</div></div>'
+        + '<div id="egJourBloc"><label class="ent-l">Jour d\'échéance</label><div class="ent-choix" id="egJour">'
+        + [['', 'Dernier jour ouvré']].concat(ENT_JOURS_LONG.map((j, k) => [String(k + 1), j])).map(x => '<button type="button" data-v="' + x[0] + '"' + (String(v.jour_echeance || '') === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('')
+        + '</div><div class="ent-fen-aide">Jour férié : échéance avancée au dernier jour ouvré avant.</div></div>'
+        + '<div><label class="ent-l">Jour conseillé (simple préférence)</label><input type="text" id="egPref" maxlength="60" value="' + dbEsc(v.preference) + '"></div>'
+        + '<div><label class="ent-l">Priorité</label><select id="egPrio">' + [['', '—'], ['Faible', 'Faible'], ['Moyen', 'Moyen'], ['Forte', 'Forte']].map(x => '<option value="' + x[0] + '"' + (x[0] === v.priorite ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></div>'
+        + '<div style="border:2px solid var(--line);border-radius:12px;padding:12px"><label style="display:flex;gap:10px;align-items:center;font-weight:700">'
+        + '<input type="checkbox" id="egQte" style="width:24px;height:24px"' + (v.quantite_libelle ? ' checked' : '') + '> Demander une quantité à la fin</label>'
+        + '<div id="egQteBloc" style="margin-top:10px' + (v.quantite_libelle ? '' : ';display:none') + '"><label class="ent-l">Libellé de la quantité</label>'
+        + '<input type="text" id="egQteLib" maxlength="60" placeholder="Ex. : Nombre de palettes contrôlées" value="' + dbEsc(v.quantite_libelle) + '"></div></div>'
+        + '<div><label class="ent-l">Rappel si la tâche est en pause</label><div class="ent-choix" id="egRappel">'
+        + ENT_RAPPELS_PAUSE.map(x => '<button type="button" data-v="' + x[0] + '"' + (Number(v.pause_rappel_min) === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>').join('') + '</div>'
+        + '<div class="ent-fen-aide">Notification aux téléphones de l\'entretien, répétée tant que la tâche reste en pause, puis 1 h avant la fin de poste.</div></div>'
+        + '<div class="ent-fen-aide">Prise en compte dès la prochaine échéance. Les tâches déjà faites gardent leur historique.</div>',
+        (t ? [['Supprimer', 'fin', () => { entGestSupprimer_(t); }]] : []).concat([['Annuler', 'annuler'], ['Enregistrer', 'debut', () => {
+            const choix = id2 => { const b = fond.querySelector('#' + id2 + ' .on'); return b ? b.dataset.v : ''; };
+            const lib = fond.querySelector('#egLib').value.trim(), zone = fond.querySelector('#egZone').value.trim(), freq = choix('egFreq');
+            const qte = fond.querySelector('#egQte').checked ? fond.querySelector('#egQteLib').value.trim() : '';
+            if (!lib || !zone) { showError('Libellé et zone obligatoires.'); return false; }
+            if (!freq) { showError('Choisissez une fréquence.'); return false; }
+            if (fond.querySelector('#egQte').checked && !qte) { showError('Écrivez le libellé de la quantité (ex. : Nombre de palettes contrôlées).'); return false; }
+            if (!entGestMdp_()) { showError('Saisissez le mot de passe Admin.'); return false; }
+            entGestAppel_('modifierTacheEntretien', ['enregistrer', { id: v.id, agent: Number(fond.querySelector('#egAgent').value), zone: zone, libelle: lib,
+                frequence: freq, jour_echeance: choix('egJour'), preference: fond.querySelector('#egPref').value.trim(),
+                priorite: fond.querySelector('#egPrio').value, quantite_libelle: qte, pause_rappel_min: Number(choix('egRappel')) || 30 }],
+                () => { fond.remove(); showInfo('✅ Tâche enregistrée.'); });
+            return false; // la fenêtre reste ouverte tant que l'enregistrement n'a pas réussi
+        }]]));
+    const majJour = () => {
+        const f = freqs.find(x => x.code === choix2('egFreq'));
+        fond.querySelector('#egJourBloc').style.display = f && f.unite === 'semaine' && Number(f.fois) === 1 ? '' : 'none';
+    };
+    const choix2 = id2 => { const b = fond.querySelector('#' + id2 + ' .on'); return b ? b.dataset.v : ''; };
+    ['egFreq', 'egJour', 'egRappel'].forEach(idc => {
+        const boite = fond.querySelector('#' + idc);
+        boite.querySelectorAll('button').forEach(b => { b.onclick = () => { boite.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); majJour(); }; });
+    });
+    if (!fond.querySelector('#egRappel .on')) fond.querySelector('#egRappel [data-v="30"]').classList.add('on');
+    if (!fond.querySelector('#egJour .on')) fond.querySelector('#egJour [data-v=""]').classList.add('on');
+    fond.querySelector('#egQte').onchange = e => { fond.querySelector('#egQteBloc').style.display = e.target.checked ? '' : 'none'; };
+    majJour();
+}
+async function entGestSupprimer_(t) {
+    if (!(await askConfirm('Supprimer la tâche « ' + t.libelle + ' » ? L\'historique déjà fait reste dans le suivi.', { title: 'Supprimer la tâche' }))) return;
+    entGestAppel_('modifierTacheEntretien', ['supprimer', { id: t.id }], () => showInfo('Tâche supprimée.'));
+}
+
 // ----- Modification des agents (nom, secteur, fin de poste) : mot de passe admin -----
 function entEditionAgents(ouvrir) {
     const box = document.getElementById('entAgentsEdition');
@@ -10318,6 +10785,8 @@ const CFG_VUES = {
     gares:   { titre: 'Paramétrage du plan de gares', icone: '🅿️', div: 'cfgVueListe' },
     fichiers: { titre: 'Fichiers des briefs', icone: '📂', div: 'cfgVueListe' }, // [INDICATEURS]
     contacts: { titre: 'Contacts dépannage', icone: '📞', div: 'cfgVueListe' }, // [XEROX]
+    casiers: { titre: 'Casiers casques', icone: '🎧', div: 'cfgVueListe' }, // [CASIERS]
+    entretien: { titre: 'Entretien', icone: '🧹', div: 'cfgVueEntretien' }, // [ENTRETIEN GESTION]
     mdp:     { titre: 'Gestion des mots de passe', icone: '🔑', div: 'cfgVueMdp' },
     sante:   { titre: "Santé de l'appli", icone: '🩺', div: 'cfgVueSante' },
     journal: { titre: 'Journal des modifications', icone: '📋', div: 'cfgVueJournal' },
@@ -10337,6 +10806,8 @@ const CFG_J_BLOCS = {
     gares: { nom: 'Plan de gares', coul: '#b8860b' },
     fichiers: { nom: 'Fichiers briefs', coul: '#5b6f8a' },
     contacts: { nom: 'Contacts dépannage', coul: '#16a085' }, // [XEROX]
+    casiers: { nom: 'Casiers casques', coul: '#7d6608' }, // [CASIERS]
+    entretien: { nom: 'Entretien', coul: '#1e8449' }, // [ENTRETIEN GESTION]
     mails: { nom: 'Destinataires', coul: '#2c5d93' },
     mdp:   { nom: 'Mots de passe', coul: '#8e3b7a' },
     maint: { nom: 'Maintenance',   coul: '#7a7366' }
@@ -10413,6 +10884,7 @@ function cfgOuvrirVue(vue) {
     if (cfgVue === 'journal') { cfgJFiltre = ''; cfgJTout = false; cfgAfficherJournal(); }
     if (cfgVue === 'sites') cfgChargerSites();
     if (cfgVue === 'garesDispo') cfgGdCharger();
+    if (cfgVue === 'entretien') { entGest.onglet = 'taches'; entGestOuvrir('cfgEntGestion', true); } // [ENTRETIEN GESTION]
     if (['modules', 'regles', 'forms', 'envoi', 'listesChoix'].indexOf(cfgVue) !== -1) cfgChargerConfigSite(cfgVue);
     window.scrollTo(0, 0);
 }
@@ -15007,6 +15479,7 @@ const MAT_TYPES = [
       apres: 'Déposez le scan à la technique.' },
     { id: 'terminal', libelle: 'Terminal piéton cariste', mode: 'mail', champ: 'Terminal concerné (n° ou libellé)', service: 'la technique', dest: 'à la technique',
       apres: 'Déposez le terminal à la technique.' },
+    { id: 'casier', libelle: 'Casiers casques', mode: 'casier', service: 'la technique', dest: 'à la technique' }, // [CASIERS]
     { id: 'thermometre', libelle: 'Thermomètre expédition / réception', mode: 'mail', champ: 'Thermomètre concerné', service: 'le QHSE', dest: 'au QHSE' },
     { id: 'autre', libelle: 'Autre', mode: 'mail', champ: 'Matériel concerné', service: 'la technique', dest: 'à la technique' } // [AUTRE]
 ];
@@ -15016,7 +15489,18 @@ function matChoisir(libelle) {
     matType = MAT_TYPES.find(t => t.libelle === libelle) || null;
     const consigne = document.getElementById('matConsigne');
     const saisie = document.getElementById('matSaisie');
+    document.getElementById('matCasier').style.display = 'none'; // [CASIERS]
     if (!matType) { consigne.style.display = 'none'; saisie.style.display = 'none'; return; }
+    if (matType.mode === 'casier') { // [CASIERS]
+        saisie.style.display = 'none';
+        consigne.innerHTML = '<div class="mat-consigne-mail">Demande de changement de câble ou autre demande sur un casier. À l\'envoi, un mail part à la technique et la demande apparaît dans les remontées techniques.</div>';
+        consigne.style.display = '';
+        document.getElementById('matCasier').style.display = '';
+        casRendre_();
+        casChargerEnCours_();
+        mcChargerPersonnes(); // armoires à jour pour la prochaine ouverture
+        return;
+    }
     if (matType.mode === 'contact') {
         saisie.style.display = 'none';
         const c = mcContacts[matType.contact] || {};
@@ -15044,6 +15528,83 @@ function resetMateriel() {
     document.getElementById('matDescription').value = '';
     document.getElementById('matConsigne').style.display = 'none';
     document.getElementById('matSaisie').style.display = 'none';
+    // [CASIERS]
+    document.getElementById('matCasier').style.display = 'none';
+    clearGroup('nom_Cas');
+    casArmoire = 0; casNumero = 0; casDemande = '';
+    document.getElementById('casCommentaire').value = '';
+}
+
+// ===== [CASIERS] CASIERS À CASQUES (Matériel) =====
+// Armoires et demandes : Configuration › Casiers casques (getParametresClient). Demande = remontée « autre » du bloc
+// Technique (formulaire 9, champ Casier « B12 ») + mail à la liste « technique » (sendCasierEmail).
+var MC_CLE_CASIERS = 'mc_casiers';
+var mcCasiers = (() => { try { return JSON.parse(localStorage.getItem(MC_CLE_CASIERS) || 'null'); } catch (e) { return null; } })()
+    || { armoires: [{ armoire: 'B', equipe: 'Équipe du matin', nb: 48 }, { armoire: 'A', equipe: 'Équipe de l\'après-midi', nb: 48 }], demandes: ['Changement de câble'] };
+let casArmoire = 0, casNumero = 0, casDemande = '', casEnCours = {};
+function casRendre_() {
+    const arm = mcCasiers.armoires || [];
+    if (casArmoire >= arm.length) casArmoire = 0;
+    const a = arm[casArmoire];
+    const boxA = document.getElementById('casArmoires');
+    boxA.innerHTML = arm.length ? arm.map((x, i) => '<button type="button" class="cas-armoire' + (i === casArmoire ? ' on' : '') + '" data-i="' + i + '"><b>Armoire ' + dbEsc(x.armoire) + '</b>'
+        + (x.equipe ? '<span>' + dbEsc(x.equipe) + '</span>' : '') + '</button>').join('')
+        : '<div class="xerox-vide">Aucune armoire : à ajouter dans Configuration › Casiers casques.</div>';
+    boxA.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { casArmoire = Number(b.dataset.i); casNumero = 0; casRendre_(); }; });
+    let h = '';
+    if (a) for (let k = 1; k <= (Number(a.nb) || 0); k++) {
+        h += '<button type="button" class="cas-casier' + (k === casNumero ? ' on' : '') + (casEnCours[String(a.armoire).toUpperCase() + k] ? ' sig' : '') + '" data-k="' + k + '"'
+            + (casEnCours[String(a.armoire).toUpperCase() + k] ? ' title="Demande déjà en cours"' : '') + '>' + k + '</button>';
+    }
+    const boxG = document.getElementById('casGrille');
+    boxG.innerHTML = h;
+    boxG.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { casNumero = Number(b.dataset.k); casRendre_(); }; });
+    document.getElementById('casChoisi').textContent = a && casNumero ? '· armoire ' + a.armoire + ', casier ' + casNumero : '';
+    const dem = mcCasiers.demandes || [];
+    if (dem.length === 1) casDemande = dem[0]; // un seul choix : sélectionné d'office
+    const boxD = document.getElementById('casDemandes');
+    boxD.innerHTML = dem.map(d => '<button type="button" class="radio-btn' + (d === casDemande ? ' selected' : '') + '" data-v="' + dbEsc(d) + '">' + dbEsc(d) + '</button>').join('')
+        || '<div class="xerox-vide">Aucune demande : à ajouter dans Configuration › Casiers casques.</div>';
+    boxD.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { casDemande = b.dataset.v; casRendre_(); }; });
+}
+// Casiers ayant déjà une demande non traitée (point orange)
+function casChargerEnCours_() {
+    getCachedRecords(9).then(list => {
+        casEnCours = {};
+        (list || []).forEach(r => { if (r && r['Casier'] && String(r.treated) !== 'true') casEnCours[String(r['Casier']).toUpperCase()] = true; });
+        if (document.getElementById('matCasier').style.display !== 'none') casRendre_();
+    });
+}
+function submitCasier() {
+    if (submitCasier._isSubmitting) return;
+    const a = (mcCasiers.armoires || [])[casArmoire];
+    const nom = getSelectedValue('nom_Cas');
+    const commentaire = document.getElementById('casCommentaire').value.trim();
+    if (!requireFields([
+        [nom, 'Veuillez saisir votre nom.'],
+        [a, 'Choisissez l\'armoire.'],
+        [casNumero, 'Choisissez le n° du casier.'],
+        [casDemande, 'Choisissez la demande.']
+    ])) return;
+    submitCasier._isSubmitting = true;
+    setTimeout(() => { submitCasier._isSubmitting = false; }, 4000);
+    const casier = String(a.armoire).toUpperCase() + casNumero;
+    const { date, time, timestamp, sortTs } = getNow();
+    const recordData = {
+        'Nom': nom, 'Casier': casier,
+        'Description': 'Casier casque ' + casier + (a.equipe ? ' (' + a.equipe + ')' : '') + ' : ' + casDemande + (commentaire ? ' · ' + commentaire : ''),
+        'Date': date, 'Heure': time, timestamp, sortTs
+    };
+    google.script.run
+        .withSuccessHandler(res => { if (res && res.success === false) showError('Mail non envoyé : ' + (res.error || 'erreur')); })
+        .withFailureHandler(err => showError('Mail non envoyé : ' + err.message))
+        .sendCasierEmail({ 'Nom': nom, 'Casier': casier, 'Équipe': a.equipe || '', 'Demande': casDemande, 'Commentaire': commentaire,
+                           'Date': date, 'Heure': time, cleEnvoi: 'cas-' + casier + '-' + Date.now() });
+    saveRecord(9, recordData);
+    casEnCours[casier] = true;
+    document.getElementById('successMatTexte').textContent = 'Demande envoyée à la technique (casier ' + casier + ').';
+    showSuccess('Mat');
+    resetMateriel();
 }
 
 function submitMateriel() {
