@@ -4228,7 +4228,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.7</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.8</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6374,7 +6374,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">📋</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Inventaire EPI</div>
-                        <div class="menu-card-description">Compter le stock, entrées de stock, articles sous le seuil (code PIN)</div>
+                        <div class="menu-card-description">Consulter le stock (libre) · compter, entrées de stock (code PIN)</div>
                     </div>
                 </div>
             </div>
@@ -6490,8 +6490,24 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formInvEpi" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📋</div><div class="form-title">Inventaire EPI</div></div>
-            <div id="invVerrou" class="form-group">
-                <label class="field-label" for="invCode">Code PIN <span class="required">*</span></label>
+            <!-- [CONSULTATION] stock en lecture seule, sans code (invConsulter) -->
+            <div id="invConsult">
+                <div class="xls-barre"><button type="button" class="btn-xls" onclick="invExporterExcel()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
+                <div class="info-box"><div class="info-box-title">👀 Consultation du stock</div><div class="info-box-text">Stock théorique en lecture seule, visible par tous. L'export Excel (stock + mouvements) est libre. Pour compter, modifier un seuil ou enregistrer une entrée / sortie, déverrouillez avec votre code PIN en bas de page.</div></div>
+                <div class="vet-kpis">
+                    <div class="vet-kpi"><b id="invCKSuivis">0</b>Articles suivis</div>
+                    <div class="vet-kpi"><b id="invCKBas">0</b>Sous le seuil</div>
+                </div>
+                <input type="text" id="invConsultRecherche" class="op-input" placeholder="Filtrer (ex. bottes, moufles…)" oninput="invConsultAfficher()">
+                <div style="overflow-x:auto;">
+                    <table class="inv-table">
+                        <thead><tr><th>Article</th><th>Stock théorique</th><th>Seuil</th></tr></thead>
+                        <tbody id="invConsultCorps"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="invVerrou" class="form-group" style="margin-top:22px;">
+                <label class="field-label" for="invCode">Faire l'inventaire ou un mouvement : code PIN <span class="required">*</span></label>
                 <input type="password" id="invCode" class="op-input" placeholder="Code PIN" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
                 <button class="btn-submit" onclick="invDeverrouiller()">🔓 Déverrouiller</button>
             </div>
@@ -13926,7 +13942,10 @@ let invCodeSession = '', invLignes = [];
 let invQui = ''; // [PIN] agent identifié par son code PIN (auteur automatique)
 function invOuvrirEcran() {
     document.getElementById('invRecherche').value = '';
-    if (invCodeSession) { invAppel('invOuvrir', []); return; }
+    if (invCodeSession) { document.getElementById('invConsult').style.display = 'none'; invAppel('invOuvrir', []); return; }
+    document.getElementById('invConsult').style.display = ''; // [CONSULTATION] stock visible sans code
+    document.getElementById('invConsultRecherche').value = '';
+    invConsulterCharger();
     document.getElementById('invVerrou').style.display = '';
     document.getElementById('invContenu').style.display = 'none';
     document.getElementById('invCode').value = '';
@@ -13948,6 +13967,7 @@ function invAppel(fonction, args, apres) {
                 return;
             }
             document.getElementById('invVerrou').style.display = 'none';
+            document.getElementById('invConsult').style.display = 'none'; // [CONSULTATION] remplacé par l'écran complet
             document.getElementById('invContenu').style.display = '';
             invLignes = res.lignes || [];
             if (res.qui !== undefined) invQui = res.qui || '';
@@ -13961,6 +13981,32 @@ function invAppel(fonction, args, apres) {
         })
         .withFailureHandler(e => { hideLoading(); showError('Connexion impossible : ' + e.message); })
         [fonction].apply(null, [invCodeSession].concat(args));
+}
+// [CONSULTATION] lecture seule sans code (InventaireEpi.gs → invConsulter)
+let invConsultLignes = [];
+function invConsulterCharger() {
+    invConsultLignes = [];
+    document.getElementById('invConsultCorps').innerHTML = '<tr><td colspan="3" class="op-vide">Chargement…</td></tr>';
+    google.script.run
+        .withSuccessHandler(res => {
+            if (!res || !res.success) { document.getElementById('invConsultCorps').innerHTML = '<tr><td colspan="3" class="op-vide">' + dbEsc((res && res.error) || 'Stock indisponible.') + '</td></tr>'; return; }
+            invConsultLignes = res.lignes || [];
+            invConsultAfficher();
+        })
+        .withFailureHandler(e => { document.getElementById('invConsultCorps').innerHTML = '<tr><td colspan="3" class="op-vide">Connexion impossible : ' + dbEsc(e.message) + '</td></tr>'; })
+        .invConsulter();
+}
+function invConsultAfficher() {
+    const q = mcNormaliser(document.getElementById('invConsultRecherche').value);
+    const vis = invConsultLignes.filter(l => !q || mcNormaliser(l.article).indexOf(q) !== -1);
+    document.getElementById('invConsultCorps').innerHTML = vis.map(l => {
+        const bas = l.suivi && l.stock < l.seuil;
+        return '<tr><td><b>' + dbEsc(l.article) + '</b>' + (l.dernierInv ? '<br><small style="color:#888">Compté le ' + dbEsc(l.dernierInv) + '</small>' : '') + '</td>'
+            + '<td>' + (l.suivi ? dbEsc(l.stock) + (bas ? '<span class="inv-tag">bas</span>' : '') : '<span class="inv-tag ns">pas encore compté</span>') + '</td>'
+            + '<td>' + (l.seuil ? dbEsc(l.seuil) : '–') + '</td></tr>';
+    }).join('') || '<tr><td colspan="3" class="op-vide">' + (invConsultLignes.length ? 'Aucun article pour ce filtre.' : 'Aucun article dans le catalogue EPI.') + '</td></tr>';
+    document.getElementById('invCKSuivis').textContent = invConsultLignes.filter(l => l.suivi).length;
+    document.getElementById('invCKBas').textContent = invConsultLignes.filter(l => l.suivi && l.stock < l.seuil).length;
 }
 function invAfficher() {
     const q = mcNormaliser(document.getElementById('invRecherche').value);
@@ -15478,11 +15524,10 @@ async function vetExporter() {
     });
 }
 
-// --- Vêtements / EPI › Inventaire : stock + tous les mouvements (code PIN ou Admin déjà saisi) ---
+// --- Vêtements / EPI › Inventaire : stock + tous les mouvements (sans code depuis le 09/12/2026) ---
 function invExporterExcel() {
-    if (!invCodeSession) { showError('Déverrouillez d\'abord l\'inventaire.'); return; }
     mcxLancer(async () => {
-        const r = await mcxAppel('invExporter', invCodeSession);
+        const r = await mcxAppel('invExporter');
         const l = r.lignes || [];
         return {
             fichier: mcxNomFichier('Inventaire_EPI'), titre: 'Inventaire EPI', sousTitre: 'Stock au ' + new Date().toLocaleDateString('fr-FR'),
