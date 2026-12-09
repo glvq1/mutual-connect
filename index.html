@@ -1673,6 +1673,19 @@ html.mc-sombre #anomalieTableBody tr.recond-on td { background: rgba(246,178,107
 .btn-archive:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(22,160,133,0.4); }
 .btn-export-rem { background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); }
 .btn-export-rem:hover { box-shadow: 0 8px 20px rgba(140,122,90,0.4); }
+/* [EXPORT XLS] Bouton « Exporter » commun à tous les modules (logo Excel) */
+.btn-xls { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 22px; margin: 6px 0;
+    border: 2px solid #1d6f42; border-radius: 12px; background: #fff; color: #1d6f42; font: inherit; font-size: 16px; font-weight: 700;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, transform .1s; }
+.btn-xls:hover { background: #e9f5ee; }
+.btn-xls:active { transform: scale(.98); }
+.btn-xls:disabled { opacity: .5; cursor: default; }
+.btn-xls .ic-xls { width: 26px; height: 26px; flex: 0 0 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='4' width='20' height='24' rx='2' fill='%2321a366'/%3E%3Cpath d='M19 4h8a2 2 0 0 1 2 2v5H19z' fill='%2333c481'/%3E%3Cpath d='M19 22h10v4a2 2 0 0 1-2 2h-8z' fill='%23185c37'/%3E%3Cpath d='M19 11h10v11H19z' fill='%23107c41'/%3E%3Crect x='3' y='9' width='14' height='14' rx='2' fill='%23107c41'/%3E%3Cpath d='M6.4 12.5h2.7l1 2.1 1-2.1h2.6l-2.3 3.5 2.3 3.5h-2.6l-1-2.2-1.1 2.2H6.4l2.3-3.5z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+.btn-xls.sm { min-height: 48px; padding: 0 16px; font-size: 15px; margin: 0; }
+.btn-xls.sm .ic-xls { width: 22px; height: 22px; flex-basis: 22px; }
+.xls-barre { display: flex; justify-content: flex-end; margin: -6px 0 12px; }
+html.mc-sombre .btn-xls { background: #1f2b24; color: #7fd1a2; border-color: #2f9e62; }
+html.mc-sombre .btn-xls:hover { background: #26372d; }
 /* [EXPORT] Fenêtre d'export Excel des remontées */
 #modalExportRem .modal-content { max-width: 520px; max-height: 92vh; overflow-y: auto; }
 .xr-lab { font-weight: 600; font-size: 14px; margin: 16px 0 8px; display: block; }
@@ -4172,6 +4185,31 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         </div>
     </div>
 
+    <!-- [EXPORT XLS] Période d'un export Excel (fenêtre commune, mcxDemanderPeriode) -->
+    <div class="modal-overlay" id="modalMcxPeriode">
+        <div class="modal-content">
+            <div class="modal-header" id="mcxTitre">Exporter</div>
+            <div class="modal-body">
+                <span class="xr-lab">Période</span>
+                <div class="xr-dates">
+                    <div><span>Du</span><input type="date" id="mcxDu"></div>
+                    <div><span>Au</span><input type="date" id="mcxAu"></div>
+                </div>
+                <div class="xr-chips" id="mcxPeriodes" style="margin-top:8px;">
+                    <button type="button" class="filter-tab" data-p="7j">7 jours</button>
+                    <button type="button" class="filter-tab" data-p="mois">Ce mois</button>
+                    <button type="button" class="filter-tab" data-p="moisPrec">Mois dernier</button>
+                    <button type="button" class="filter-tab" data-p="annee">Cette année</button>
+                </div>
+                <div class="xr-aide" id="mcxAide" style="margin-top:14px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal btn-modal-cancel" id="mcxAnnuler">Annuler</button>
+                <button class="btn-modal btn-modal-ok" id="mcxOk">⬇ Télécharger</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="confirmModal">
         <div class="modal-content">
             <div class="modal-header" id="confirmModalTitle">Confirmation</div>
@@ -4190,7 +4228,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.6</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.7</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4362,6 +4400,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <button class="ga-btn ga-btn-s ga-btn-sm" id="gaBtnPlein" onclick="gaBasculerPlein()" style="display:none">⛶ Plein écran</button>
                 <button class="ga-btn ga-btn-s ga-btn-sm ga-btn-theme" id="gaBtnTheme" onclick="gaBasculerPapier()">📄 Plan papier</button>
                 <button class="ga-btn ga-btn-s ga-btn-sm" id="gaBtnGrp" onclick="gaGrpBasculer()" title="Afficher ou cacher les ordres de chargement sur les gares">🏷️ Ordres</button>
+                <button type="button" class="btn-xls sm" onclick="gaExporterExcel()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
                 <span class="ga-aide-trace">🖐️ Glisser dans tous les sens pour se déplacer · ✏️ appui long sur les cases puis glisser vers le bas pour tracer · toucher le n° de gare pour saisir</span>
                 <span class="ga-maj" id="gaMaj"></span>
             </div>
@@ -4929,6 +4968,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formChgBureau" class="form-section sc">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📋</div><div class="form-title">Synthèses de chargement</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="chgExporterPeriode()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Le plan arrive tout seul à l'enregistrement du fichier Excel de l'Expédition (onglet « copie fichier »). Tournée, gares et nb de supports viennent du plan des gares. Tout est enregistré à chaque saisie et visible en direct sur les tablettes.</div>
@@ -4976,6 +5016,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formIndicateurs" class="form-section sc">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📈</div><div class="form-title">Indicateurs des briefs</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="indExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="barre"><button type="button" class="btn s" id="indPrec">◀ Jour précédent</button><b id="indTitre" style="font-size:17px"></b><button type="button" class="btn s" id="indSuiv">Jour suivant ▶</button></div>
             <div class="carte">
                 <div id="indRacine" class="note"></div>
@@ -5040,7 +5081,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="barre" style="margin:0">
                         <label class="note">Du <input type="date" id="expDu" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px"></label>
                         <label class="note">au <input type="date" id="expAu" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px"></label>
-                        <button type="button" class="btn p" id="expExporter">📥 Export Excel</button>
+                        <button type="button" class="btn-xls" id="expExporter"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
                     </div>
                     <p class="note" style="margin-top:10px">Format du fichier du transport, avec en plus semi, tracteur, heure de départ, ordre de chargement et tournée.</p>
                 </div>
@@ -5053,7 +5094,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formChgSemaine" class="form-section sc">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📊</div><div class="form-title">Synthèse individuelle</div></div>
-            <div class="barre"><button type="button" class="btn s" id="chgSemPrec">◀ Semaine précédente</button><b id="chgSemTitre" style="font-size:17px"></b><button type="button" class="btn s" id="chgSemSuiv">Semaine suivante ▶</button></div>
+            <div class="barre"><button type="button" class="btn s" id="chgSemPrec">◀ Semaine précédente</button><b id="chgSemTitre" style="font-size:17px"></b><button type="button" class="btn s" id="chgSemSuiv">Semaine suivante ▶</button><button type="button" class="btn-xls sm" onclick="chgExporterSemaine()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <p class="note">Rempli tout seul par les synthèses validées : 1 camion = 1 voyage parti, Nb pals = supports chargés (total par emballage). « Total suivi jour » = total de la journée, tous agents confondus. Un renfort compte dans la ligne de son équipe.</p>
             <div id="chgSemNote"></div>
             <div class="tab"><table id="chgTSem" class="sem"></table></div>
@@ -5118,6 +5159,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formRollsIsoHisto" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📅</div><div class="form-title">Palettes iso – historique</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="riExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <!-- [HISTORIQUE] Recherche sur toutes les dates (remplace le lien Google Sheets) -->
             <div class="hx-recherche">
                 <label class="field-label" for="riRchTexte">Rechercher une palette, un client, une tournée</label>
@@ -5243,6 +5285,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formBonsHisto" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🗂️</div><div class="form-title">Historique des bons</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="bhExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="hx-recherche">
                 <label class="field-label" for="bhTexte">Rechercher</label>
                 <input type="search" id="bhTexte" class="hx-input" autocomplete="off" placeholder="N° de bon, transporteur, lettre de voiture, n° de support…" onkeydown="if(event.key==='Enter'){event.preventDefault();bhRechercher();}">
@@ -5269,7 +5312,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div style="width:100%;">
                     <div style="display:flex; gap:10px; flex-wrap:wrap;">
                         <button class="btn-archive" id="btnArchive" onclick="manualArchive()">📥 Archiver toutes les remontées</button>
-                        <button class="btn-archive btn-export-rem" id="btnExportRem" onclick="ouvrirExportRemontees()">📊 Exporter en Excel</button>
+                        <button type="button" class="btn-xls" id="btnExportRem" onclick="ouvrirExportRemontees()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
                     </div>
                     <div id="lastArchiveInfo" style="font-size:13px; color:#666; margin-top:6px; padding-left:4px; font-style:italic;"></div>
                 </div>
@@ -5333,7 +5376,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             </div>
             <button class="btn-add-row" onclick="addQuaiRow()">➕ Ajouter une caisse à quai</button>
             <button class="btn-save" onclick="saveTourneesData()">💾 Sauvegarder le tableau</button>
-            <button class="btn-add-row" onclick="ouvrirExportHistorique()">📊 Exporter l'historique</button>
+            <button type="button" class="btn-xls" onclick="ouvrirExportHistorique()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
             <div id="success1" class="success-message"><div class="success-icon">✅</div><div>Tableau sauvegardé avec succès !</div></div>
 
             <div id="modalHistorique" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;">
@@ -5354,6 +5397,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formAnomalie" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🚨</div><div class="form-title">Zone anomalie</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="anoExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Gérez les emplacements en zone anomalie. Les colonnes IFLS et N° tournée s'affichent selon la raison sélectionnée.<br>🔁 « À recond. » : signale une palette à reconditionner (quelle que soit la raison). Un mail part à l'exploitation à la sauvegarde.</div>
@@ -5379,6 +5423,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formTransfertPicking" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🔀</div><div class="form-title">Transfert de picking</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="tpExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Renseignez l'ancien et le nouveau picking pour chaque transfert. Un mail récapitulatif est envoyé une fois validé.</div>
@@ -5416,7 +5461,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div class="ent-filtres" id="entSuiviAgents"></div>
                 <div class="ent-kpis" id="entSuiviKpis"></div>
                 <div class="ent-parag" id="entSuiviTemps"></div>
-                <div style="margin:0 0 12px"><button type="button" class="ent-btn export" onclick="entExporterExcel()">📊 Exporter la synthèse (Excel)</button></div>
+                <div style="margin:0 0 12px"><button type="button" class="btn-xls" onclick="entExporterExcel()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
                 <div class="ent-filtres" id="entSuiviStatuts"></div>
                 <div id="entSuiviListe"></div>
             </div>
@@ -5426,6 +5471,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formColisFragiles" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🥚</div><div class="form-title">Colis fragiles</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="cfExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Répertoire des produits fragiles. Une ligne par produit, IFLS obligatoire. Consultable (sans modification) sur la borne.</div>
@@ -5651,6 +5697,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formEngins" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🚜</div><div class="form-title">Engins</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="enginsExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Touchez « En marche » sur l'élément concerné pour le passer « En panne », puis décrivez la panne. Chaque nouvelle panne déclenche un mail. Les pannes en cours restent en rouge jusqu'à leur traitement dans les remontées. Dépliez une catégorie pour voir ses engins.<br>R = caristes · Q = réception/expédition · P = préparations · Loc = location · G = gerbeurs · N = nacelle.</div>
@@ -5723,6 +5770,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formMateriel" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">💻</div><div class="form-title">Matériel</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="matExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Choisissez le matériel en défaut : l'appli indique quoi faire et prévient le bon service.</div>
@@ -5800,7 +5848,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div class="fp-outils" style="margin-top:14px;">
                     <input type="text" id="fpDu" class="op-input" placeholder="Du jj/mm/aaaa" inputmode="numeric">
                     <input type="text" id="fpAu" class="op-input" placeholder="Au jj/mm/aaaa" inputmode="numeric">
-                    <button type="button" class="btn-reset cfg-btn-ajout" onclick="fpExporter()">📊 Export Excel</button>
+                    <button type="button" class="btn-xls" onclick="fpExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
                 </div>
             </div>
         </div>
@@ -6266,6 +6314,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formQhseSuivi" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📋</div><div class="form-title">Suivi QHSE</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="qhseExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="vet-kpis">
                 <div class="vet-kpi"><b id="qhseKAttente">0</b>En attente de réponse</div>
                 <div class="vet-kpi"><b id="qhseKUrgent">0</b>Urgentes en attente</div>
@@ -6415,6 +6464,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formVetements" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🧤</div><div class="form-title">Vêtements et EPI : suivi</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="vetExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
                 <div class="info-box-text">Demandes faites par les opérateurs sur la borne, et demandes veste / cotte faites dans l'appli. Le statut et le commentaire sont visibles par l'opérateur dans « Mes demandes ». Données : onglet « Demandes vêtements » du classeur Paramètres.</div>
@@ -6446,6 +6496,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <button class="btn-submit" onclick="invDeverrouiller()">🔓 Déverrouiller</button>
             </div>
             <div id="invContenu" style="display:none;">
+                <div class="xls-barre"><button type="button" class="btn-xls" onclick="invExporterExcel()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
                 <div class="info-box"><div class="info-box-title">ℹ️ Information</div><div class="info-box-text">Stock théorique = dernier comptage + entrées − EPI remis (demande passée à « Remise »). Un article est suivi à partir de son premier comptage. Saisissez le nombre compté dans « Compté » (vide = pas compté), puis validez : le récapitulatif part par mail à la liste « inventaire_epi ».</div></div>
                 <div class="vet-kpis">
                     <div class="vet-kpi"><b id="invKSuivis">0</b>Articles suivis</div>
@@ -6483,6 +6534,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div id="formBennes" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🗑️</div><div class="form-title">Bennes : commande de rotation</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="bnnExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box"><div class="info-box-title">ℹ️ Information</div><div class="info-box-text" id="bnnInfo">La commande part par mail avec le PDF ci-dessous (même trame que le fax).</div></div>
             <div class="form-group">
                 <label class="field-label">Benne(s) à vider <span class="required">*</span></label>
@@ -6531,6 +6583,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <button class="btn-submit" onclick="atDeverrouiller()">🔓 Déverrouiller</button>
             </div>
             <div id="atContenu" style="display:none;">
+                <div class="xls-barre"><button type="button" class="btn-xls" onclick="atExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
                 <div class="at-cpt"><b id="atCpt">–</b><span id="atCptSub"></span></div>
                 <div class="form-group">
                     <label class="field-label">Date et heure de l'accident <span class="required">*</span></label>
@@ -10308,18 +10361,14 @@ function entRendreSuivi_() {
 
 
 // ----- Export Excel de la synthèse (période affichée dans Suivi, tous les agents) -----
-const ENT_XLSX_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-function entDateCellule_(iso) { return iso ? new Date(iso) : ''; }
-async function entExporterExcel() {
+// [EXPORT XLS] moteur commun (mêmes trois onglets qu'avant : Synthèse, Par tâche, Détail)
+function entExporterExcel() {
     const r = entSuiviDonnees;
     if (!r || !r.success) { showError('Chargez d\'abord le suivi.'); return; }
-    showLoading();
-    try {
-        await beChargerLib(ENT_XLSX_LIB);
+    mcxLancer(() => {
         const agents = r.agents || [];
         const taches = r.taches || [], urg = r.urgences || [], autres = r.autres || [];
         const nom = n => entNomAgent_(n, agents);
-        const fr = iso => { const p = String(iso).split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
         const duree = t => (t.duree_min === null || t.duree_min === undefined) ? '' : Number(t.duree_min);
         const compte = l => {
             const c = { prevues: l.length, faites: 0, faites_retard: 0, non_faites: 0, retard: 0, en_cours: 0, a_faire: 0, minutes: 0, avecDuree: 0 };
@@ -10333,34 +10382,28 @@ async function entExporterExcel() {
                 if (t.quantite !== null && t.quantite !== undefined) c.qte = (c.qte || 0) + Number(t.quantite);
                 if (duree(t) !== '') { c.minutes += duree(t); c.avecDuree++; }
             });
-            c.taux = c.prevues ? Math.round(c.faites * 1000 / c.prevues) / 10 : 0;
+            c.taux = c.prevues ? c.faites / c.prevues : 0;
             return c;
         };
-        const wb = XLSX.utils.book_new();
+        const n = t => ({ t: t, type: 'nombre', l: 12 });
 
         // 1. Synthèse par agent et par type de tâche
-        const synth = [['Synthèse des tâches d\'entretien du ' + fr(r.du) + ' au ' + fr(r.au)], [],
-            ['Agent', 'Type', 'Prévues', 'Faites', 'dont faites en retard', 'Non faites', 'En retard (pas faites)', 'En cours', 'À faire', 'Taux de réalisation (%)', 'Temps passé (min)']];
+        const synth = [];
         agents.forEach(a => {
             ENT_GROUPES.concat([['tout', 'Total', null]]).forEach(g => {
                 const l = taches.filter(t => t.agent === a.num && (!g[2] || entGroupeCle_(t) === g[0]));
                 if (!l.length) return;
-                const c = compte(l);
-                synth.push([a.nom, g[1], c.prevues, c.faites, c.faites_retard, c.non_faites, c.retard, c.en_cours, c.a_faire, c.taux, c.minutes]);
+                const c = compte(l), ligne = [a.nom, g[1], c.prevues, c.faites, c.faites_retard, c.non_faites, c.retard, c.en_cours, c.a_faire, c.taux, c.minutes];
+                synth.push(g[0] === 'tout' ? { s: 'groupe', v: ligne } : ligne);
             });
         });
         const ct = compte(taches);
-        synth.push(['Tous les agents', 'Total', ct.prevues, ct.faites, ct.faites_retard, ct.non_faites, ct.retard, ct.en_cours, ct.a_faire, ct.taux, ct.minutes]);
-        synth.push([], ['Urgences (chambre, mouchoirs)', '', urg.length, urg.filter(u => u.fin).length, '', '', '', urg.filter(u => !u.fin).length, '', '',
-            urg.reduce((m, u) => m + (Number(u.duree_min) || 0), 0)]);
-        synth.push(['Autres tâches (non prévues)', '', autres.length, autres.filter(u => u.fin).length, '', '', '', autres.filter(u => !u.fin).length, '', '',
-            autres.reduce((m, u) => m + (Number(u.duree_min) || 0), 0)]);
-        const ws1 = XLSX.utils.aoa_to_sheet(synth);
-        ws1['!cols'] = [{ wch: 26 }, { wch: 14 }].concat(Array(9).fill({ wch: 14 }));
-        XLSX.utils.book_append_sheet(wb, ws1, 'Synthèse');
+        synth.push({ s: 'total', v: ['Tous les agents', 'Total', ct.prevues, ct.faites, ct.faites_retard, ct.non_faites, ct.retard, ct.en_cours, ct.a_faire, ct.taux, ct.minutes] });
+        const horsPlan = [['Urgences (chambre, mouchoirs)', urg.length, urg.filter(u => u.fin).length, urg.filter(u => !u.fin).length, urg.reduce((m, u) => m + (Number(u.duree_min) || 0), 0)],
+            ['Autres tâches (non prévues)', autres.length, autres.filter(u => u.fin).length, autres.filter(u => !u.fin).length, autres.reduce((m, u) => m + (Number(u.duree_min) || 0), 0)]];
 
         // 2. Par tâche
-        const parTache = [['Type', 'Zone', 'Tâche', 'Agent', 'Fréquence', 'Prévues', 'Faites', 'Non faites', 'En retard', 'Taux (%)', 'Temps moyen (min)', 'Quantité', 'Total quantité']];
+        const parTache = [];
         const ids = Array.from(new Set(taches.map(t => t.tache)));
         ids.map(id => taches.filter(t => t.tache === id))
             .sort((a, b) => (a[0].ordre || 0) - (b[0].ordre || 0))
@@ -10370,14 +10413,9 @@ async function entExporterExcel() {
                     c.prevues, c.faites, c.non_faites, c.retard, c.taux, c.avecDuree ? Math.round(c.minutes / c.avecDuree) : '',
                     t.quantite_libelle || '', t.quantite_libelle ? (c.qte || 0) : '']);
             });
-        const ws2 = XLSX.utils.aoa_to_sheet(parTache);
-        ws2['!cols'] = [{ wch: 14 }, { wch: 22 }, { wch: 60 }, { wch: 14 }, { wch: 20 }].concat(Array(6).fill({ wch: 12 }), [{ wch: 30 }, { wch: 12 }]);
-        ws2['!autofilter'] = { ref: 'A1:M' + parTache.length };
-        XLSX.utils.book_append_sheet(wb, ws2, 'Par tâche');
 
         // 3. Détail (une ligne par échéance, + urgences)
-        const detail = [['Échéance', 'Type', 'Zone', 'Tâche', 'Agent prévu', 'Statut', 'Début', 'Fin', 'Durée (min)', 'Commencé par', 'Terminé par', 'Justification (non fait)',
-            'Pause (min)', 'Nb de pauses', 'Quantité', 'Valeur']];
+        const detail = [];
         taches.slice().sort((a, b) => new Date(a.echeance) - new Date(b.echeance) || (a.ordre || 0) - (b.ordre || 0)).forEach(t => {
             detail.push([entDateCellule_(t.echeance), entGroupe_(t), t.zone, t.libelle, nom(t.agent), ENT_STATUTS[entStatut_(t)],
                 entDateCellule_(t.debut), entDateCellule_(t.fin || t.non_fait_le), duree(t),
@@ -10391,19 +10429,26 @@ async function entExporterExcel() {
         autres.forEach(u => detail.push([entDateCellule_(u.debut), 'Autre', '', String(u.libelle || '').replace(/^Autre : /, ''), '', ENT_STATUTS[u.statut] || '',
             entDateCellule_(u.debut), entDateCellule_(u.fin), duree(u),
             u.fait_par ? nom(u.fait_par) : '', u.termine_par ? nom(u.termine_par) : '', '', Number(u.pause_min) || '', Number(u.nb_pauses) || '', '', '']));
-        const ws3 = XLSX.utils.aoa_to_sheet(detail, { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
-        ws3['!cols'] = [{ wch: 17 }, { wch: 13 }, { wch: 22 }, { wch: 60 }, { wch: 14 }, { wch: 14 }, { wch: 17 }, { wch: 17 }, { wch: 11 }, { wch: 14 }, { wch: 14 }, { wch: 50 },
-            { wch: 11 }, { wch: 11 }, { wch: 30 }, { wch: 10 }];
-        ws3['!autofilter'] = { ref: 'A1:P' + detail.length };
-        XLSX.utils.book_append_sheet(wb, ws3, 'Détail');
 
-        XLSX.writeFile(wb, 'Entretien_' + r.du + '_au_' + r.au + '.xlsx', { cellDates: true });
-        hideLoading();
-    } catch (e) {
-        hideLoading();
-        showError('Export impossible : ' + dbEsc(e.message || e));
-    }
+        return {
+            fichier: mcxNomFichier('Entretien', r.du, r.au), titre: 'Synthèse des tâches d\'entretien', sousTitre: mcxPeriodeTexte(r.du, r.au),
+            feuilles: [
+                { nom: 'Synthèse', tableaux: [
+                    { titre: 'Tâches prévues, par agent et par type', colonnes: [{ t: 'Agent', l: 26 }, { t: 'Type', l: 14 }, n('Prévues'), n('Faites'), n('dont faites en retard'), n('Non faites'),
+                        n('En retard (pas faites)'), n('En cours'), n('À faire'), { t: 'Taux de réalisation', type: 'pct', l: 13 }, n('Temps passé (min)')], lignes: synth },
+                    { titre: 'Hors planning', colonnes: [{ t: 'Type', l: 26 }, n('Nombre'), n('Faites'), n('En cours'), n('Temps passé (min)')], lignes: horsPlan }] },
+                { nom: 'Par tâche', colonnes: [{ t: 'Type', l: 14 }, { t: 'Zone', l: 22 }, { t: 'Tâche', l: 60, wrap: true }, { t: 'Agent', l: 14 }, { t: 'Fréquence', l: 20 },
+                    n('Prévues'), n('Faites'), n('Non faites'), n('En retard'), { t: 'Taux', type: 'pct', l: 10 }, { t: 'Temps moyen (min)', type: 'nombre', l: 12, agg: 'moyenne' },
+                    { t: 'Quantité', l: 30 }, n('Total quantité')], lignes: parTache, total: true },
+                { nom: 'Détail', colonnes: [{ t: 'Échéance', type: 'dateheure', l: 17 }, { t: 'Type', l: 13 }, { t: 'Zone', l: 22 }, { t: 'Tâche', l: 60, wrap: true }, { t: 'Agent prévu', l: 14 },
+                    { t: 'Statut', l: 14 }, { t: 'Début', type: 'dateheure', l: 17 }, { t: 'Fin', type: 'dateheure', l: 17 }, n('Durée (min)'), { t: 'Commencé par', l: 14 },
+                    { t: 'Terminé par', l: 14 }, { t: 'Justification (non fait)', l: 50, wrap: true }, n('Pause (min)'), n('Nb de pauses'), { t: 'Quantité', l: 30 }, { t: 'Valeur', type: 'nombre', l: 10 }],
+                  lignes: detail, total: true }
+            ]
+        };
+    });
 }
+function entDateCellule_(iso) { return iso ? new Date(iso) : ''; }
 // ===== [ENTRETIEN GESTION] Gérer les tâches et les fréquences (Suivi › « Gérer les tâches » et Configuration › Entretien) =====
 // Lecture : entCatalogue (Supabase). Écriture : Apps Script (Entretien.gs), mot de passe Admin revérifié à chaque appel.
 // Dans Configuration, le mot de passe de la session sert directement.
@@ -12047,14 +12092,13 @@ async function fpExporter() {
     if (!f) return;
     const iso = v => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(v || '').trim()); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; };
     const du = iso(document.getElementById('fpDu').value), au = iso(document.getElementById('fpAu').value);
-    showLoading('Préparation de l\'export…');
-    try {
-        await fpChargerScript_(ENT_XLSX_LIB, () => typeof XLSX !== 'undefined');
+    // [EXPORT XLS] moteur commun
+    mcxLancer(async () => {
         const res = await fpGs_('fpSaisies', f.id, du || null, au || null);
         if (!res || !res.success) throw new Error((res && res.error) || 'Lecture impossible');
-        let lignes;
+        let colonnes, lignes = [];
         if (f.type === 'tableau') {
-            lignes = [['Période', 'Ligne', 'Colonne', 'Valeur', 'Par', 'Quand']];
+            colonnes = [{ t: 'Période', l: 18 }, { t: 'Ligne', l: 24 }, { t: 'Colonne', l: 20 }, { t: 'Valeur', l: 20 }, { t: 'Par', l: 18 }, { t: 'Quand', type: 'dateheure', l: 17 }];
             (res.saisies || []).slice().reverse().forEach(s => {
                 const cells = (s.donnees || {}).cells || {};
                 f.lignes.forEach((l, i) => f.colonnes.forEach((c, j) => {
@@ -12064,20 +12108,18 @@ async function fpExporter() {
             });
         } else {
             const champs = fpChampsSuivi_(f);
-            lignes = [['Date', 'Auteur'].concat(champs.map(c => c.nom)).concat(f.traite ? ['Traité', 'Traité par', 'Traité le'] : [])];
+            colonnes = [{ t: 'Date', type: 'dateheure', l: 17 }, { t: 'Auteur', l: 20 }].concat(champs.map(c => ({ t: c.nom, wrap: true })))
+                .concat(f.traite ? [{ t: 'Traité', type: 'oui', l: 8 }, { t: 'Traité par', l: 18 }, { t: 'Traité le', type: 'dateheure', l: 17 }] : []);
             (res.saisies || []).slice().reverse().forEach(s => {
                 lignes.push([s.quand, s.auteur || ''].concat(champs.map(c => fpTexteValeur_(c, (s.donnees || {})[c.id])))
-                    .concat(f.traite ? [s.traite ? 'Oui' : 'Non', s.traite_par || '', s.traite_le || ''] : []));
+                    .concat(f.traite ? [!!s.traite, s.traite_par || '', s.traite_le || ''] : []));
             });
         }
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(lignes), 'Saisies');
-        XLSX.writeFile(wb, f.nom.replace(/[^\wÀ-ÿ -]/g, '').trim() + ' - ' + new Date().toLocaleDateString('fr-FR').replace(/\//g, '-') + '.xlsx');
-        hideLoading();
-    } catch (e) {
-        hideLoading();
-        showError('Export impossible : ' + (e && e.message || e));
-    }
+        return {
+            fichier: mcxNomFichier(f.nom, du, au), titre: f.nom, sousTitre: du && au ? mcxPeriodeTexte(du, au) : (du ? 'Depuis le ' + mcxFr(du) : (au ? "Jusqu'au " + mcxFr(au) : 'Toutes les saisies')),
+            feuilles: [{ nom: 'Saisies', colonnes: colonnes, lignes: lignes, vide: 'Aucune saisie.' }]
+        };
+    });
 }
 
 // ===== [MULTI-SITE] FORMULAIRES DE L'APPLI MODIFIÉS POUR LE SITE (serveur : Formulaires.gs, fpappli_*) =====
@@ -13993,6 +14035,7 @@ function invEntreeEcran() {
 
 // ===== [RH] ACCIDENTS DU TRAVAIL (Rh.gs, mot de passe RH revérifié par le serveur à chaque appel) =====
 let atMdpSession = '', atListes = null, atCle = null, atPersonnes = [];
+let atDernierEtat = null; // [EXPORT XLS] dernière réponse du registre (export Excel)
 function atNomSalarie_() { return qsValeur_('formAtSal').replace(/\s*\([^)]*\)\s*$/, ''); } // sans le poste
 function atTexteCompteur_(c) {
     if (!c || c.jours == null) return { n: '–', sub: 'Aucun accident du travail enregistré' };
@@ -14054,6 +14097,7 @@ function atAppel(fonction, args, apres) {
             document.getElementById('atVerrou').style.display = 'none';
             document.getElementById('atContenu').style.display = '';
             if (res.personnes) atPersonnes = res.personnes; // [RH] tous les opérateurs
+            if (res.at) atDernierEtat = res; // [EXPORT XLS]
             if (!atListes) {
                 atListes = res.listes;
                 buildRadioGroup('atType', atListes.types, 'atType');
@@ -14894,6 +14938,587 @@ function beChargerLib(url) {
         s.onload = () => { s.dataset.ok = '1'; resolve(); };
         s.onerror = () => reject(new Error('Chargement impossible : ' + url));
         document.head.appendChild(s);
+    });
+}
+// ===== [EXPORT XLS] MOTEUR COMMUN DES EXPORTS EXCEL =====
+// Un seul bouton (classe .btn-xls, logo Excel, libellé « Exporter ») et un seul moteur pour tous les modules.
+// Le fichier est construit dans la tablette avec xlsx-js-style (SheetJS + mise en forme) puis téléchargé.
+// def = { fichier, titre, sousTitre, feuilles: [{ nom, tableaux: [{ titre, colonnes, lignes, total }] }] }
+//   colonne = { t: 'Titre', type: 'texte'|'nombre'|'decimal'|'pct'|'date'|'dateheure'|'heure'|'oui', l: largeur, agg: 'somme'|'moyenne'|false, wrap }
+//   ligne   = tableau de valeurs, ou { s: 'total'|'groupe', v: [...] } pour un sous-total / une ligne de groupe
+//   total   = true (somme des colonnes nombre) ou { libelle, agg: 'somme'|'moyenne' }
+// Mise en page commune : titre, sous-titre (période + date d'export), en-têtes aux couleurs de l'appli,
+// lignes alternées, totaux en gras, filtre automatique quand la feuille n'a qu'un tableau.
+const MCX_LIB = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+const MCX_COUL = { titre: '3A3A3A', sousTitre: '7A7A7A', entete: '8C7A5A', enteteTxt: 'FFFFFF', bord: 'D9D2C3',
+                   zebre: 'FAF8F3', total: 'EFE9DC', groupe: 'F3EAD7', groupeTxt: '5C4E33' };
+const MCX_FORMATS = { nombre: '0', decimal: '0.0', pct: '0.0%', date: 'dd/mm/yyyy', dateheure: 'dd/mm/yyyy hh:mm', heure: 'hh:mm' };
+let mcxLibPromesse = null;
+function mcxChargerLib() {
+    if (window.mcxXLSX) return Promise.resolve(window.mcxXLSX);
+    if (!mcxLibPromesse) mcxLibPromesse = new Promise((ok, ko) => {
+        const s = document.createElement('script');
+        s.src = MCX_LIB;
+        s.onload = () => { window.mcxXLSX = window.XLSX; ok(window.mcxXLSX); }; // même API que SheetJS : les imports existants continuent de marcher
+        s.onerror = () => { mcxLibPromesse = null; s.remove(); ko(new Error('Module Excel indisponible (réseau).')); };
+        document.head.appendChild(s);
+    });
+    return mcxLibPromesse;
+}
+// Bouton commun (pour les écrans construits en JS)
+function mcxBouton(onclick, libelle, id) {
+    return '<button type="button" class="btn-xls"' + (id ? ' id="' + id + '"' : '') + (onclick ? ' onclick="' + onclick + '"' : '')
+        + '><span class="ic-xls" aria-hidden="true"></span>' + dbEsc(libelle || 'Exporter') + '</button>';
+}
+// Date, ms, 'aaaa-mm-jj[ hh:mm]', ISO avec fuseau ou 'jj/mm/aaaa[ hh:mm[:ss]]' → Date (heure locale), sinon null
+function mcxDate(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    if (typeof v === 'number') return v > 1e11 ? new Date(v) : null;
+    const s = String(v).trim();
+    let m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(s);
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ à]+(\d{1,2})[:h](\d{2})(?::(\d{2}))?)?/.exec(s);
+    if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) { const d = new Date(s); return isNaN(d) ? null : d; }
+    return null;
+}
+// Date → n° de série Excel (heure locale de la tablette, sans décalage de fuseau)
+function mcxSerie(d) {
+    return (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()) - Date.UTC(1899, 11, 30)) / 86400000;
+}
+function mcxIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function mcxFr(iso) { const p = String(iso || '').slice(0, 10).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(iso || ''); }
+function mcxPeriodeTexte(du, au) { return du === au ? 'Journée du ' + mcxFr(du) : 'Du ' + mcxFr(du) + ' au ' + mcxFr(au); }
+function mcxNomFichier(base, du, au) {
+    const b = String(base).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '');
+    return b + (du ? '_' + du + (au && au !== du ? '_au_' + au : '') : '_' + mcxIso(new Date())) + '.xlsx';
+}
+// Valeur + type de colonne → cellule mise en forme
+function mcxCellule(v, col, style) {
+    const type = col.type || 'texte';
+    let c;
+    if (v === null || v === undefined || v === '') c = { t: 's', v: '' };
+    else if (type === 'date' || type === 'dateheure') {
+        const d = mcxDate(v);
+        c = d ? { t: 'n', v: type === 'date' ? Math.floor(mcxSerie(d)) : mcxSerie(d), z: MCX_FORMATS[type] } : { t: 's', v: String(v) };
+    } else if (type === 'heure') {
+        const m = /^(\d{1,2})[:hH](\d{2})/.exec(String(v));
+        c = m ? { t: 'n', v: (+m[1] * 60 + +m[2]) / 1440, z: MCX_FORMATS.heure } : { t: 's', v: String(v) };
+    } else if (type === 'nombre' || type === 'decimal' || type === 'pct') {
+        const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.').replace(/\s/g, ''));
+        c = isFinite(n) ? { t: 'n', v: n, z: col.z || MCX_FORMATS[type] } : { t: 's', v: String(v) };
+    } else if (type === 'oui') c = { t: 's', v: v === true || v === 'true' || v === 'Oui' || v === 'OUI' ? 'Oui' : (v === false || v === 'false' || v === 'Non' || v === 'NON' ? 'Non' : String(v)) };
+    else c = { t: 's', v: String(v).slice(0, 32000) };
+    c.s = style;
+    return c;
+}
+function mcxStyle(fond, gras, couleur, aligne, wrap) {
+    const b = { style: 'thin', color: { rgb: MCX_COUL.bord } };
+    return { font: { name: 'Calibri', sz: 11, bold: !!gras, color: { rgb: couleur || '222222' } },
+             fill: fond ? { patternType: 'solid', fgColor: { rgb: fond } } : undefined,
+             alignment: { vertical: 'center', horizontal: aligne || undefined, wrapText: !!wrap },
+             border: { top: b, bottom: b, left: b, right: b } };
+}
+// Construit une feuille. Renvoie la feuille SheetJS.
+function mcxFeuille(X, def, f) {
+    const tableaux = f.tableaux || [{ colonnes: f.colonnes, lignes: f.lignes, total: f.total }];
+    const nbCol = Math.max(1, ...tableaux.map(t => t.colonnes.length));
+    const ws = {}, merges = [], hauteurs = [];
+    let r = 0;
+    const poser = (ligne, col, cell) => { ws[X.utils.encode_cell({ r: ligne, c: col })] = cell; };
+    const maintenant = new Date();
+    poser(0, 0, { t: 's', v: f.titre || def.titre, s: { font: { name: 'Calibri', sz: 15, bold: true, color: { rgb: MCX_COUL.titre } } } });
+    poser(1, 0, { t: 's', v: 'Mutual Connect' + (def.sousTitre ? ' · ' + def.sousTitre : '') + ' · exporté le '
+        + maintenant.toLocaleDateString('fr-FR') + ' à ' + maintenant.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        s: { font: { name: 'Calibri', sz: 10, italic: true, color: { rgb: MCX_COUL.sousTitre } } } });
+    merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: nbCol - 1 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: nbCol - 1 } });
+    hauteurs[0] = { hpt: 24 };
+    r = 3;
+    const largeurs = new Array(nbCol).fill(8);
+    let filtre = null;
+    tableaux.forEach((t, it) => {
+        const cols = t.colonnes;
+        if (t.titre) {
+            poser(r, 0, { t: 's', v: t.titre, s: { font: { name: 'Calibri', sz: 12, bold: true, color: { rgb: MCX_COUL.groupeTxt } } } });
+            merges.push({ s: { r: r, c: 0 }, e: { r: r, c: cols.length - 1 } });
+            r++;
+        }
+        const ligneEntete = r;
+        cols.forEach((c, j) => {
+            poser(r, j, { t: 's', v: c.t, s: mcxStyle(MCX_COUL.entete, true, MCX_COUL.enteteTxt, 'center', true) });
+            largeurs[j] = Math.max(largeurs[j], c.l || Math.min(40, String(c.t).length + 2));
+        });
+        hauteurs[r] = { hpt: 32 };
+        r++;
+        const lignes = t.lignes || [];
+        if (!lignes.length) {
+            poser(r, 0, { t: 's', v: t.vide || 'Aucune donnée sur la période.', s: { font: { name: 'Calibri', sz: 11, italic: true, color: { rgb: MCX_COUL.sousTitre } } } });
+            r++;
+        }
+        lignes.forEach((l, i) => {
+            const special = l && !Array.isArray(l) ? l.s : null;
+            const vals = Array.isArray(l) ? l : (l.v || []);
+            const fond = special === 'total' ? MCX_COUL.total : special === 'groupe' ? MCX_COUL.groupe : (i % 2 ? MCX_COUL.zebre : null);
+            cols.forEach((c, j) => {
+                const aligne = ['nombre', 'decimal', 'pct'].includes(c.type) ? 'right' : (['date', 'dateheure', 'heure', 'oui'].includes(c.type) ? 'center' : undefined);
+                poser(r, j, mcxCellule(vals[j], c, mcxStyle(fond, !!special, special === 'groupe' ? MCX_COUL.groupeTxt : null, aligne, c.wrap)));
+                if (!c.l && vals[j] !== undefined && vals[j] !== null) largeurs[j] = Math.max(largeurs[j], Math.min(50, String(vals[j]).length + 2));
+            });
+            r++;
+        });
+        // Ligne de total (somme ou moyenne des colonnes numériques, lignes « total » / « groupe » exclues)
+        if (t.total && lignes.length) {
+            const opt = t.total === true ? {} : t.total;
+            const simples = lignes.filter(l => Array.isArray(l));
+            cols.forEach((c, j) => {
+                let v = '';
+                const agg = c.agg === undefined ? (c.type === 'pct' ? 'moyenne' : (opt.agg || 'somme')) : c.agg;
+                if (j === 0) v = opt.libelle || (agg === 'moyenne' ? 'MOYENNE' : 'TOTAL');
+                else if (agg && ['nombre', 'decimal', 'pct'].includes(c.type)) {
+                    const ns = simples.map(l => typeof l[j] === 'number' ? l[j] : Number(l[j])).filter((n, k) => simples[k][j] !== '' && simples[k][j] !== null && simples[k][j] !== undefined && isFinite(n));
+                    if (ns.length) v = agg === 'moyenne' ? ns.reduce((a, b) => a + b, 0) / ns.length : ns.reduce((a, b) => a + b, 0);
+                }
+                poser(r, j, mcxCellule(v, j === 0 ? { type: 'texte' } : Object.assign({}, c, agg === 'moyenne' && c.type === 'nombre' ? { type: 'decimal' } : {}),
+                    mcxStyle(MCX_COUL.total, true, null, j === 0 ? undefined : 'right')));
+            });
+            r++;
+        }
+        if (tableaux.length === 1 && lignes.length) filtre = { ref: X.utils.encode_range({ s: { r: ligneEntete, c: 0 }, e: { r: ligneEntete + lignes.length, c: cols.length - 1 } }) };
+        if (it < tableaux.length - 1) r += 2;
+    });
+    ws['!ref'] = X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(r - 1, 1), c: nbCol - 1 } });
+    ws['!merges'] = merges;
+    ws['!cols'] = largeurs.map((w, j) => ({ wch: f.largeurs && f.largeurs[j] ? f.largeurs[j] : w }));
+    ws['!rows'] = hauteurs;
+    if (filtre) ws['!autofilter'] = filtre;
+    return ws;
+}
+// Construit le classeur et le télécharge. Renvoie le nombre de lignes exportées.
+async function mcxExporter(def) {
+    const X = await mcxChargerLib();
+    const wb = X.utils.book_new();
+    const noms = {};
+    let total = 0;
+    def.feuilles.forEach(f => {
+        let nom = String(f.nom || 'Feuille').replace(/[\[\]:*?\/\\]/g, '-').slice(0, 31);
+        while (noms[nom]) nom = nom.slice(0, 28) + ' ' + (Object.keys(noms).length + 1);
+        noms[nom] = true;
+        X.utils.book_append_sheet(wb, mcxFeuille(X, def, f), nom);
+        (f.tableaux || [f]).forEach(t => { total += (t.lignes || []).filter(l => Array.isArray(l)).length; });
+    });
+    X.writeFile(wb, def.fichier, { bookType: 'xlsx', compression: true });
+    return total;
+}
+// Enchaîne écran de chargement → données → fichier → message. construire() renvoie la définition (ou null = abandon).
+async function mcxLancer(construire, texte) {
+    showLoading(texte || 'Préparation du fichier Excel…');
+    try {
+        const def = await construire();
+        if (!def) { hideLoading(); return; }
+        await mcxExporter(def);
+        hideLoading();
+        showToast('Fichier Excel téléchargé : ' + def.fichier, 'success');
+    } catch (e) {
+        hideLoading();
+        showError('Export impossible : ' + dbEsc((e && e.message) || e));
+    }
+}
+// Appel serveur en promesse (google.script.run ou relais GitHub Pages)
+function mcxAppel(fonction, ...args) {
+    return new Promise((ok, ko) => {
+        google.script.run
+            .withSuccessHandler(r => (!r || r.success === false) ? ko(new Error((r && r.error) || 'Lecture impossible.')) : ok(r))
+            .withFailureHandler(e => ko(e instanceof Error ? e : new Error(String((e && e.message) || e))))[fonction](...args);
+    });
+}
+// Fenêtre « Période de l'export » commune → Promise<{ du, au } | null>
+// opts = { titre, aide, defaut: '7j'|'mois'|'moisPrec'|'annee', maxJours }
+function mcxDemanderPeriode(opts) {
+    opts = opts || {};
+    return new Promise(resolve => {
+        const m = document.getElementById('modalMcxPeriode');
+        const du = document.getElementById('mcxDu'), au = document.getElementById('mcxAu');
+        document.getElementById('mcxTitre').textContent = opts.titre || 'Exporter';
+        document.getElementById('mcxAide').textContent = (opts.aide || '') + (opts.maxJours ? (opts.aide ? ' ' : '') + 'Période de ' + opts.maxJours + ' jours maximum.' : '');
+        const poser = code => {
+            const n = new Date();
+            let d = new Date(n.getFullYear(), n.getMonth(), 1), f = n;
+            if (code === '7j') d = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6);
+            else if (code === 'moisPrec') { d = new Date(n.getFullYear(), n.getMonth() - 1, 1); f = new Date(n.getFullYear(), n.getMonth(), 0); }
+            else if (code === 'annee') d = new Date(n.getFullYear(), 0, 1);
+            du.value = mcxIso(d); au.value = mcxIso(f);
+            document.querySelectorAll('#mcxPeriodes .filter-tab').forEach(b => b.classList.toggle('active', b.dataset.p === code));
+        };
+        document.querySelectorAll('#mcxPeriodes .filter-tab').forEach(b => { b.onclick = () => poser(b.dataset.p); });
+        du.oninput = au.oninput = () => document.querySelectorAll('#mcxPeriodes .filter-tab').forEach(b => b.classList.remove('active'));
+        poser(opts.defaut || 'mois');
+        const fin = res => { m.classList.remove('show'); document.getElementById('mcxOk').onclick = document.getElementById('mcxAnnuler').onclick = null; resolve(res); };
+        document.getElementById('mcxAnnuler').onclick = () => fin(null);
+        document.getElementById('mcxOk').onclick = () => {
+            if (!du.value || !au.value || au.value < du.value) { showError('Choisissez les dates (du… au…).'); return; }
+            const jours = Math.round((new Date(au.value + 'T12:00:00') - new Date(du.value + 'T12:00:00')) / 86400000) + 1;
+            if (opts.maxJours && jours > opts.maxJours) { showError('Période trop longue : ' + opts.maxJours + ' jours maximum.'); return; }
+            fin({ du: du.value, au: au.value });
+        };
+        m.classList.add('show');
+    });
+}
+// Écart en jours entre deux dates (décimal), '' si l'une manque
+function mcxJoursEntre(a, b) {
+    const d1 = mcxDate(a), d2 = mcxDate(b);
+    return d1 && d2 ? Math.round((d2 - d1) / 864e5 * 10) / 10 : '';
+}
+// Comptage par clé → lignes [clé, nb] triées par nb décroissant
+function mcxCompter(liste, cle) {
+    const n = {};
+    liste.forEach(x => { const k = cle(x); if (k === null || k === undefined || k === '') return; [].concat(k).forEach(y => { n[y] = (n[y] || 0) + 1; }); });
+    return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(k => [k, n[k]]);
+}
+
+// ===== [EXPORT XLS] EXPORTS DES MODULES (une fonction par écran, mise en page propre à chacun) =====
+// Les écrans dont le code est dans un bloc fermé (synthèses de chargement, indicateurs, exports) ont leur export dans leur bloc.
+
+// --- Exploitation › Plan des gares : photo du plan affiché (gares, tournées, blocages, portes rouges, saturation) ---
+function gaExporterExcel() {
+    if (!gaPlan) { showError('Plan des gares pas encore chargé.'); return; }
+    mcxLancer(() => {
+        const p = gaPlan, plan = [], tournees = [], bloquees = [];
+        const rep = { exp: 0, tou: 0, flux: 0, bloc: 0, libres: 0, total: 0 };
+        for (let g = 1; g <= gaMaxGare(); g++) {
+            const r = gaRef(g), b = p.bloc[g], ts = gaTourneesGare(g);
+            let etat = 'Libre';
+            if (r.indispo) etat = 'Indisponible';
+            else if (b) etat = b.usage ? 'Usage' : 'Bloquée';
+            else if (ts.length) etat = 'Attribuée';
+            if (!r.indispo && !r.occasionnelle) {
+                rep.total++;
+                if (b) { if (b.motif === 'FLUX') rep.flux++; else rep.bloc++; }
+                else if (ts.length) { if (ts.some(o => /^76/.test(String(o.t)))) rep.exp++; else rep.tou++; }
+                else rep.libres++;
+            }
+            plan.push([g, gaChambre(g), r.places, etat + (r.occasionnelle ? ' (occasionnelle)' : ''), ts.map(o => o.t).join(' / '), ts.length ? gaTotalGare(g) : '',
+                b ? b.motif : (r.indispo || ''), b ? (b.precision || '') : '', b ? (b.duree === 'jour' ? 'Ce jour' : "Jusqu'à levée") : '', b ? b.du : '']);
+            ts.forEach((o, i) => tournees.push([o.t, g, gaChambre(g), o.s, i === 0 ? 'Principale' : 'Partagée', /^76/.test(String(o.t)) ? 'Oui' : 'Non']));
+            if (b) bloquees.push([g, gaChambre(g), b.usage ? 'Usage' : 'Blocage', b.motif, b.precision || '', b.duree === 'jour' ? 'Ce jour' : "Jusqu'à levée", b.du]);
+        }
+        tournees.sort((a, b) => String(a[0]).localeCompare(String(b[0]), 'fr', { numeric: true }) || a[1] - b[1]);
+        const portes = [];
+        Object.keys(p.portes || {}).forEach(n => (p.portes[n] || []).forEach(o => portes.push(['Porte ' + n, o.t, o.s === null || o.s === undefined ? '' : o.s])));
+        const occ = rep.total - rep.libres;
+        const libresCh = gaChambres().map(c => { let n = 0; for (let g = c.de; g <= Math.min(c.a, gaMaxGare()); g++) if (!gaRef(g).indispo && !p.bloc[g] && !p.attr[g]) n++; return [c.nom, n]; });
+        const synth = [['Taux de saturation', rep.total ? occ / rep.total : 0], ['Gares utilisables', rep.total], ['Gares occupées', occ],
+            ['dont tournées export (76…)', rep.exp], ['dont autres tournées', rep.tou], ['dont FLUX', rep.flux], ['dont autres blocages', rep.bloc],
+            ['Gares libres', rep.libres], ['Supports placés', Object.keys(p.attr).reduce((x, g) => x + gaTotalGare(+g), 0)]];
+        return {
+            fichier: mcxNomFichier('Plan_des_gares', p.date), titre: 'Plan des gares', sousTitre: 'Plan du ' + mcxFr(p.date),
+            feuilles: [
+                { nom: 'Synthèse', tableaux: [
+                    { titre: 'Occupation', colonnes: [{ t: 'Indicateur', l: 30 }, { t: 'Valeur', type: 'nombre', l: 12 }],
+                      lignes: synth.map((l, i) => i === 0 ? { s: 'groupe', v: [l[0], Math.round(l[1] * 100) + ' %'] } : l) },
+                    { titre: 'Gares libres par chambre', colonnes: [{ t: 'Chambre', l: 30 }, { t: 'Libres', type: 'nombre', l: 12 }], lignes: libresCh, total: true }] },
+                { nom: 'Plan', colonnes: [{ t: 'Gare', type: 'nombre', l: 8 }, { t: 'Chambre', l: 12 }, { t: 'Places', type: 'nombre', l: 8 }, { t: 'État', l: 22 },
+                    { t: 'Tournée(s)', l: 20 }, { t: 'Supports', type: 'nombre', l: 10 }, { t: 'Motif / usage', l: 18 }, { t: 'Précision', l: 30 }, { t: 'Durée', l: 14 }, { t: 'Depuis le', type: 'date', l: 12 }],
+                  lignes: plan, total: { libelle: 'TOTAL' } },
+                { nom: 'Tournées', colonnes: [{ t: 'Tournée', l: 10 }, { t: 'Gare', type: 'nombre', l: 8 }, { t: 'Chambre', l: 12 }, { t: 'Supports', type: 'nombre', l: 10 },
+                    { t: 'Place dans la gare', l: 18 }, { t: 'Export', type: 'oui', l: 9 }], lignes: tournees, total: true },
+                { nom: 'Blocages', colonnes: [{ t: 'Gare', type: 'nombre', l: 8 }, { t: 'Chambre', l: 12 }, { t: 'Type', l: 10 }, { t: 'Motif', l: 18 }, { t: 'Précision', l: 34 },
+                    { t: 'Durée', l: 14 }, { t: 'Depuis le', type: 'date', l: 12 }], lignes: bloquees, vide: 'Aucune gare bloquée.' },
+                { nom: 'Portes rouges', colonnes: [{ t: 'Porte', l: 12 }, { t: 'Tournée', l: 12 }, { t: 'Supports', type: 'nombre', l: 10 }], lignes: portes, total: true, vide: 'Aucune tournée devant les portes rouges.' }
+            ]
+        };
+    });
+}
+
+// --- Exploitation › Bennes : commandes de rotation de la période ---
+async function bnnExporter() {
+    const per = await mcxDemanderPeriode({ titre: '🗑️ Exporter les commandes de bennes', defaut: 'annee' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('exporterBennes', per.du, per.au);
+        const l = r.lignes || [];
+        return {
+            fichier: mcxNomFichier('Bennes', per.du, per.au), titre: 'Commandes de rotation de bennes', sousTitre: mcxPeriodeTexte(per.du, per.au),
+            feuilles: [
+                { nom: 'Commandes', colonnes: [{ t: 'Référence', l: 14 }, { t: 'Date', type: 'date', l: 12 }, { t: 'Bennes', l: 34, wrap: true }, { t: 'À vider le', type: 'date', l: 12 },
+                    { t: 'Rotation souhaitée', type: 'date', l: 14 }, { t: 'Demandeur', l: 22 }, { t: 'Commentaire', l: 36, wrap: true }, { t: 'Envoyé à', l: 30 }, { t: 'Envoyé le', type: 'dateheure', l: 17 }],
+                  lignes: l.map(x => [x.ref, x.date, x.bennes, x.vider, x.rotation, x.demandeur, x.commentaire, x.envoyeA, x.horodatage]) },
+                { nom: 'Synthèse', tableaux: [
+                    { titre: 'Par benne', colonnes: [{ t: 'Benne', l: 34 }, { t: 'Rotations', type: 'nombre', l: 12 }], lignes: mcxCompter(l, x => String(x.bennes).split(' · ')), total: true },
+                    { titre: 'Par mois', colonnes: [{ t: 'Mois', l: 34 }, { t: 'Commandes', type: 'nombre', l: 12 }],
+                      lignes: mcxCompter(l, x => String(x.date).slice(3, 10)).sort((a, b) => a[0].slice(3) + a[0].slice(0, 2) < b[0].slice(3) + b[0].slice(0, 2) ? -1 : 1), total: true }] }
+            ]
+        };
+    });
+}
+
+// --- GV › Zone anomalie : état enregistré du tableau ---
+function anoExporter() {
+    mcxLancer(async () => {
+        const d = await loadAnomalieData(true);
+        const rows = (d && d.rows) || [];
+        return {
+            fichier: mcxNomFichier('Zone_anomalie'), titre: 'Zone anomalie', sousTitre: d && d.lastUpdate ? 'État enregistré le ' + d.lastUpdate : 'État enregistré',
+            feuilles: [
+                { nom: 'Emplacements', colonnes: [{ t: 'Allée', l: 8 }, { t: 'Emplacement', l: 12 }, { t: 'Niveau', l: 8 }, { t: 'Raison', l: 24 }, { t: 'IFLS', l: 12 },
+                    { t: 'N° tournée', l: 11 }, { t: 'N° support', l: 12 }, { t: 'Adresse', l: 14 }, { t: 'À reconditionner', type: 'oui', l: 12 }, { t: 'Signalé le', type: 'dateheure', l: 17 }],
+                  lignes: rows.map(r => [r.allee, r.emplacement, r.niveau, r.raison, r.ifls, r.numTournee, r.numSupport, r.adresse, !!r.recond, r.recondSignale || '']), vide: 'Zone anomalie vide.' },
+                { nom: 'Par raison', colonnes: [{ t: 'Raison', l: 30 }, { t: 'Emplacements', type: 'nombre', l: 14 }], lignes: mcxCompter(rows, r => r.raison || '(sans raison)'), total: true }
+            ]
+        };
+    });
+}
+
+// --- GV › Colis fragiles : répertoire ---
+function cfExporter() {
+    mcxLancer(async () => {
+        const r = await mcxAppel('listerColisFragiles');
+        const l = r.lignes || [];
+        return {
+            fichier: mcxNomFichier('Colis_fragiles'), titre: 'Répertoire des colis fragiles', sousTitre: r.maj ? 'Mis à jour le ' + String(r.maj).slice(0, 16) : '',
+            feuilles: [
+                { nom: 'Produits', colonnes: [{ t: 'IFLS', l: 12 }, { t: 'Allée', l: 8 }, { t: 'Emplacement', l: 12 }, { t: 'Libellé produit', l: 40 }, { t: 'Motif', l: 24 }, { t: 'Consigne de manipulation', l: 50, wrap: true }],
+                  lignes: l.map(x => [x.ifls, x.allee, x.emplacement, x.libelle, x.motif, x.consigne]) },
+                { nom: 'Par motif', colonnes: [{ t: 'Motif', l: 30 }, { t: 'Produits', type: 'nombre', l: 12 }], lignes: mcxCompter(l, x => x.motif || '(sans motif)'), total: true }
+            ]
+        };
+    });
+}
+
+// --- GV › Transfert de picking : journal des envois ---
+async function tpExporter() {
+    const per = await mcxDemanderPeriode({ titre: '🔀 Exporter les transferts de picking', aide: 'Transferts envoyés depuis la mise en place de l\'export.' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('exporterJournal', 'transferts', per.du, per.au);
+        const l = r.lignes || [];
+        return {
+            fichier: mcxNomFichier('Transferts_picking', per.du, per.au), titre: 'Transferts de picking', sousTitre: mcxPeriodeTexte(per.du, per.au),
+            feuilles: [
+                { nom: 'Transferts', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Heure', type: 'heure', l: 8 }, { t: 'Ancien picking', l: 18 }, { t: 'Nouveau picking', l: 18 }, { t: 'N° dans l\'envoi', l: 14 }],
+                  lignes: l.map(x => [x[0], x[1], x[2], x[3], x[4]]) },
+                { nom: 'Par jour', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Transferts', type: 'nombre', l: 12 }],
+                  lignes: mcxCompter(l, x => x[0]).sort((a, b) => (mcxDate(a[0]) || 0) - (mcxDate(b[0]) || 0)), total: true }
+            ]
+        };
+    });
+}
+
+// --- Technique › Matériel : journal des signalements ---
+async function matExporter() {
+    const per = await mcxDemanderPeriode({ titre: '💻 Exporter les signalements matériel', aide: 'Signalements envoyés depuis la mise en place de l\'export.' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('exporterJournal', 'materiel', per.du, per.au);
+        const l = r.lignes || [];
+        return {
+            fichier: mcxNomFichier('Materiel', per.du, per.au), titre: 'Signalements matériel (PC, réseau, scans, terminaux, thermomètres)', sousTitre: mcxPeriodeTexte(per.du, per.au),
+            feuilles: [
+                { nom: 'Signalements', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Heure', type: 'heure', l: 8 }, { t: 'Matériel', l: 22 }, { t: 'Appareil', l: 20 },
+                    { t: 'Description', l: 60, wrap: true }, { t: 'Signalé par', l: 22 }], lignes: l.map(x => x.slice(0, 6)) },
+                { nom: 'Synthèse', tableaux: [
+                    { titre: 'Par matériel', colonnes: [{ t: 'Matériel', l: 30 }, { t: 'Signalements', type: 'nombre', l: 14 }], lignes: mcxCompter(l, x => x[2]), total: true },
+                    { titre: 'Appareils les plus signalés', colonnes: [{ t: 'Appareil', l: 30 }, { t: 'Signalements', type: 'nombre', l: 14 }], lignes: mcxCompter(l, x => x[3]).slice(0, 20) }] }
+            ]
+        };
+    });
+}
+
+// --- Technique › Engins : état du parc + pannes en cours et récentes (non archivées) ---
+function enginsExporter() {
+    mcxLancer(async () => {
+        const recs = await getCachedRecords(7);
+        const parc = [], cats = {};
+        const enCours = {};
+        recs.forEach(r => { if (String(r.treated) !== 'true' && r['Engin'] && !enCours[r['Engin']]) enCours[r['Engin']] = r; });
+        mcListe('engins').forEach(cat => cat.numeros.forEach(n => {
+            const id = cat.code + n, p = enCours[id];
+            cats[id] = cat.label;
+            parc.push([cat.label, id, p ? 'En panne' : 'En marche', p ? (p['Date'] || '') + (p['Heure'] ? ' ' + p['Heure'] : '') : '', p ? p['Nom'] || '' : '', p ? p['Description'] || '' : '',
+                p ? mcxJoursEntre((p['Date'] || '') + (p['Heure'] ? ' ' + p['Heure'] : ''), new Date()) : '']);
+        }));
+        const pannes = recs.filter(r => r['Engin']).map(r => {
+            const debut = (r['Date'] || '') + (r['Heure'] ? ' ' + r['Heure'] : ''), traite = String(r.treated) === 'true';
+            return [r['Engin'], cats[r['Engin']] || '', debut, r['Nom'] || '', r['Description'] || '', traite ? 'Remis en marche' : 'En panne',
+                traite ? r['Traité le'] || '' : '', traite ? r['Traité par'] || '' : '', mcxJoursEntre(debut, traite ? r['Traité le'] : new Date())];
+        }).sort((a, b) => (mcxDate(b[2]) || 0) - (mcxDate(a[2]) || 0));
+        const parCat = {};
+        parc.forEach(l => { const c = parCat[l[0]] = parCat[l[0]] || [l[0], 0, 0, 0]; c[1]++; if (l[2] === 'En panne') c[3]++; else c[2]++; });
+        return {
+            fichier: mcxNomFichier('Parc_engins'), titre: 'Parc engins', sousTitre: 'État au ' + new Date().toLocaleDateString('fr-FR') + ' (pannes non archivées)',
+            feuilles: [
+                { nom: 'Disponibilité', colonnes: [{ t: 'Catégorie', l: 24 }, { t: 'Engins', type: 'nombre', l: 10 }, { t: 'En marche', type: 'nombre', l: 11 }, { t: 'En panne', type: 'nombre', l: 10 }, { t: 'Disponibilité', type: 'pct', l: 13 }],
+                  lignes: Object.values(parCat).map(c => c.concat([c[1] ? c[2] / c[1] : 0]))
+                      .concat([{ s: 'total', v: ['TOTAL', parc.length, parc.filter(l => l[2] !== 'En panne').length, parc.filter(l => l[2] === 'En panne').length,
+                          parc.length ? parc.filter(l => l[2] !== 'En panne').length / parc.length : 0] }]) },
+                { nom: 'Parc', colonnes: [{ t: 'Catégorie', l: 22 }, { t: 'Engin', l: 12 }, { t: 'État', l: 12 }, { t: 'En panne depuis', type: 'dateheure', l: 17 }, { t: 'Signalé par', l: 20 },
+                    { t: 'Description', l: 50, wrap: true }, { t: 'Immobilisé (jours)', type: 'decimal', l: 12, agg: false }], lignes: parc },
+                { nom: 'Pannes', colonnes: [{ t: 'Engin', l: 12 }, { t: 'Catégorie', l: 22 }, { t: 'Signalée le', type: 'dateheure', l: 17 }, { t: 'Signalé par', l: 20 }, { t: 'Description', l: 50, wrap: true },
+                    { t: 'Statut', l: 16 }, { t: 'Remis en marche le', type: 'dateheure', l: 17 }, { t: 'Par', l: 18 }, { t: 'Immobilisation (jours)', type: 'decimal', l: 14 }],
+                  lignes: pannes, total: { libelle: 'MOYENNE', agg: 'moyenne' }, vide: 'Aucune panne enregistrée.' }
+            ]
+        };
+    });
+}
+
+// --- Expédition › Historique palettes iso : saisies de la période ---
+async function riExporter() {
+    const per = await mcxDemanderPeriode({ titre: '❄️ Exporter les palettes isothermes' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('rechercherRollsIso', { du: per.du, au: per.au, max: 20000 });
+        const l = (r.resultats || []).slice().sort((a, b) => (a.dateIso + a.heure).localeCompare(b.dateIso + b.heure)); // plus anciennes d'abord
+        const nb = x => String(x.rolls).split('-').filter(Boolean).length;
+        const parClient = {}, parJour = {};
+        l.forEach(x => {
+            const c = parClient[x.client] = parClient[x.client] || [x.client, 0, 0]; c[1]++; c[2] += nb(x);
+            const j = parJour[x.dateIso] = parJour[x.dateIso] || [x.dateIso, new Set(), 0, 0]; j[1].add(x.tournee); j[2]++; j[3] += nb(x);
+        });
+        return {
+            fichier: mcxNomFichier('Palettes_iso', per.du, per.au), titre: 'Palettes isothermes parties', sousTitre: mcxPeriodeTexte(per.du, per.au) + ' · ' + (r.palettes || 0) + ' palettes',
+            feuilles: [
+                { nom: 'Saisies', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Heure', type: 'heure', l: 8 }, { t: 'Tournée', l: 10 }, { t: 'N° client', l: 12 }, { t: 'N° des palettes', l: 34, wrap: true },
+                    { t: 'Nb palettes', type: 'nombre', l: 11 }, { t: 'Agent', l: 22 }, { t: 'Commentaires', l: 36, wrap: true }],
+                  lignes: l.map(x => [x.dateIso, x.heure, x.tournee, x.client, x.rolls, nb(x), x.agent, x.obs]), total: true },
+                { nom: 'Par jour', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Tournées', type: 'nombre', l: 10 }, { t: 'Clients livrés', type: 'nombre', l: 13 }, { t: 'Palettes', type: 'nombre', l: 10 }],
+                  lignes: Object.values(parJour).map(j => [j[0], j[1].size, j[2], j[3]]), total: true },
+                { nom: 'Par client', colonnes: [{ t: 'N° client', l: 14 }, { t: 'Livraisons', type: 'nombre', l: 11 }, { t: 'Palettes', type: 'nombre', l: 10 }],
+                  lignes: Object.values(parClient).sort((a, b) => b[2] - a[2]), total: true }
+            ]
+        };
+    });
+}
+
+// --- Expédition › Historique des bons d'emballages : registre de la période ---
+async function bhExporter() {
+    const per = await mcxDemanderPeriode({ titre: '🗂️ Exporter les bons d\'emballages' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('rechercherBonsEmballage', { du: per.du, au: per.au, max: 5000 });
+        const bons = (r.resultats || []).slice().reverse();
+        const mats = [];
+        bons.forEach(b => (b.materiel || []).forEach(m => { if (!mats.includes(m.nom)) mats.push(m.nom); }));
+        const det = (b, h) => ((b.details || []).find(d => d[0] === h) || [])[1] || '';
+        const tot = {};
+        const lignes = bons.map(b => {
+            const q = [];
+            mats.forEach(n => {
+                const m = (b.materiel || []).find(x => x.nom === n) || {};
+                const t = tot[n] = tot[n] || [n, 0, 0];
+                t[1] += Number(m.livre) || 0; t[2] += Number(m.repris) || 0;
+                q.push(m.livre === undefined || m.livre === '' ? '' : Number(m.livre) || m.livre, m.repris === undefined || m.repris === '' ? '' : Number(m.repris) || m.repris);
+            });
+            return [Number(b.numero) || b.numero, b.date, b.mouvement, b.livrePar, b.donneurOrdre, b.interDepot].concat(q, [det(b, 'Observations'), b.enregistreLe, b.pdfUrl]);
+        });
+        const colMat = [];
+        mats.forEach(n => colMat.push({ t: n + ' livré', type: 'nombre', l: 11 }, { t: n + ' repris', type: 'nombre', l: 11 }));
+        return {
+            fichier: mcxNomFichier('Bons_emballages', per.du, per.au), titre: 'Registre des bons d\'emballages', sousTitre: mcxPeriodeTexte(per.du, per.au) + ' · ' + bons.length + ' bon(s)',
+            feuilles: [
+                { nom: 'Bons', colonnes: [{ t: 'N° bon', type: 'nombre', l: 9, agg: false }, { t: 'Date', type: 'date', l: 12 }, { t: 'Mouvement', l: 14 }, { t: 'Livré par', l: 20 },
+                    { t: 'Donneur d\'ordre', l: 20 }, { t: 'Inter-dépôt', l: 14 }].concat(colMat, [{ t: 'Observations', l: 36, wrap: true }, { t: 'Enregistré le', type: 'dateheure', l: 17 }, { t: 'PDF', l: 30 }]),
+                  lignes: lignes, total: true },
+                { nom: 'Totaux matériel', colonnes: [{ t: 'Matériel', l: 30 }, { t: 'Livré', type: 'nombre', l: 10 }, { t: 'Repris', type: 'nombre', l: 10 }, { t: 'Solde (livré − repris)', type: 'nombre', l: 16 }],
+                  lignes: mats.map(n => tot[n].concat([tot[n][1] - tot[n][2]])), total: true }
+            ]
+        };
+    });
+}
+
+// --- QHSE › Suivi QHSE : remontées de la période et réponses ---
+async function qhseExporter() {
+    const per = await mcxDemanderPeriode({ titre: '📋 Exporter les remontées QHSE', defaut: 'annee' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('exporterRemonteesQhse', per.du, per.au);
+        const l = (r.lignes || []).slice().reverse();
+        const lignes = l.map(x => [x.categorie, x.quand, x.enregistre, x.nom, (x.prevenus || []).join(', '), !!x.urgent, x.description, x.source,
+            x.reponse ? 'Répondu' : 'En attente', x.reponse, x.reponduLe, x.reponse ? mcxJoursEntre(x.enregistre, x.reponduLe) : '']);
+        const cats = {};
+        l.forEach((x, i) => { const c = cats[x.categorie] = cats[x.categorie] || [x.categorie, 0, 0, 0, []]; c[1]++; if (x.urgent) c[2]++; if (x.reponse) { c[3]++; if (lignes[i][11] !== '') c[4].push(lignes[i][11]); } });
+        return {
+            fichier: mcxNomFichier('QHSE', per.du, per.au), titre: 'Remontées QHSE', sousTitre: mcxPeriodeTexte(per.du, per.au),
+            feuilles: [
+                { nom: 'Synthèse', colonnes: [{ t: 'Catégorie', l: 18 }, { t: 'Remontées', type: 'nombre', l: 11 }, { t: 'Urgentes', type: 'nombre', l: 10 }, { t: 'Répondues', type: 'nombre', l: 11 },
+                    { t: 'Taux de réponse', type: 'pct', l: 13 }, { t: 'Délai moyen de réponse (jours)', type: 'decimal', l: 16, agg: 'moyenne' }],
+                  lignes: Object.values(cats).map(c => [c[0], c[1], c[2], c[3], c[1] ? c[3] / c[1] : 0, c[4].length ? c[4].reduce((a, b) => a + b, 0) / c[4].length : ''])
+                      .concat(l.length ? [{ s: 'total', v: (() => { const d = lignes.map(x => x[11]).filter(x => x !== '');
+                          return ['TOTAL', l.length, l.filter(x => x.urgent).length, l.filter(x => x.reponse).length, l.filter(x => x.reponse).length / l.length,
+                              d.length ? d.reduce((a, b) => a + b, 0) / d.length : '']; })() }] : []) },
+                { nom: 'Remontées', colonnes: [{ t: 'Catégorie', l: 14 }, { t: 'Constat le', type: 'dateheure', l: 17 }, { t: 'Enregistré le', type: 'dateheure', l: 17 }, { t: 'Nom', l: 20 },
+                    { t: 'Personne(s) prévenue(s)', l: 22 }, { t: 'Urgent', type: 'oui', l: 8 }, { t: 'Description', l: 60, wrap: true }, { t: 'Source', l: 10 }, { t: 'Statut', l: 12 },
+                    { t: 'Réponse QHSE', l: 50, wrap: true }, { t: 'Répondu le', type: 'dateheure', l: 17 }, { t: 'Délai de réponse (jours)', type: 'decimal', l: 13, agg: 'moyenne' }],
+                  lignes: lignes }
+            ]
+        };
+    });
+}
+
+// --- Vêtements / EPI › Suivi des demandes ---
+async function vetExporter() {
+    const per = await mcxDemanderPeriode({ titre: '📦 Exporter les demandes EPI et vêtements', defaut: 'annee' });
+    if (!per) return;
+    mcxLancer(async () => {
+        const r = await mcxAppel('exporterDemandesVetements', per.du, per.au);
+        const l = (r.lignes || []).slice().reverse();
+        const statuts = {};
+        l.forEach(d => { statuts[d.statut] = (statuts[d.statut] || 0) + 1; });
+        return {
+            fichier: mcxNomFichier('Demandes_EPI', per.du, per.au), titre: 'Demandes d\'EPI et de vêtements', sousTitre: mcxPeriodeTexte(per.du, per.au),
+            feuilles: [
+                { nom: 'Demandes', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Heure', type: 'heure', l: 8 }, { t: 'Nom', l: 22 }, { t: 'Équipe', l: 14 }, { t: 'Articles', l: 50, wrap: true },
+                    { t: 'Nb articles', type: 'nombre', l: 10 }, { t: 'Statut', l: 12 }, { t: 'Commentaire', l: 36, wrap: true }, { t: 'Mis à jour le', l: 17 }],
+                  lignes: l.map(d => [d.date, d.heure, d.nom, d.equipe, (d.articles || []).join('\n'), (d.articles || []).length, d.statut, d.commentaire, d.maj]), total: true },
+                { nom: 'Articles demandés', tableaux: [
+                    { titre: 'Par article', colonnes: [{ t: 'Article', l: 44 }, { t: 'Demandes', type: 'nombre', l: 11 }], lignes: mcxCompter(l, d => d.articles || []), total: true },
+                    { titre: 'Par statut', colonnes: [{ t: 'Statut', l: 44 }, { t: 'Demandes', type: 'nombre', l: 11 }], lignes: Object.keys(statuts).map(s => [s, statuts[s]]), total: true },
+                    { titre: 'Par équipe', colonnes: [{ t: 'Équipe', l: 44 }, { t: 'Demandes', type: 'nombre', l: 11 }], lignes: mcxCompter(l, d => d.equipe || '(non renseignée)'), total: true }] }
+            ]
+        };
+    });
+}
+
+// --- Vêtements / EPI › Inventaire : stock + tous les mouvements (code PIN ou Admin déjà saisi) ---
+function invExporterExcel() {
+    if (!invCodeSession) { showError('Déverrouillez d\'abord l\'inventaire.'); return; }
+    mcxLancer(async () => {
+        const r = await mcxAppel('invExporter', invCodeSession);
+        const l = r.lignes || [];
+        return {
+            fichier: mcxNomFichier('Inventaire_EPI'), titre: 'Inventaire EPI', sousTitre: 'Stock au ' + new Date().toLocaleDateString('fr-FR'),
+            feuilles: [
+                { nom: 'Stock', colonnes: [{ t: 'Article', l: 44 }, { t: 'Stock', type: 'nombre', l: 9 }, { t: 'Seuil', type: 'nombre', l: 9 }, { t: 'Sous le seuil', type: 'oui', l: 12 },
+                    { t: 'Dernier inventaire', l: 17 }, { t: 'Mis à jour le', l: 17 }],
+                  lignes: l.map(x => [x.article, x.suivi ? x.stock : 'pas encore compté', x.seuil, x.suivi ? x.stock < x.seuil : '', x.dernierInv, x.maj]), total: true },
+                { nom: 'Mouvements', colonnes: [{ t: 'Date', type: 'dateheure', l: 17 }, { t: 'Type', l: 14 }, { t: 'Article', l: 44 }, { t: 'Quantité', type: 'nombre', l: 10 },
+                    { t: 'Stock après', type: 'nombre', l: 11, agg: false }, { t: 'Détail', l: 40, wrap: true }],
+                  lignes: (r.mouvements || []).slice().reverse().map(m => [m.date, m.type, m.article, m.qte, m.apres, m.detail]) }
+            ]
+        };
+    });
+}
+
+// --- RH › Accidents du travail : registre (mot de passe RH déjà saisi) ---
+function atExporter() {
+    if (!atDernierEtat) { showError('Déverrouillez d\'abord le registre.'); return; }
+    mcxLancer(() => {
+        const at = (atDernierEtat.at || []).slice().reverse(), c = atDernierEtat.compteur || {};
+        const mois = {};
+        at.forEach(x => { const k = String(x.date).slice(6, 10) + '-' + String(x.date).slice(3, 5); const m = mois[k] = mois[k] || [String(x.date).slice(3, 10), 0, 0, 0]; m[1]++; if (x.type === 'Avec arrêt') m[2]++; else m[3]++; });
+        return {
+            fichier: mcxNomFichier('Accidents_du_travail'), titre: 'Registre des accidents du travail', sousTitre: 'Document confidentiel RH',
+            feuilles: [
+                { nom: 'Synthèse', tableaux: [
+                    { titre: 'Compteur', colonnes: [{ t: 'Indicateur', l: 36 }, { t: 'Valeur', l: 14 }],
+                      lignes: [['Jours sans accident du travail', c.jours === null || c.jours === undefined ? '' : String(c.jours)], ['Dernier AT', c.dernier || ''],
+                               ['Record (jours sans AT)', c.record === null || c.record === undefined ? '' : String(c.record)], ['AT sur 12 mois glissants', String(c.nb12mois || 0)]] },
+                    { titre: 'Par mois', colonnes: [{ t: 'Mois', l: 36 }, { t: 'AT', type: 'nombre', l: 8 }, { t: 'Avec arrêt', type: 'nombre', l: 11 }, { t: 'Sans arrêt', type: 'nombre', l: 11 }],
+                      lignes: Object.keys(mois).sort().map(k => mois[k]), total: true }] },
+                { nom: 'Registre', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Heure', type: 'heure', l: 8 }, { t: 'Salarié', l: 24 }, { t: 'Poste', l: 16 }, { t: 'Lieu', l: 16 },
+                    { t: 'Type', l: 12 }, { t: 'Circonstances', l: 60, wrap: true }, { t: 'Témoin(s)', l: 24 }, { t: 'Saisi par', l: 20 }],
+                  lignes: at.map(x => [x.date, x.heure, x.salarie, x.poste, x.lieu, x.type, x.circonstances, x.temoins, x.saisiPar]) }
+            ]
+        };
     });
 }
 function beAppel(fn, ...args) {
@@ -19237,6 +19862,32 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         jour = j; donnees = vus[j] || null; message(''); rendre(); indCharger(false);
     }
 
+    // [EXPORT XLS] chiffres de la période, un jour par ligne (lus jour par jour, 6 à la fois)
+    window.indExporter = async () => {
+        const per = await mcxDemanderPeriode({ titre: '📈 Exporter les indicateurs des briefs', maxJours: 186 });
+        if (!per) return;
+        mcxLancer(async () => {
+            const jours = [];
+            for (let d = per.du; d <= per.au; d = isoPlus(d, 1)) jours.push(d);
+            const res = {};
+            for (let i = 0; i < jours.length; i += 6) {
+                await Promise.all(jours.slice(i, i + 6).map(d => mcxAppel('indLire', d).then(r => { res[d] = r.sources || {}; vus[d] = res[d]; })));
+            }
+            const lignes = jours.filter(d => res[d] && res[d].colis_heure).map(d => {
+                const c = res[d].colis_heure, v = c.valeurs || {};
+                return [d, v.colis_h_matin, v.colis_h_am, v.colis_h_nuit, v.reappro_matin, v.reappro_am, v.reappro_nuit, v.colis_prepares, v.pal_h_reception, v.pal_h_expedition, c.par, c.majLe, c.fichier];
+            });
+            const dec = t => ({ t: t, type: 'decimal', l: 12 });
+            return {
+                fichier: mcxNomFichier('Indicateurs_briefs', per.du, per.au), titre: 'Indicateurs des briefs : colis heure site', sousTitre: mcxPeriodeTexte(per.du, per.au),
+                feuilles: [{ nom: 'Colis heure', colonnes: [{ t: 'Date', type: 'date', l: 12 }, dec('Colis/h matin'), dec('Colis/h après-midi'), dec('Colis/h nuit'),
+                    dec('Réappro/stockage matin'), dec('Réappro/stockage après-midi'), dec('Réappro/stockage nuit'), { t: 'Colis préparés', type: 'nombre', l: 12, agg: 'somme' },
+                    dec('Pal/h réception'), dec('Pal/h expédition'), { t: 'Mis à jour par', l: 18 }, { t: 'Mis à jour le', l: 17 }, { t: 'Fichier', l: 30 }],
+                    lignes: lignes, total: { libelle: 'MOYENNE', agg: 'moyenne' }, vide: 'Aucun chiffre sur la période.' }]
+            };
+        }, 'Lecture des indicateurs…');
+    };
+
     $('#indPrec').onclick = () => changerJour(-1);
     $('#indSuiv').onclick = () => changerJour(1);
     $('#indMaj').onclick = () => { majTout(false); };
@@ -20037,6 +20688,59 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<tr style="font-weight:800"><td>TOTAL SITE</td><td>' + U + '</td><td>' + V + '</td><td>' + pct(V, U) + '</td><td>' + X + '</td><td>' + pct(X, U) + '</td></tr>';
     }
 
+    // ---------- [EXPORT XLS] export d'une période : trame suivi, ponctualité, RAL / RAQ, non chargés, arrivées chauffeurs ----------
+    const XL_TYPES = { E: 'heure', F: 'nombre', G: 'nombre', H: 'heure', K: 'heure', L: 'heure', M: 'heure', N: 'decimal', O: 'decimal',
+        S: 'nombre', T: 'nombre', U: 'nombre', V: 'nombre', W: 'nombre', X: 'nombre', Y: 'nombre', Z: 'nombre', AA: 'nombre', AC: 'nombre' };
+    const ecartMin = (prevue, h) => { // écart en minutes entre l'heure prévue et l'heure réelle (passage de minuit géré)
+        const m = x => /^\d{2}:\d{2}/.test(String(x || '')) ? +String(x).slice(0, 2) * 60 + +String(x).slice(3, 5) : null;
+        const p = m(prevue), r = m(h);
+        if (p === null || r === null) return '';
+        let e = r - p; if (e < -720) e += 1440; if (e > 720) e -= 1440;
+        return e;
+    };
+    window.chgExporterPeriode = async () => {
+        const per = await mcxDemanderPeriode({ titre: '📋 Exporter les synthèses de chargement', defaut: '7j', maxJours: 62,
+            aide: 'Une ligne par voyage (colonnes de la trame suivi), ponctualité par transporteur, restes RAL / RAQ, camions non chargés et arrivées des chauffeurs.' });
+        if (!per) return;
+        mcxLancer(async () => {
+            const r = await mcxAppel('chgExport', per.du, per.au);
+            const voy = [], arr = [], restes = [], nc = [], kpi = {};
+            (r.jours || []).forEach(j => {
+                j.lignes.forEach(x => {
+                    const l = x.ligne;
+                    voy.push([j.journee].concat(l));
+                    const t = kpi[l[0]] = kpi[l[0]] || [0, 0, 0];
+                    t[0]++; if (l[7] && l[7] !== 'OK') t[1]++; if (l[13] && l[13] !== 'OK') t[2]++;
+                    if (l[6]) arr.push([j.journee, l[0], l[1], l[2], l[3], l[6], ecartMin(l[3], l[6]), l[7] === '' ? '' : l[7] !== 'OK', l[11], l[14], l[8]]);
+                });
+                j.restes.forEach(x => restes.push([j.journee, x.type, x.tournees, x.voyage, x.code, x.support, x.motif, x.carla, x.reprog]));
+                j.nonCharges.forEach(x => nc.push([j.journee, x.tournees, x.voyage, x.raison]));
+            });
+            const pct = (n, d) => d ? (d - n) / d : '';
+            const transp = TRANSP.filter(t => kpi[t]).concat(Object.keys(kpi).filter(t => !TRANSP.includes(t)));
+            const tot = transp.reduce((a, t) => [a[0] + kpi[t][0], a[1] + kpi[t][1], a[2] + kpi[t][2]], [0, 0, 0]);
+            const kpis = transp.map(t => [t, kpi[t][0], kpi[t][1], pct(kpi[t][1], kpi[t][0]), kpi[t][2], pct(kpi[t][2], kpi[t][0])]);
+            if (kpis.length) kpis.push({ s: 'total', v: ['TOTAL SITE', tot[0], tot[1], pct(tot[1], tot[0]), tot[2], pct(tot[2], tot[0])] });
+            return {
+                fichier: mcxNomFichier('Syntheses_chargement', per.du, per.au), titre: 'Synthèses de chargement', sousTitre: mcxPeriodeTexte(per.du, per.au) + ' · ' + voy.length + ' voyage(s)',
+                feuilles: [
+                    { nom: 'Ponctualité', colonnes: [{ t: 'Transporteur', l: 16 }, { t: 'Nb camions', type: 'nombre', l: 11 }, { t: 'Camions en retard', type: 'nombre', l: 12 },
+                        { t: 'Ponctualité', type: 'pct', l: 12 }, { t: 'Chargements en retard', type: 'nombre', l: 13 }, { t: 'Chargements à l\'heure', type: 'pct', l: 13 }], lignes: kpis },
+                    { nom: 'Voyages', colonnes: [{ t: 'Journée', type: 'date', l: 12 }].concat(COLS.map(([c, lib]) => ({ t: lib, type: XL_TYPES[c] || 'texte', l: c === 'AE' ? 36 : undefined, wrap: c === 'AE',
+                        agg: ['F', 'G', 'N', 'O', 'AC'].includes(c) ? false : undefined }))), lignes: voy, total: true },
+                    { nom: 'RAL - RAQ', colonnes: [{ t: 'Journée', type: 'date', l: 12 }, { t: 'Type', l: 7 }, { t: 'N° tournée', l: 12 }, { t: 'N° voyage', l: 12 }, { t: 'N° magasin', l: 11 },
+                        { t: 'N° support', l: 14 }, { t: 'Motif', l: 34 }, { t: 'N° Carla', l: 12 }, { t: 'Pal. reprogrammées', l: 14 }], lignes: restes, vide: 'Aucun reste sur la période.' },
+                    { nom: 'Non chargés', colonnes: [{ t: 'Journée', type: 'date', l: 12 }, { t: 'N° tournée', l: 12 }, { t: 'N° voyage', l: 12 }, { t: 'Raison', l: 50, wrap: true }],
+                      lignes: nc, vide: 'Aucun camion non chargé sur la période.' },
+                    { nom: 'Arrivées chauffeurs', colonnes: [{ t: 'Journée', type: 'date', l: 12 }, { t: 'Transporteur', l: 14 }, { t: 'N° tournée', l: 12 }, { t: 'N° voyage', l: 12 },
+                        { t: 'Mise à quai prévue', type: 'heure', l: 11 }, { t: 'Arrivée', type: 'heure', l: 9 }, { t: 'Écart (min)', type: 'nombre', l: 10, agg: 'moyenne' },
+                        { t: 'En retard (> 30 min)', type: 'oui', l: 12 }, { t: 'T° arrivée', type: 'decimal', l: 10, agg: 'moyenne' }, { t: 'N° FRC', l: 12 }, { t: 'Mise à quai', type: 'heure', l: 10 }],
+                      lignes: arr, total: { libelle: 'MOYENNE', agg: 'moyenne' }, vide: 'Aucune arrivée notée sur la période.' }
+                ]
+            };
+        }, 'Lecture des synthèses…');
+    };
+
     // ---------- dépôt manuel d'un fichier PLAN MUTUAL (secours) ----------
     async function deposerFichier(f) {
         if (!f) return;
@@ -20077,6 +20781,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // ---------- MES CHARGEMENTS : semaine du dimanche au samedi ----------
     const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
     let semDebut = null, semChargement = false;
+    let derSemaine = null; // [EXPORT XLS] dernière semaine affichée
     const normNom = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
     const isoPlus = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
     // ligne du tableau d'un agent : son nom (liste des agents d'expédition) ou l'équipe d'un renfort
@@ -20117,6 +20822,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         }).join('');
         const suivi = dates.map(d => Math.round(+((parJour[d] || {}).suivi) || 0));
         const ecarts = dates.map((d, i) => suivi[i] !== tot[i * 2 + 1]);
+        derSemaine = { dates: dates, lignes: lignes, c: c, suivi: suivi, hors: Object.keys(horsListe) }; // [EXPORT XLS]
         const auj = gaDateIso(new Date());
         $('#chgSemTitre').textContent = 'Semaine du ' + dateFr(dates[0]) + ' au ' + dateFr(dates[6]);
         $('#chgTSem').innerHTML = '<thead><tr><th rowspan="2">Agent d\'expédition</th>' + dates.map((d, i) => '<th colspan="2" class="' + (d === auj ? 'auj' : '') + '">' + JOURS[i] + '<br><small>' + dateFr(d).slice(0, 5) + '</small></th>').join('') + '<th colspan="2">Total semaine</th></tr>'
@@ -20126,6 +20832,35 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const hors = Object.keys(horsListe);
         $('#chgSemNote').innerHTML = ecarts.some(Boolean) ? '<div class="alerte a">⚠️ Total des agents différent du total du jour (case en orange)' + (hors.length ? ' : synthèse(s) validée(s) par ' + esc(hors.join(', ')) + ', absent(s) de la liste des agents d\'expédition (Configuration).' : '.') + '</div>' : '';
     }
+    // [EXPORT XLS] semaine affichée : tableau agents × jours + détail (une ligne par agent et par jour, pour les tableaux croisés)
+    window.chgExporterSemaine = () => {
+        const w = derSemaine;
+        if (!w) { err('Tableau pas encore chargé.'); return; }
+        mcxLancer(() => {
+            const cols = [{ t: 'Agent d\'expédition', l: 24 }], detail = [];
+            w.dates.forEach((d, i) => cols.push({ t: JOURS[i] + ' ' + dateFr(d).slice(0, 5) + ' · camions', type: 'nombre', l: 11 }, { t: JOURS[i] + ' ' + dateFr(d).slice(0, 5) + ' · pals', type: 'nombre', l: 11 }));
+            cols.push({ t: 'Total camions', type: 'nombre', l: 11 }, { t: 'Total pals', type: 'nombre', l: 11 });
+            const lignes = w.lignes.map(l => {
+                let tc = 0, tp = 0;
+                const v = [String(l).toUpperCase() + (RENFORTS.includes(l) ? ' (renfort)' : '')];
+                w.dates.forEach((d, i) => { const x = (w.c[l] || {})[i] || [0, 0]; v.push(x[0], x[1]); tc += x[0]; tp += x[1];
+                    if (x[0] || x[1]) detail.push([d, JOURS[i], String(l).toUpperCase(), RENFORTS.includes(l) ? 'Renfort' : 'Agent', x[0], x[1]]); });
+                return v.concat([tc, tp]);
+            });
+            const suivi = ['Total suivi jour'];
+            w.suivi.forEach(n => suivi.push('', n));
+            suivi.push('', w.suivi.reduce((a, b) => a + b, 0));
+            return {
+                fichier: mcxNomFichier('Synthese_individuelle', w.dates[0], w.dates[6]), titre: 'Synthèse individuelle des chargements',
+                sousTitre: 'Semaine du ' + dateFr(w.dates[0]) + ' au ' + dateFr(w.dates[6]) + (w.hors.length ? ' · hors liste des agents : ' + w.hors.join(', ') : ''),
+                feuilles: [
+                    { nom: 'Semaine', tableaux: [{ colonnes: cols, lignes: lignes.concat([{ s: 'groupe', v: suivi }]), total: true }] },
+                    { nom: 'Détail', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Jour', l: 11 }, { t: 'Agent', l: 24 }, { t: 'Statut', l: 10 }, { t: 'Camions', type: 'nombre', l: 10 }, { t: 'Palettes', type: 'nombre', l: 10 }],
+                      lignes: detail, total: true }
+                ]
+            };
+        });
+    };
     $('#chgSemPrec').onclick = () => { semDebut = isoPlus(semDebut, -7); chgSemaine(false); };
     $('#chgSemSuiv').onclick = () => { semDebut = isoPlus(semDebut, 7); chgSemaine(false); };
     window.chgOuvrirSemaine = () => { semDebut = null; chgSemaine(false); mcChargerPersonnes(change => { if (change) chgSemaine(true); }); }; // [AGENTS]
@@ -20537,34 +21272,34 @@ function expAnalyserFichier(rows, auj) {
     $('#expExporter').onclick = () => {
         const du = $('#expDu').value, au = $('#expAu').value;
         if (!du || !au || au < du) { err('Choisissez les dates (du… au…).'); return; }
-        showLoading();
-        google.script.run
-            .withSuccessHandler(async r => {
-                if (!r || !r.success) { hideLoading(); err((r && r.error) || 'Lecture impossible.'); return; }
-                try {
-                    await beChargerLib(LIB);
-                    const ent = ['NOM DU CLIENT', 'CODE CLIENT', 'N° DE COMMANDE', 'NBRE DE PALETTES', 'DATE LIVRAISON INITIALE', 'DATE DE CHARGEMENT',
-                        'JOUR DE LIVRAISON', 'TRANSITAIRE', 'TRACTION', 'VOYAGE', 'SEMI', 'TRACTEUR', 'HEURE DE DEPART', 'ORDRE DE CHARGEMENT', 'TOURNEE', 'STATUT'];
-                    const aoa = [['EXPORTS ' + du.slice(0, 4) + (au.slice(0, 4) !== du.slice(0, 4) ? '-' + au.slice(0, 4) : '')], [], ent];
-                    (r.voyages || []).forEach(v => {
-                        const ls = v.lignes.filter(l => !l.retiree);
-                        if (!ls.length) return;
-                        ls.forEach(l => aoa.push([l.client, l.code, l.commande, Number(l.palettes), l.livInit, fr(v.date) + (v.heure ? ' à ' + v.heure.replace(':', 'h') : ''),
-                            l.jourLiv, l.transitaire, l.traction, /^SV/.test(v.voyage) ? '' : v.voyage, v.semi, v.tracteur, l.heureDep, l.ordre ?? '', l.tournee,
-                            (STATUTS[v.statut] || [, ''])[1]]));
-                        aoa.push(['', '', 'TOTAL PALETTES', ls.reduce((s, l) => s + Number(l.palettes || 0), 0)]);
-                        aoa.push([]);
-                    });
-                    const ws = XLSX.utils.aoa_to_sheet(aoa);
-                    ws['!cols'] = ent.map((e, i) => ({ wch: i === 0 ? 26 : i === 2 ? 28 : 16 }));
-                    const wb = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(wb, ws, 'EXPORTS');
-                    XLSX.writeFile(wb, 'Exports_' + du + '_au_' + au + '.xlsx');
-                    hideLoading();
-                } catch (e) { hideLoading(); err('Export impossible : ' + (e.message || e)); }
-            })
-            .withFailureHandler(e => { hideLoading(); err('Lecture impossible : ' + e.message); })
-            .expHistorique(du, au);
+        // [EXPORT XLS] moteur commun : format du fichier du transport, un bloc par voyage avec son total de palettes
+        mcxLancer(async () => {
+            const r = await mcxAppel('expHistorique', du, au);
+            const ent = ['NOM DU CLIENT', 'CODE CLIENT', 'N° DE COMMANDE', 'NBRE DE PALETTES', 'DATE LIVRAISON INITIALE', 'DATE DE CHARGEMENT',
+                'JOUR DE LIVRAISON', 'TRANSITAIRE', 'TRACTION', 'VOYAGE', 'SEMI', 'TRACTEUR', 'HEURE DE DEPART', 'ORDRE DE CHARGEMENT', 'TOURNEE', 'STATUT'];
+            const lignes = [], parTransitaire = {};
+            (r.voyages || []).forEach(v => {
+                const ls = v.lignes.filter(l => !l.retiree);
+                if (!ls.length) return;
+                ls.forEach(l => {
+                    lignes.push([l.client, l.code, l.commande, Number(l.palettes), l.livInit, fr(v.date) + (v.heure ? ' à ' + v.heure.replace(':', 'h') : ''),
+                        l.jourLiv, l.transitaire, l.traction, /^SV/.test(v.voyage) ? '' : v.voyage, v.semi, v.tracteur, l.heureDep, l.ordre ?? '', l.tournee,
+                        (STATUTS[v.statut] || [, ''])[1]]);
+                    const k = l.transitaire || '(sans transitaire)', t = parTransitaire[k] = parTransitaire[k] || [k, new Set(), 0, 0];
+                    t[1].add(v.voyage); t[2]++; t[3] += Number(l.palettes || 0);
+                });
+                lignes.push({ s: 'total', v: ['', '', 'TOTAL PALETTES', ls.reduce((s, l) => s + Number(l.palettes || 0), 0)] });
+            });
+            return {
+                fichier: mcxNomFichier('Exports', du, au), titre: 'EXPORTS ' + du.slice(0, 4) + (au.slice(0, 4) !== du.slice(0, 4) ? '-' + au.slice(0, 4) : ''),
+                sousTitre: 'Le Havre + Rungis · ' + mcxPeriodeTexte(du, au),
+                feuilles: [
+                    { nom: 'EXPORTS', colonnes: ent.map((e, i) => ({ t: e, type: i === 3 ? 'nombre' : 'texte', l: i === 0 ? 26 : i === 2 ? 28 : 16, agg: false })), lignes: lignes },
+                    { nom: 'Par transitaire', colonnes: [{ t: 'Transitaire', l: 26 }, { t: 'Voyages', type: 'nombre', l: 10 }, { t: 'Commandes', type: 'nombre', l: 11 }, { t: 'Palettes', type: 'nombre', l: 10 }],
+                      lignes: Object.values(parTransitaire).map(t => [t[0], t[1].size, t[2], t[3]]).sort((a, b) => b[3] - a[3]), total: true }
+                ]
+            };
+        });
     };
 
     // ---------- API pour showForm / synchro ----------
