@@ -2012,6 +2012,9 @@ html.mc-sombre .xr-dates span, html.mc-sombre .xr-aide { color: #a9a294; }
     transition: width 0.4s ease;
 }
 .nettoyage-progress-label { font-size: 13px; color: #888; margin-bottom: 16px; text-align: right; }
+/* [NETTOYAGE LECTURE SEULE] jours passés : consultation seulement */
+.nettoyage-consultation { background: #fff6e0; border: 2px solid #e6c97a; color: #8c6d1f; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; font-weight: 700; }
+.nettoyage-lecture .task-check-zone { cursor: default; opacity: 0.6; }
 
 .btn-save-nettoyage {
     width: 100%;
@@ -3053,6 +3056,7 @@ html.mc-sombre .task-label { color: var(--dark); }
 html.mc-sombre .task-label small { color: #888; }
 html.mc-sombre .nettoyage-progress-fill { background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); }
 html.mc-sombre .nettoyage-progress-label { color: #888; }
+html.mc-sombre .nettoyage-consultation { background: #2f2714; border-color: #54492d; color: #e6c97a; }
 html.mc-sombre .btn-save-nettoyage { border: none; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); color: white; }
 html.mc-sombre .pointage-card { background: #2f2714; border: 2px solid #54492d; }
 html.mc-sombre .pointage-label { color: var(--dark); }
@@ -4177,7 +4181,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.4</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.5</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6568,8 +6572,9 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             </div>
             <div class="nettoyage-progress-bar"><div class="nettoyage-progress-fill" id="nettoyageProgressFill" style="width:0%"></div></div>
             <div class="nettoyage-progress-label" id="nettoyageProgressLabel">0 / 0 t&#226;ches effectu&#233;es</div>
+            <div id="nettoyageConsultation" class="nettoyage-consultation" style="display:none;">&#128214; Consultation : jour pass&#233;, les cases ne peuvent plus &#234;tre modifi&#233;es.</div>
             <div id="nettoyageTasksContainer"></div>
-            <button class="btn-save-nettoyage" onclick="saveNettoyageData()">&#128190; Sauvegarder</button>
+            <button class="btn-save-nettoyage" id="btnSaveNettoyage" onclick="saveNettoyageData()">&#128190; Sauvegarder</button>
             <div id="successNettoyage" class="success-message"><div class="success-icon">&#9989;</div><div>Nettoyage sauvegard&#233; avec succ&#232;s !</div></div>
         </div>
 
@@ -15988,6 +15993,18 @@ function changeNettoyageDate(delta) {
 function goToNettoyageToday() { nettoyageDate = new Date(); renderNettoyage(true); }
 function setEquipe(equipe) { nettoyageEquipe = equipe; renderNettoyage(true); }
 
+// [NETTOYAGE LECTURE SEULE] Jours passés : consultation seulement (même règle côté base, kv_ecrire).
+// Tolérance : l'équipe de nuit de la veille peut encore cocher jusqu'à 6 h (poste à cheval sur minuit).
+function nettoyageLectureSeule() {
+    var maintenant = new Date();
+    var jour = new Date(nettoyageDate.getFullYear(), nettoyageDate.getMonth(), nettoyageDate.getDate());
+    var aujourdhui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+    if (jour >= aujourdhui) return false;
+    var hier = new Date(aujourdhui); hier.setDate(hier.getDate() - 1);
+    var nuitEnCours = nettoyageEquipe === 'nuit' && jour.getTime() === hier.getTime() && maintenant.getHours() < 6;
+    return !nuitEnCours;
+}
+
 function getNettoyageData(forceRefresh) {
     var key = getNettoyageDateKey();
     if (nettoyageCache[key] && !forceRefresh) return Promise.resolve(nettoyageCache[key]);
@@ -16013,7 +16030,11 @@ function renderNettoyage(forceRefresh, silencieux) {
     getNettoyageData(forceRefresh).then(function(saved) {
         if (!silencieux) hideLoading();
         nettoyageModifie = false;
+        var lecture = nettoyageLectureSeule(); // [NETTOYAGE LECTURE SEULE]
+        document.getElementById('nettoyageConsultation').style.display = lecture ? '' : 'none';
+        document.getElementById('btnSaveNettoyage').style.display = lecture ? 'none' : '';
         var container = document.getElementById('nettoyageTasksContainer');
+        container.className = lecture ? 'nettoyage-lecture' : '';
         container.innerHTML = '';
         var totalTasks = 0, doneTasks = 0;
         NETTOYAGE_STRUCTURE.forEach(function(section) {
@@ -16029,7 +16050,7 @@ function renderNettoyage(forceRefresh, silencieux) {
                 var checkMark = taskData.done ? '&#10003;' : '';
                 html += '<div class="nettoyage-task-row' + doneClass + '" id="taskrow_' + task.id + '">'
                       + '<div class="task-check-zone' + checkClass + '" id="check_' + task.id
-                      + '" onclick="toggleNettoyageTask(\'' + task.id + '\')">' + checkMark + '</div>'
+                      + (lecture ? '">' : '" onclick="toggleNettoyageTask(\'' + task.id + '\')">') + checkMark + '</div>'
                       + '<div class="task-label">' + task.label + '</div>'
                       + '</div>';
             });
@@ -16047,6 +16068,7 @@ function updateNettoyageProgressUI(done, total) {
 }
 
 function toggleNettoyageTask(taskId) {
+    if (nettoyageLectureSeule()) { showError('Jour passé : consultation seulement.'); return; } // [NETTOYAGE LECTURE SEULE]
     var key = getNettoyageDateKey();
     if (!nettoyageCache[key]) nettoyageCache[key] = {};
     var task = nettoyageCache[key][taskId] || { done: false };
@@ -16073,6 +16095,7 @@ function recalcNettoyageProgress() {
 }
 
 function saveNettoyageData() {
+    if (nettoyageLectureSeule()) { showError('Jour passé : consultation seulement.'); return; } // [NETTOYAGE LECTURE SEULE]
     var key = getNettoyageDateKey();
     var data = nettoyageCache[key] || {};
     showLoading();
@@ -16085,7 +16108,7 @@ function saveNettoyageData() {
                 showSuccess('Nettoyage');
                 syEssayer(); // [SYNCHRO] mise à jour en attente appliquée juste après l'enregistrement
             }
-            else showError('Erreur lors de la sauvegarde');
+            else showError((result && result.error) || 'Erreur lors de la sauvegarde');
         })
         .withFailureHandler(function(err) { hideLoading(); showError('Erreur : ' + err); })
         .saveData(key, data);
