@@ -3439,6 +3439,15 @@ html.mc-sombre .ga-btn-theme { display: inline-flex; align-items: center; gap: 6
 .at-cpt span { color: #777; font-size: 14px; }
 .at-type-sans { background: #fdf2e6; color: #b9590d; }
 .at-type-avec { background: #fbeceb; color: #c0392b; }
+/* [RH] tuile d'accueil : type + description du dernier AT ; modification d'un AT dans le registre */
+.db-at-dernier { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.db-at-dernier[hidden] { display: none; }
+.db-at-desc { font-size: 14px; color: var(--dark); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.at-modif { border-top: 2px dashed var(--border-color); margin-top: 10px; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.at-modif-types { display: flex; gap: 8px; flex-wrap: wrap; }
+.at-modif-types .vet-btn { flex: 1 1 140px; }
+.at-modif-types .vet-btn.on { outline: 3px solid var(--secondary); outline-offset: 2px; }
+.at-modif textarea, .at-modif .op-input { margin-bottom: 0; }
 html.mc-sombre .bnn-opt { background: #26231f; border-color: #363636; }
 html.mc-sombre .bnn-opt[aria-pressed="true"] { background: #2f2714; border-color: var(--secondary); }
 html.mc-sombre .inv-table td { border-bottom-color: #363636; }
@@ -4181,7 +4190,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.5</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.6</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4240,6 +4249,11 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <span class="db-kpi-lbl"><span class="db-kpi-ico vert"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>Jours sans accident du travail</span>
                     <span class="db-kpi-num vide" id="dbAtJours">–</span>
                     <span class="db-kpi-sub" id="dbAtSub">Chargement…</span>
+                    <!-- [RH] dernier AT : avec/sans arrêt + description (jamais le nom du salarié) -->
+                    <div class="db-at-dernier" id="dbAtDernier" hidden>
+                        <span class="vet-tag" id="dbAtType"></span>
+                        <span class="db-at-desc" id="dbAtDesc"></span>
+                    </div>
                 </div>
             </section>
 
@@ -13990,6 +14004,15 @@ function atAfficherAccueil_(c) {
     n.textContent = t.n;
     n.classList.toggle('vide', t.n === '–');
     document.getElementById('dbAtSub').textContent = t.sub;
+    // [RH] type + description du dernier AT
+    const bloc = document.getElementById('dbAtDernier');
+    if (!bloc) return;
+    bloc.hidden = !(c && c.dernierType);
+    if (bloc.hidden) return;
+    const tag = document.getElementById('dbAtType');
+    tag.textContent = c.dernierType;
+    tag.className = 'vet-tag ' + (c.dernierType === 'Avec arrêt' ? 'at-type-avec' : 'at-type-sans');
+    document.getElementById('dbAtDesc').textContent = c.dernierDescription || 'Pas de description';
 }
 function atChargerCompteur() {
     google.script.run
@@ -14054,12 +14077,47 @@ function atAfficherListe_(liste) {
         + '<span class="vet-tag ' + (a.type === 'Avec arrêt' ? 'at-type-avec' : 'at-type-sans') + '">' + dbEsc(a.type) + '</span></div>'
         + (a.circonstances ? '<div class="vet-articles">' + dbEsc(a.circonstances) + '</div>' : '')
         + '<div class="vet-maj">' + (a.temoins ? 'Témoin(s) : ' + dbEsc(a.temoins) + ' · ' : '') + 'Saisi par ' + dbEsc(a.saisiPar) + '</div>'
-        + '<div class="vet-l3"><button type="button" class="vet-btn second" data-suppr="' + dbEsc(a.id) + '">🗑️ Supprimer (saisie par erreur)</button></div>'
+        + '<div class="vet-l3"><button type="button" class="vet-btn second" data-modif="' + dbEsc(a.id) + '">✏️ Modifier</button>'
+        + '<button type="button" class="vet-btn second" data-suppr="' + dbEsc(a.id) + '">🗑️ Supprimer (saisie par erreur)</button></div>'
+        + '<div class="at-modif" id="atModif_' + dbEsc(a.id) + '" hidden></div>'
         + '</div>').join('') : '<div class="op-vide">Aucun accident du travail enregistré.</div>';
+    box.querySelectorAll('button[data-modif]').forEach(b => b.onclick = () => atOuvrirModif_(liste.find(x => x.id === b.dataset.modif)));
     box.querySelectorAll('button[data-suppr]').forEach(b => b.onclick = async () => {
         const ok = await askConfirm('Supprimer cet AT du registre ? Le compteur sera recalculé.', { title: 'Suppression', okLabel: 'Supprimer' });
         if (ok) atAppel('rhSupprimerAt', [b.dataset.suppr], () => showToast('AT supprimé', 'success'));
     });
+}
+// [RH] Modification d'un AT (type, description, témoins) directement dans sa carte du registre
+function atOuvrirModif_(a) {
+    if (!a) return;
+    const zone = document.getElementById('atModif_' + a.id);
+    if (!zone) return;
+    if (!zone.hidden) { zone.hidden = true; return; } // 2e appui sur « Modifier » : referme
+    zone.hidden = false;
+    zone.innerHTML = '<div class="at-modif-types">'
+        + (atListes ? atListes.types : ['Sans arrêt', 'Avec arrêt']).map(t => '<button type="button" class="vet-btn second'
+            + (t === a.type ? ' on' : '') + '" data-type="' + dbEsc(t) + '">' + dbEsc(t) + '</button>').join('') + '</div>'
+        + '<textarea maxlength="1500" placeholder="Description : ce qui s\'est passé, partie du corps touchée…"></textarea>'
+        + '<input type="text" class="op-input" maxlength="200" autocomplete="off" placeholder="Témoin(s)">'
+        + '<div class="vet-l3"><button type="button" class="vet-btn" data-ok>💾 Enregistrer la modification</button>'
+        + '<button type="button" class="vet-btn second" data-annuler>Annuler</button></div>';
+    zone.querySelector('textarea').value = a.circonstances || '';
+    zone.querySelector('input').value = a.temoins || '';
+    let type = a.type;
+    zone.querySelectorAll('button[data-type]').forEach(b => b.onclick = () => {
+        type = b.dataset.type;
+        zone.querySelectorAll('button[data-type]').forEach(x => x.classList.toggle('on', x === b));
+    });
+    zone.querySelector('[data-annuler]').onclick = () => { zone.hidden = true; };
+    zone.querySelector('[data-ok]').onclick = async () => {
+        const d = { type: type, circonstances: zone.querySelector('textarea').value.trim(), temoins: zone.querySelector('input').value.trim() };
+        const msg = (a.type !== 'Avec arrêt' && type === 'Avec arrêt')
+            ? 'Passer l\'AT de ' + a.salarie + ' du ' + a.date + ' en « Avec arrêt » ? Un mail sera envoyé à la liste RH.'
+            : 'Enregistrer la modification de l\'AT de ' + a.salarie + ' du ' + a.date + ' ?';
+        const ok = await askConfirm(msg, { title: 'Modifier l\'AT', okLabel: 'Enregistrer', danger: false });
+        if (!ok) return;
+        atAppel('rhModifierAt', [a.id, d], res => showToast('AT modifié' + (res.mail ? ' · mail envoyé' : res.mailErreur ? ' · ' + res.mailErreur : ''), 'success', 6000));
+    };
 }
 async function atEnregistrer() {
     const d = {
