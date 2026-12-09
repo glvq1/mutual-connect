@@ -16,7 +16,8 @@ window.MC_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyjCA87T_pKRb3pY7-
 // Modules passés sur Supabase (les autres restent sur Apps Script). Clé publique : lecture et fonctions contrôlées seulement.
 window.MC_SUPABASE = {"url": "https://osdasoqtozsdwknzebam.supabase.co", "cle": "sb_publishable_JwsLmgHt0DHeEYhXN0hfEg_EiGs3FOf", "site": "allonnes", "modules": {"gares": true, "remontees": true, "stockage": true, "colis": true, "entretien": true}};
 window.MC_MASQUES = {"formulaires": ["formChgBureau", "formChgSemaine", "formBorneChauffeur", "formChgAgent", "formExports", "formIndicateurs"], "notifs": ["chauffeurs", "exports"], "config": ["fichiers"], "fonctions": ["ordresChargement"]}; // écrans gardés en test (vide en test)
-// [MULTI-SITE] Site de l'appareil : lien d'installation « ?site=code » (gardé ensuite dans le navigateur),
+// [MULTI-SITE] Site de l'appareil : lien d'installation « ?site=code » (gardé ensuite dans le navigateur ;
+// sans jeton d'accès valable, le serveur refuse et l'appli demande le mot de passe Admin du site),
 // sinon le site par défaut. Changé depuis Configuration (mcChangerSite), puis la page est rechargée.
 (function () {
   var cle = 'mc_site', s = null;
@@ -32,6 +33,19 @@ window.MC_MASQUES = {"formulaires": ["formChgBureau", "formChgSemaine", "formBor
   if (s && /^[a-z0-9-]{2,30}$/.test(s)) window.MC_SUPABASE.site = s;
   window.MC_SITE = window.MC_SUPABASE.site;
   window.MC_CLE_SITE = cle;
+  // [ACCÈS SITES] Jetons d'accès signés par le serveur, par site : { site: { jeton, type: 'a'|'v', expire } }
+  // a = site d'origine de l'appareil (prolongé à chaque démarrage), v = visite d'un autre site (8 h).
+  var cleJ = cle + '_jetons';
+  window.mcJetons = function () { try { return JSON.parse(localStorage.getItem(cleJ) || '{}') || {}; } catch (e) { return {}; } };
+  window.mcJetonValide = function (id) { var j = window.mcJetons()[id || window.MC_SITE]; return j && j.expire > Date.now() ? j : null; };
+  window.mcJetonSite = function () { var j = window.mcJetonValide(); return j ? j.jeton : ''; };
+  window.mcGarderJeton = function (j) {
+    if (!j || !j.site || !j.jeton) return;
+    var t = window.mcJetons();
+    if (j.type === 'a') Object.keys(t).forEach(function (k) { if (t[k].type === 'a' && k !== j.site) delete t[k]; }); // un seul site d'origine
+    t[j.site] = { jeton: j.jeton, type: j.type, expire: j.expire };
+    try { localStorage.setItem(cleJ, JSON.stringify(t)); } catch (e) {}
+  };
   window.mcChangerSite = function (id) {
     if (!/^[a-z0-9-]{2,30}$/.test(String(id || ''))) return false;
     try { localStorage.setItem(cle, id); } catch (e) { return false; }
@@ -101,11 +115,27 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
 
   function erreurReseau() { throw new Error('Connexion au serveur impossible. Vérifiez le réseau.'); }
 
+  // [ACCÈS SITES] jeton du site (coquille) ; refus « ACCES_SITE » → l'appli redemande le mot de passe du site
+  // Clé « jeton » envoyée seulement si l'appareil en a un (base pas encore migrée : fonctions sans paramètre jeton)
+  function avecJeton(corps) {
+    var j = typeof window.mcJetonSite === 'function' ? window.mcJetonSite() : '';
+    if (j) corps.jeton = j;
+    return JSON.stringify(corps);
+  }
+  function erreurServeur(message) {
+    message = String(message || '');
+    if (message.indexOf('ACCES_SITE') !== -1) {
+      if (typeof window.mcAccesSiteRefuse === 'function') { try { window.mcAccesSiteRefuse(); } catch (e) {} }
+      return new Error('Accès au site expiré : saisir le mot de passe du site.');
+    }
+    return new Error(message);
+  }
+
   function appelAppsScript(nom, args) {
     return fetch(EXEC, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // pas de pré-vol CORS
-      body: JSON.stringify({ rpc: nom, args: args, site: (SB && SB.site) || 'allonnes' }), // [MULTI-SITE]
+      body: avecJeton({ rpc: nom, args: args, site: (SB && SB.site) || 'allonnes' }), // [MULTI-SITE]
       redirect: 'follow',
       credentials: 'omit'
     }).then(function (r) {
@@ -113,7 +143,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
       return r.json();
     }, erreurReseau).then(function (d) {
       if (!d || d.rpc !== true) throw new Error('Réponse serveur inattendue.');
-      if (!d.ok) throw new Error(d.error || 'Erreur serveur.');
+      if (!d.ok) throw erreurServeur(d.error || 'Erreur serveur.');
       return d.value;
     });
   }
@@ -122,11 +152,11 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     return fetch(SB.url + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: SB.cle },
-      body: JSON.stringify({ args: args, site: SB.site || 'allonnes' }),
+      body: avecJeton({ args: args, site: SB.site || 'allonnes' }),
       credentials: 'omit'
     }).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (d) {
-        if (!r.ok) throw new Error((d && (d.message || d.hint)) || ('Base indisponible (' + r.status + ').'));
+        if (!r.ok) throw erreurServeur((d && (d.message || d.hint)) || ('Base indisponible (' + r.status + ').'));
         return d;
       });
     }, erreurReseau);
@@ -3977,7 +4007,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div id="siteMdpZone" style="display:none; margin-top:14px;">
                     <label class="field-label" for="siteMdp" id="siteMdpTitre">Mot de passe Admin du site</label>
                     <input type="password" id="siteMdp" class="op-input" autocomplete="off" onkeydown="if(event.key==='Enter')mcValiderSite()">
-                    <button class="btn-submit" onclick="mcValiderSite()">📍 Passer sur ce site</button>
+                    <button class="btn-submit" onclick="mcValiderSite()">📍 Ouvrir ce site</button>
                 </div>
             </div>
             <div class="modal-footer">
@@ -4228,7 +4258,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.9</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.0</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -11022,7 +11052,6 @@ function cfgChargerAccueil(silencieux) {
         cfgAfficherJournal(res.journal);
         // [MULTI-SITE] site de l'appareil + écran Sites pour le super-admin
         cfgSuperAdmin = !!res.superAdmin;
-        mcAjouterSiteOk(mcSiteAppareil()); // site déverrouillé sur cet appareil : accès direct ensuite
         document.getElementById('cfgBlocSites').style.display = cfgSuperAdmin ? '' : 'none';
         if (!cfgSuperAdmin && cfgVue === 'sites') cfgVue = 'accueil';
         const st = res.site || {};
@@ -11409,9 +11438,9 @@ function cfgRattacher() {
         hideLoading();
         if (!res || !res.success) { showError((res && res.error) || 'Rattachement impossible.'); return; }
         if (!(await askConfirm('Rattacher cet appareil au site « ' + res.nom + ' » ? L\'appli va redémarrer.', { title: 'Changer de site' }))) return;
-        mcAjouterSiteOk(res.id);
+        mcGarderJetonSite(res.jeton); // [ACCÈS SITES] nouveau site d'origine de l'appareil
         mcChangerSiteAppareil(res.id, res.nom);
-    }).withFailureHandler(cfgEchec_).verifierAccesSite(code, mdp);
+    }).withFailureHandler(cfgEchec_).verifierAccesSite(code, mdp, true);
 }
 
 function cfgChargerSites() {
@@ -11461,9 +11490,15 @@ async function cfgActionSite_(s, div, act) {
         return;
     }
     if (act === 'ici') {
-        if (!(await askConfirm('Passer cet appareil sur le site « ' + s.nom + ' » ? L\'appli va redémarrer.', { title: 'Changer de site' }))) return;
-        mcAjouterSiteOk(s.id);
-        mcChangerSiteAppareil(s.id, s.nom);
+        if (!(await askConfirm('Passer cet appareil sur le site « ' + s.nom + ' » pour 8 h ? L\'appli va redémarrer.', { title: 'Changer de site' }))) return;
+        // [ACCÈS SITES] jeton de visite (8 h) obtenu avec le mot de passe de la session super-admin
+        showLoading();
+        google.script.run.withSuccessHandler(r => {
+            hideLoading();
+            if (!r || !r.success) { showError((r && r.error) || 'Accès refusé.'); return; }
+            mcGarderJetonSite(r.jeton);
+            mcChangerSiteAppareil(s.id, s.nom);
+        }).withFailureHandler(cfgEchec_).verifierAccesSite(s.id, cfgMdpSession, false);
         return;
     }
     const fin = res => {
@@ -11611,24 +11646,36 @@ function mcChargerConfigSite() {
     try { const c = JSON.parse(localStorage.getItem(mcCleConfigSite_()) || 'null'); if (c) mcAppliquerConfigSite(c); } catch (e) {}
     google.script.run.withSuccessHandler(res => {
         if (!res || !res.success) return;
+        if (res.jeton) { mcGarderJetonSite(res.jeton); delete res.jeton; } // [ACCÈS SITES] site d'origine prolongé
         try { localStorage.setItem(mcCleConfigSite_(), JSON.stringify(res)); } catch (e) {}
         mcAppliquerConfigSite(res);
+        mcSurveillerAccesSite();
     }).withFailureHandler(err => console.warn('Configuration du site :', err && err.message)).getConfigSite();
 }
 
 // ===== [MULTI-SITE] Changement de site en deux gestes (bouton 📍 de l'en-tête) =====
-// Un site déjà déverrouillé sur cet appareil s'ouvre sans mot de passe.
-function mcCleSitesOk_() { return (window.MC_CLE_SITE || 'mc_site') + '_ok'; }
-function mcSitesOk() { try { return JSON.parse(localStorage.getItem(mcCleSitesOk_()) || '[]') || []; } catch (e) { return []; } }
-function mcAjouterSiteOk(id) {
-    const l = mcSitesOk();
-    if (l.indexOf(id) === -1) { l.push(id); try { localStorage.setItem(mcCleSitesOk_(), JSON.stringify(l)); } catch (e) {} }
+// [ACCÈS SITES] Chaque site s'ouvre avec un jeton signé par le serveur (coquille : mcJetons) :
+//   • site d'origine de l'appareil : prolongé à chaque démarrage ;
+//   • autre site : 8 h après le mot de passe, puis le mot de passe Admin du site est redemandé.
+// Le serveur (Apps Script et base) refuse tout appel sans jeton valable : ACCES_SITE → mcAccesSiteRefuse.
+function mcJetonsSites_() { return typeof window.mcJetons === 'function' ? window.mcJetons() : {}; }
+function mcAccesSite_(id) { return typeof window.mcJetonValide === 'function' ? window.mcJetonValide(id) : null; }
+function mcGarderJetonSite(j) { if (typeof window.mcGarderJeton === 'function') window.mcGarderJeton(j); }
+function mcSiteOrigine_() {
+    const t = mcJetonsSites_();
+    return Object.keys(t).find(k => t[k].type === 'a' && t[k].expire > Date.now()) || '';
+}
+function mcDureeRestante_(ms) {
+    const min = Math.max(1, Math.round(ms / 60000));
+    return min >= 60 ? Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '') : min + ' min';
 }
 let mcSitesConnus = [];
 let mcSiteVise = null;
+let mcSiteVerrou = false;      // true : accès au site actuel expiré (fenêtre ouverte par le serveur ou le minuteur)
+let mcMinuteurAcces = null;
 function mcMajBoutonSite(sites) {
     if (Array.isArray(sites) && sites.length) mcSitesConnus = sites;
-    mcAjouterSiteOk(mcSiteAppareil());
+    try { localStorage.removeItem((window.MC_CLE_SITE || 'mc_site') + '_ok'); } catch (e) {} // ancienne liste « sans mot de passe »
     const b = document.getElementById('navSite');
     if (!b) return;
     const ici = mcSitesConnus.find(s => s.id === mcSiteAppareil());
@@ -11636,26 +11683,49 @@ function mcMajBoutonSite(sites) {
     b.hidden = !plusieurs || typeof window.mcChangerSite !== 'function';
     b.textContent = '📍 ' + (ici ? ici.nom : mcSiteAppareil());
 }
+// Visite d'un autre site : fenêtre du mot de passe à l'heure où l'accès se termine
+function mcSurveillerAccesSite() {
+    clearTimeout(mcMinuteurAcces);
+    const j = mcAccesSite_();
+    if (!j || j.type !== 'v') return;
+    mcMinuteurAcces = setTimeout(mcAccesSiteRefuse, Math.min(j.expire - Date.now() + 1000, 2147483000));
+}
+function mcNomSite_(id) { const s = mcSitesConnus.find(x => x.id === id); return s ? s.nom : id; }
 function mcOuvrirSites() {
     mcSiteVise = null;
-    const ok = mcSitesOk();
+    const verrou = mcSiteVerrou;
+    document.getElementById('siteModalTitre').textContent = verrou ? 'Accès au site expiré' : 'Changer de site';
     document.getElementById('siteMdpZone').style.display = 'none';
     document.getElementById('siteMdp').value = '';
-    document.getElementById('siteChoix').innerHTML = mcSitesConnus.map(s => {
-        const ici = s.id === mcSiteAppareil();
-        return '<button type="button" class="site-choix' + (ici ? ' ici' : '') + '" data-id="' + dbEsc(s.id) + '"' + (ici ? ' disabled' : '') + '>'
-            + '<b>' + dbEsc(s.nom) + '</b><small>' + (ici ? 'Site actuel' : ok.indexOf(s.id) !== -1 ? 'Accès direct' : 'Mot de passe Admin du site') + '</small></button>';
-    }).join('') || '<div class="cfg-vide">Aucun autre site.</div>';
+    const liste = mcSitesConnus.length ? mcSitesConnus : [{ id: mcSiteAppareil(), nom: mcSiteAppareil() }];
+    document.getElementById('siteChoix').innerHTML = liste.map(s => {
+        const ici = s.id === mcSiteAppareil(), j = mcAccesSite_(s.id);
+        const etat = ici && !verrou ? 'Site actuel'
+            : ici ? 'Accès terminé : mot de passe Admin du site'
+            : !j ? 'Mot de passe Admin du site'
+            : j.type === 'a' ? 'Accès direct · site de cet appareil'
+            : 'Accès direct · encore ' + mcDureeRestante_(j.expire - Date.now());
+        return '<button type="button" class="site-choix' + (ici && !verrou ? ' ici' : '') + '" data-id="' + dbEsc(s.id) + '"' + (ici && !verrou ? ' disabled' : '') + '>'
+            + '<b>' + dbEsc(s.nom) + '</b><small>' + etat + '</small></button>';
+    }).join('');
     document.querySelectorAll('#siteChoix .site-choix').forEach(b => { b.onclick = () => mcChoisirSite(b.dataset.id); });
     document.getElementById('siteModal').classList.add('show');
+    if (verrou && !mcSitesConnus.some(s => s.id !== mcSiteAppareil() && mcAccesSite_(s.id))) mcChoisirSite(mcSiteAppareil());
 }
 function mcFermerSites() { document.getElementById('siteModal').classList.remove('show'); }
+// Appelée par rpc-client.js quand le serveur refuse l'accès au site (et par le minuteur de fin de visite)
+function mcAccesSiteRefuse() {
+    if (mcSiteVerrou && document.getElementById('siteModal').classList.contains('show')) return;
+    mcSiteVerrou = true;
+    try { hideLoading(); } catch (e) {}
+    mcOuvrirSites();
+}
 function mcChoisirSite(id) {
-    const s = mcSitesConnus.find(x => x.id === id);
-    if (!s) return;
-    if (mcSitesOk().indexOf(id) !== -1) { mcFermerSites(); mcChangerSiteAppareil(id, s.nom); return; }
+    const s = mcSitesConnus.find(x => x.id === id) || { id: id, nom: mcNomSite_(id) };
+    const ici = id === mcSiteAppareil();
+    if (!ici && mcAccesSite_(id)) { mcFermerSites(); mcChangerSiteAppareil(id, s.nom); return; }
     mcSiteVise = s;
-    document.getElementById('siteMdpTitre').textContent = 'Mot de passe Admin de « ' + s.nom + ' » (une seule fois sur cet appareil)';
+    document.getElementById('siteMdpTitre').textContent = 'Mot de passe Admin de « ' + s.nom + ' »';
     document.getElementById('siteMdpZone').style.display = '';
     document.getElementById('siteMdp').focus();
 }
@@ -11663,15 +11733,18 @@ function mcValiderSite() {
     if (!mcSiteVise) return;
     const mdp = document.getElementById('siteMdp').value;
     if (!requireFields([[mdp, 'Saisir le mot de passe.']])) return;
+    const cible = mcSiteVise;
+    const origine = !mcSiteOrigine_() || mcSiteOrigine_() === cible.id; // pas encore de site d'origine : celui-ci le devient
     showLoading();
     google.script.run.withSuccessHandler(res => {
         hideLoading();
         if (!res || !res.success) { showError((res && res.error) || 'Accès refusé.'); return; }
-        mcAjouterSiteOk(res.id);
+        mcGarderJetonSite(res.jeton);
         mcFermerSites();
+        if (res.id === mcSiteAppareil()) { location.reload(); return; } // accès au site actuel rouvert
         mcChangerSiteAppareil(res.id, res.nom);
     }).withFailureHandler(err => { hideLoading(); showError('Connexion impossible : ' + (err && err.message || err)); })
-      .verifierAccesSite(mcSiteVise.id, mdp);
+      .verifierAccesSite(cible.id, mdp, origine);
 }
 
 // ===== [MULTI-SITE] FORMULAIRES CRÉÉS DEPUIS LA CONFIGURATION (serveur : Formulaires.gs) =====
