@@ -4177,7 +4177,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.3</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.5.4</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -8764,8 +8764,35 @@ function saveRecord(formNumber, data) {
 
 // [v2.1] Ajout côté serveur (ajouterRemontees) : le serveur relit la liste sous verrou,
 // ajoute, puis renvoie la liste à jour. Push + archivage déclenchés côté serveur.
+// [ANTI-DOUBLON] Même saisie renvoyée dans les 2 minutes (double appui, nouvel essai) : même clé d'envoi,
+// le serveur ne l'enregistre qu'une fois. Date / heure ignorées : elles changent d'un appui à l'autre.
+const ENVOIS_RECENTS = {};
+const CHAMPS_HORS_EMPREINTE = ['Date', 'Heure', 'timestamp', 'sortTs', 'Photos'];
+function cleEnvoiRemontees(formNumber, list) {
+    const maintenant = Date.now();
+    Object.keys(ENVOIS_RECENTS).forEach(k => { if (maintenant - ENVOIS_RECENTS[k].ts > 120000) delete ENVOIS_RECENTS[k]; });
+    const empreinte = formNumber + '|' + JSON.stringify((list || []).map(r => Object.keys(r || {}).sort()
+        .filter(k => !CHAMPS_HORS_EMPREINTE.includes(k)).map(k => [k, String(r[k])])));
+    if (!ENVOIS_RECENTS[empreinte]) ENVOIS_RECENTS[empreinte] = { cle: makeRecordId(), ts: maintenant };
+    return ENVOIS_RECENTS[empreinte].cle;
+}
+
+// [ANTI-DOUBLON] Une saisie à la fois : bouton grisé jusqu'à la réponse du serveur (30 s au plus)
+function debutEnvoi(fn) {
+    if (fn._isSubmitting) return false;
+    fn._isSubmitting = true;
+    document.querySelectorAll('[onclick^="' + fn.name + '("]').forEach(b => { b.disabled = true; });
+    fn._secours = setTimeout(() => finEnvoi(fn), 30000);
+    return true;
+}
+function finEnvoi(fn) {
+    clearTimeout(fn._secours);
+    fn._isSubmitting = false;
+    document.querySelectorAll('[onclick^="' + fn.name + '("]').forEach(b => { b.disabled = false; });
+}
+
 function saveRecords(formNumber, list) {
-    const cleEnvoi = makeRecordId();
+    const cleEnvoi = cleEnvoiRemontees(formNumber, list);
     return new Promise(resolve => {
         google.script.run
             .withSuccessHandler(r => {
@@ -15169,10 +15196,8 @@ function readFileAsBase64(file) {
 }
 
 function submitForm2() {
-    // [MODIF] Anti-doublon : bloque une 2e soumission pendant 4s
-    if (submitForm2._isSubmitting) return;
-    submitForm2._isSubmitting = true;
-    setTimeout(() => { submitForm2._isSubmitting = false; }, 4000);
+    // [ANTI-DOUBLON] bouton grisé jusqu'à la confirmation du serveur
+    if (!debutEnvoi(submitForm2)) return;
 
     const nom = getSelectedValue('nom_2');
     const quoi = getSelectedValue('quoi2');
@@ -15186,7 +15211,7 @@ function submitForm2() {
         [emplacement, 'Veuillez saisir l\'emplacement.'],
         [niveau, 'Veuillez sélectionner le niveau.'],
         [quoi !== 'Autre' || document.getElementById('description2').value.trim(), 'Choix « Autre » : décrivez l\'élément dans la description.'] // [AUTRE]
-    ])) { submitForm2._isSubmitting = false; return; }
+    ])) { finEnvoi(submitForm2); return; }
     const { date, time, timestamp, sortTs } = getNow();
     const recordData = {
         'Nom': nom, 'Type élément': quoi, 'Allées': allees.join(', '),
@@ -15209,25 +15234,31 @@ function submitForm2() {
                 };
             });
             google.script.run
-                .withSuccessHandler(function() { hideLoading(); })
-                .withFailureHandler(function(err) { hideLoading(); console.warn('Erreur envoi mail :', err.message); })
+                .withSuccessHandler(function() {})
+                .withFailureHandler(function(err) { console.warn('Erreur envoi mail :', err.message); })
                 .sendEquipementEmailAvecPhoto(recordData, photos);
-            saveRecord(2, recordData);
-            showSuccess(2);
-            resetForm2();
+            return saveRecord(2, recordData);
+        }).then(function(ok) {
+            hideLoading();
+            finEnvoi(submitForm2);
+            if (ok) { showSuccess(2); resetForm2(); } // formulaire vidé seulement après confirmation
         });
     } else {
         google.script.run
             .withSuccessHandler(function(result) { console.log('Résultat mail :', JSON.stringify(result)); })
             .withFailureHandler(function(err) { console.warn('Erreur envoi mail :', err.message); })
             .sendEquipementEmail(recordData);
-        saveRecord(2, recordData);
-        showSuccess(2);
-        resetForm2();
+        showLoading();
+        saveRecord(2, recordData).then(function(ok) {
+            hideLoading();
+            finEnvoi(submitForm2);
+            if (ok) { showSuccess(2); resetForm2(); }
+        });
     }
 }
 
 function submitForm3() {
+    if (!debutEnvoi(submitForm3)) return; // [ANTI-DOUBLON]
     const nom = getSelectedValue('nom_3');
     const allees = getSelectedValues('allee3');
     const emplacement = document.getElementById('emplacement3').value;
@@ -15235,15 +15266,18 @@ function submitForm3() {
         [nom, 'Veuillez saisir votre nom.'],
         [allees.length > 0, 'Veuillez sélectionner au moins une allée.'],
         [emplacement, 'Veuillez saisir l\'emplacement.']
-    ])) return;
+    ])) { finEnvoi(submitForm3); return; }
     const { date, time, timestamp, sortTs } = getNow();
+    showLoading();
     saveRecord(3, {
         'Nom': nom, 'Allées': allees.join(', '), 'Emplacement': emplacement,
         'Notes': document.getElementById('notes3').value || 'Aucune',
         'Date': date, 'Heure': time, timestamp, sortTs
+    }).then(ok => {
+        hideLoading();
+        finEnvoi(submitForm3);
+        if (ok) { showSuccess(3); resetForm3(); }
     });
-    showSuccess(3);
-    resetForm3();
 }
 
 // ===== FILMEUSE HS =====
@@ -15390,10 +15424,15 @@ function submitMachines(cfg) {
     liste.forEach(recordData => google.script.run
         .withSuccessHandler(result => console.log('Résultat mail ' + cfg.libelle + ' :', JSON.stringify(result)))
         .withFailureHandler(err => console.warn('Erreur envoi mail ' + cfg.libelle + ' :', err.message))[cfg.mail](recordData));
-    saveRecords(cfg.formNumber, liste).then(() => cfg.reset());
-    showSuccess(cfg.successId || cfg.formNumber);
-    if (cfg.apres) cfg.apres(aSignaler.map(m => m.id)); // [XEROX]
-    return true;
+    showLoading();
+    // [ANTI-DOUBLON] renvoie la promesse : l'appelant dégrise le bouton à la réponse du serveur
+    return saveRecords(cfg.formNumber, liste).then(ok => {
+        hideLoading();
+        if (!ok) return;
+        cfg.reset();
+        showSuccess(cfg.successId || cfg.formNumber);
+        if (cfg.apres) cfg.apres(aSignaler.map(m => m.id)); // [XEROX]
+    });
 }
 
 function toggleMachineEtat(btn) {
@@ -15413,45 +15452,40 @@ function toggleMachineEtat(btn) {
 }
 
 function submitForm4() {
-    if (submitForm4._isSubmitting) return;
-    submitForm4._isSubmitting = true;
-    setTimeout(() => { submitForm4._isSubmitting = false; }, 4000);
-    if (!submitMachines({ formNumber: 4, groupeNom: 'nom_4', tbodyId: 'filmeuseTableBody', champ: 'Filmeuse(s)',
-        extra: { 'Défaut': 'Panne' }, mail: 'sendFilmeuseEmail', libelle: 'filmeuse', reset: resetForm4 })) submitForm4._isSubmitting = false;
+    if (!debutEnvoi(submitForm4)) return; // [ANTI-DOUBLON]
+    const envoi = submitMachines({ formNumber: 4, groupeNom: 'nom_4', tbodyId: 'filmeuseTableBody', champ: 'Filmeuse(s)',
+        extra: { 'Défaut': 'Panne' }, mail: 'sendFilmeuseEmail', libelle: 'filmeuse', reset: resetForm4 });
+    if (envoi) envoi.then(() => finEnvoi(submitForm4)); else finEnvoi(submitForm4);
 }
 
 function submitForm6() {
-    if (submitForm6._isSubmitting) return;
-    submitForm6._isSubmitting = true;
-    setTimeout(() => { submitForm6._isSubmitting = false; }, 4000);
+    if (!debutEnvoi(submitForm6)) return; // [ANTI-DOUBLON]
     // [XEROX] onglet Bureaux : copieurs / imprimantes Xerox, puis numéro de dépannage affiché
     const bureaux = imprVue === 'bureaux';
-    if (!submitMachines({ formNumber: 6, groupeNom: 'nom_6', tbodyId: bureaux ? 'xeroxTableBody' : 'imprimanteTableBody', champ: 'Imprimante',
+    const envoi = submitMachines({ formNumber: 6, groupeNom: 'nom_6', tbodyId: bureaux ? 'xeroxTableBody' : 'imprimanteTableBody', champ: 'Imprimante',
         extra: { 'Défaut': 'Panne' }, mail: 'sendImprimanteEmail', libelle: bureaux ? 'copieur / imprimante' : 'imprimante', reset: resetForm6,
-        apres: bureaux ? (ids => xeroxAfficherNumeros(ids)) : null })) submitForm6._isSubmitting = false;
+        apres: bureaux ? (ids => xeroxAfficherNumeros(ids)) : null });
+    if (envoi) envoi.then(() => finEnvoi(submitForm6)); else finEnvoi(submitForm6);
 }
 
 // ===== [NOUVEAU] SOUMISSION PORTES =====
 function submitForm8() {
-    if (submitForm8._isSubmitting) return;
-    submitForm8._isSubmitting = true;
-    setTimeout(() => { submitForm8._isSubmitting = false; }, 4000);
-    if (!submitMachines({ formNumber: 8, groupeNom: 'nom_8', tbodyId: 'porteTableBody', champ: 'Porte',
-        mail: 'sendPorteEmail', libelle: 'porte', reset: resetForm8 })) submitForm8._isSubmitting = false;
+    if (!debutEnvoi(submitForm8)) return; // [ANTI-DOUBLON]
+    const envoi = submitMachines({ formNumber: 8, groupeNom: 'nom_8', tbodyId: 'porteTableBody', champ: 'Porte',
+        mail: 'sendPorteEmail', libelle: 'porte', reset: resetForm8 });
+    if (envoi) envoi.then(() => finEnvoi(submitForm8)); else finEnvoi(submitForm8);
 }
 
 // ===== [NOUVEAU] SOUMISSION AUTRES =====
 function submitForm9() {
-    if (submitForm9._isSubmitting) return;
-    submitForm9._isSubmitting = true;
-    setTimeout(() => { submitForm9._isSubmitting = false; }, 4000);
+    if (!debutEnvoi(submitForm9)) return; // [ANTI-DOUBLON]
 
     const nom = getSelectedValue('nom_9');
     const description = document.getElementById('description9').value.trim();
     if (!requireFields([
         [nom, 'Veuillez saisir votre nom.'],
         [description, 'Veuillez décrire le problème.']
-    ])) { submitForm9._isSubmitting = false; return; }
+    ])) { finEnvoi(submitForm9); return; }
 
     const { date, time, timestamp, sortTs } = getNow();
     const recordData = {
@@ -15462,9 +15496,12 @@ function submitForm9() {
         .withSuccessHandler(result => console.log('Résultat mail autre :', JSON.stringify(result)))
         .withFailureHandler(err => console.warn('Erreur envoi mail autre :', err.message))
         .sendAutreEmail(recordData);
-    saveRecord(9, recordData);
-    showSuccess(9);
-    resetForm9();
+    showLoading();
+    saveRecord(9, recordData).then(ok => {
+        hideLoading();
+        finEnvoi(submitForm9);
+        if (ok) { showSuccess(9); resetForm9(); }
+    });
 }
 
 // ===== [MATÉRIEL] FORMULAIRE MATÉRIEL =====
@@ -15586,8 +15623,7 @@ function submitCasier() {
         [casNumero, 'Choisissez le n° du casier.'],
         [casDemande, 'Choisissez la demande.']
     ])) return;
-    submitCasier._isSubmitting = true;
-    setTimeout(() => { submitCasier._isSubmitting = false; }, 4000);
+    if (!debutEnvoi(submitCasier)) return; // [ANTI-DOUBLON]
     const casier = String(a.armoire).toUpperCase() + casNumero;
     const { date, time, timestamp, sortTs } = getNow();
     const recordData = {
@@ -15600,11 +15636,16 @@ function submitCasier() {
         .withFailureHandler(err => showError('Mail non envoyé : ' + err.message))
         .sendCasierEmail({ 'Nom': nom, 'Casier': casier, 'Équipe': a.equipe || '', 'Demande': casDemande, 'Commentaire': commentaire,
                            'Date': date, 'Heure': time, cleEnvoi: 'cas-' + casier + '-' + Date.now() });
-    saveRecord(9, recordData);
-    casEnCours[casier] = true;
-    document.getElementById('successMatTexte').textContent = 'Demande envoyée à la technique (casier ' + casier + ').';
-    showSuccess('Mat');
-    resetMateriel();
+    showLoading();
+    saveRecord(9, recordData).then(ok => {
+        hideLoading();
+        finEnvoi(submitCasier);
+        if (!ok) return;
+        casEnCours[casier] = true;
+        document.getElementById('successMatTexte').textContent = 'Demande envoyée à la technique (casier ' + casier + ').';
+        showSuccess('Mat');
+        resetMateriel();
+    });
 }
 
 function submitMateriel() {
@@ -15644,6 +15685,7 @@ function submitMateriel() {
 
 
 function submitForm5() {
+    if (!debutEnvoi(submitForm5)) return; // [ANTI-DOUBLON]
     const nom = getSelectedValue('nom_5');
     const allees = getSelectedValues('allee5');
     const emplacement = document.getElementById('emplacement5').value;
@@ -15653,16 +15695,19 @@ function submitForm5() {
         [allees.length > 0, 'Veuillez sélectionner une allée.'],
         [emplacement, 'Veuillez saisir l\'emplacement.'],
         [colis, 'Veuillez saisir le nombre de colis.']
-    ])) return;
+    ])) { finEnvoi(submitForm5); return; }
     const { date, time, timestamp, sortTs } = getNow();
+    showLoading();
     saveRecord(5, {
         'Nom': nom, 'Allées': allees.join(', '), 'Emplacement': emplacement,
         'Nombre de colis': colis,
         'Notes': document.getElementById('notes5').value || 'Aucune',
         'Date': date, 'Heure': time, timestamp, sortTs
+    }).then(ok => {
+        hideLoading();
+        finEnvoi(submitForm5);
+        if (ok) { showSuccess(5); resetForm5(); }
     });
-    showSuccess(5);
-    resetForm5();
 }
 
 
@@ -15825,13 +15870,11 @@ function marquerEnginTraite(enginId) {
 }
 
 function submitFormEngins() {
-    // [MODIF] Anti-doublon
-    if (submitFormEngins._isSubmitting) return;
-    submitFormEngins._isSubmitting = true;
-    setTimeout(() => { submitFormEngins._isSubmitting = false; }, 5000);
+    // [ANTI-DOUBLON] bouton grisé jusqu'à la confirmation du serveur
+    if (!debutEnvoi(submitFormEngins)) return;
 
     const nom = getSelectedValue('nom_7');
-    if (!requireFields([[nom, 'Veuillez saisir votre nom.']])) { submitFormEngins._isSubmitting = false; return; }
+    if (!requireFields([[nom, 'Veuillez saisir votre nom.']])) { finEnvoi(submitFormEngins); return; }
 
     const rows = document.querySelectorAll('#enginsAccordion tbody tr');
     const aSignaler = [];
@@ -15852,12 +15895,12 @@ function submitFormEngins() {
             section.querySelector('.engins-cat-body').classList.remove('collapsed');
         }
         showError('Veuillez décrire la panne de l\'engin ' + descManquante + '.');
-        submitFormEngins._isSubmitting = false;
+        finEnvoi(submitFormEngins);
         return;
     }
     if (aSignaler.length === 0) {
         showError('Veuillez cocher au moins un nouvel engin en panne.');
-        submitFormEngins._isSubmitting = false;
+        finEnvoi(submitFormEngins);
         return;
     }
     const { date, time, timestamp, sortTs } = getNow();
@@ -15874,8 +15917,14 @@ function submitFormEngins() {
             engins: aSignaler,
             'Date': now.date, 'Heure': now.time
         });
-    showSuccess('Engins');
-    saveRecords(7, liste).then(() => renderEnginsForm());
+    showLoading();
+    saveRecords(7, liste).then(ok => {
+        hideLoading();
+        finEnvoi(submitFormEngins);
+        if (!ok) return;
+        showSuccess('Engins');
+        renderEnginsForm();
+    });
 }
 
 // ===== NETTOYAGE =====
@@ -16593,10 +16642,10 @@ const NOTIF_BLOCS = [
       modules: ['allee', 'picking'] },
     { id: 'borne', titre: 'Locaux (borne)',    detail: 'Salle de pause, chambre, toilettes, vestiaire, autre',
       modules: ['pause', 'chambre', 'toilettes', 'vestiaire', 'divers'] },
-    { id: 'suivi', titre: 'Suivi',             detail: 'Remontée traitée, demandes de vêtements',
-      evenements: ['traitee', 'vetements'] },
+    { id: 'suivi', titre: 'Suivi',             detail: 'Remontée traitée',
+      evenements: ['traitee'] },
     // [ENTRETIEN] appareils des agents d'entretien (Push.gs → prefs.entretien, Entretien.gs → rappels)
-    { id: 'entretien', titre: 'Entretien',     detail: 'Rappels et retards des tâches, urgences chambre et distributeurs de mouchoirs',
+    { id: 'entretien', titre: 'Entretien',     detail: 'Rappels et retards des tâches, urgences chambre et distributeurs de mouchoirs, demandes de vêtements et EPI',
       evenements: ['entretien'] },
     // [CHAUFFEUR] arrivées annoncées à la borne chauffeur (Chargement.gs → notifierChauffeur_)
     { id: 'chauffeurs', titre: 'Arrivées chauffeurs', detail: 'Chauffeur arrivé à la borne : tournée, T° du camion, FRC expiré',
@@ -16626,12 +16675,13 @@ function notifSync() {
 function prefsPushSaisies() {
     const blocs = notifCases().filter(c => c.checked).map(c => notifBloc(c.dataset.bloc));
     const suivi = blocs.some(b => b.id === 'suivi');
+    const entretien = blocs.some(b => b.id === 'entretien'); // [ENTRETIEN]
     return {
         toutes: document.getElementById('notifTout').checked,
         modules: blocs.reduce((acc, b) => acc.concat(b.modules || []), []),
         traitee: suivi,
-        vetements: suivi,
-        entretien: blocs.some(b => b.id === 'entretien'), // [ENTRETIEN]
+        vetements: entretien, // [VÊTEMENTS] demandes de vêtements / EPI rattachées au bloc Entretien
+        entretien: entretien,
         chauffeurs: blocs.some(b => b.id === 'chauffeurs'), // [CHAUFFEUR]
         exports: blocs.some(b => b.id === 'exports') // [EXPORTS]
     };
@@ -19149,7 +19199,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const err = m => showError(esc(m));
     const EMB = [['055', 'Palettes EUR'], ['052', 'Palettes CHEP'], ['026', 'Palettes Demi-CHEP'], ['1450', 'Palettes ISO'], ['340', 'Roll classique'], ['243', 'Palette LPR'], ['058', 'Palette PERDUE'], ['888', 'Palette EUR CASSÉE']];
     const TRANSP = ['CARREFOUR', 'STEF', 'MUTUAL', 'SOFRILOG', 'PERRENOT', 'BESNIER', 'FIRST', 'BERTO'];
-    const MOTIFS = [['DEMI', 'Pas assez de ½ palettes dans la cde'], ['AUTRE', 'Autre (précisez)']];
+    const MOTIFS = [['DEMI', 'Pas assez de ½ palettes dans la cde'], ['VOLUME', 'Volume ½ CHEP trop grand'], ['AUTRE', 'Autre (précisez)']];
     const motifTxt = r => r.motif === 'AUTRE' ? r.precision : r.motif === 'EUROPE' ? 'Palettes Europe dans le camion' : ((MOTIFS.find(m => m[0] === r.motif) || [])[1] || ''); // EUROPE : anciens restes
     const CLE_AGENT = 'mc_chg_agent';
     const RENFORTS = ['Après-midi', 'Matin', 'Nuit'];
