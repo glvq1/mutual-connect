@@ -4276,7 +4276,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.4</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.5</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -7077,6 +7077,7 @@ function buildNomSelector(containerId, groupSuffix, opts) {
     container.classList.remove('btn-select-group', 'nom-picker', 'has-value');
     container.classList.add('qs');
     container.dataset.qs = groupSuffix;
+    container._source = source; // [NOM-LISTE] le nom doit venir de cette liste
     // [CONFIG] Plus de choix du poste dans les formulaires : il vient de la liste Encadrement (Configuration)
     container.innerHTML = '<div class="qs-saisie">'
         + '<input type="text" class="op-input qs-in" id="qsIn_' + groupSuffix + '" maxlength="40" autocomplete="off" handwriting="false" placeholder="' + dbEsc(opts.placeholder || 'Commencez à taper votre nom…') + '" aria-label="' + dbEsc(opts.aria || 'Votre nom') + '">'
@@ -7153,7 +7154,7 @@ function qsEtat_(container, etat) {
     if (!el) return;
     el.className = 'qs-info' + (etat ? ' qs-' + etat : '');
     if (etat === 'reconnu') el.innerHTML = '✓ ' + (container.dataset.poste ? 'Poste : <b>' + dbEsc(container.dataset.poste) + '</b>' : 'Reconnu');
-    else if (etat === 'libre') el.textContent = 'Pas dans la liste : le nom sera enregistré tel quel.';
+    else if (etat === 'libre') el.textContent = 'Nom inconnu : choisissez-le dans la liste.';
     else el.textContent = '';
 }
 
@@ -7206,6 +7207,13 @@ function qsValeur_(groupSuffix) {
     const input = box.querySelector('.qs-in');
     const nom = input.value.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!nom) { input.focus(); return ''; }
+    // [NOM-LISTE] nom hors liste refusé (ex. « Moi ») : demande de Gaël du 10/12. Liste vide (pas encore reçue) : nom accepté
+    const liste = box._source ? box._source() : [];
+    if (box.dataset.reconnu !== '1' && liste.length) {
+        const trouve = liste.find(p => mcNormaliser(p.nom) === mcNormaliser(nom));
+        if (!trouve) { qsEtat_(box, 'libre'); input.focus(); return ''; }
+        qsChoisir_(box, trouve);
+    }
     return box.dataset.reconnu === '1' && box.dataset.poste ? nom + ' (' + box.dataset.poste + ')' : nom;
 }
 
@@ -7773,7 +7781,7 @@ function vrEnvoyer() {
     const motif = getSelectedValue('vr_motif');
     const commentaire = document.getElementById('vr_commentaire').value.trim();
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [getSelectedValue('vr_vetement'), 'Veuillez choisir le vêtement.'],
         [getSelectedValue('vr_action'), 'Veuillez choisir réparation ou changement.'],
         [getSelectedValue('vr_taille'), 'Veuillez choisir la taille.'],
@@ -7864,7 +7872,7 @@ function qhseEnvoyer() {
     const nom = getSelectedValue('nom_formQhse');
     if (!requireFields([
         [dateHeure, 'Indiquer la date et l\'heure du constat.'],
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [prevenus.length, 'Indiquer la ou les personnes prévenues (ou « Personne »).'],
         [urgent, 'Indiquer si c\'est urgent.'],
         [description, 'Décrire l\'anomalie ou la recommandation.']
@@ -8068,7 +8076,7 @@ function epiEnvoyer() {
     if (epiEnCours) return;
     const nom = getSelectedValue('nom_formVetEpi');
     const equipe = getSelectedValue('epiEquipe').replace(/^\S+\s/, ''); // « 🌅 Matin » → « Matin »
-    if (!requireFields([[nom, 'Veuillez saisir votre nom.'], [equipe, 'Veuillez choisir votre équipe.']])) return;
+    if (!requireFields([[nom, 'Choisissez votre nom dans la liste.'], [equipe, 'Veuillez choisir votre équipe.']])) return;
     if (epiSel.article && !epiPrendre()) return; // article choisi mais pas encore ajouté
     if (!epiPanier.length) { showError('Ajoutez au moins un article.'); return; }
     epiCle = epiCle || makeRecordId(); // même clé si renvoi après coupure : pas de doublon
@@ -8197,7 +8205,7 @@ function lireLocaux(fid) {
     if (prob) champs['Problème'] = prob;
     const cote = getSelectedValue('cote_' + fid);
     if (cote) champs['Côté'] = cote;
-    const checks = [[getSelectedValue('nom_' + fid), 'Veuillez saisir votre nom.']];
+    const checks = [[getSelectedValue('nom_' + fid), 'Choisissez votre nom dans la liste.']];
     if (LOCAUX_FORMS[fid].cotes) checks.push([cote, 'Veuillez choisir ' + LOCAUX_FORMS[fid].cotes.join(', ').replace(/, ([^,]*)$/, ' ou $1') + '.']);
     if (LOCAUX_FORMS[fid].probs) checks.push([prob, 'Veuillez choisir le problème.'], [prob !== 'Autre' || desc, 'Choix « Autre » : décrivez le problème.']); // [AUTRE]
     if (fid === 'formChambre') {
@@ -16227,7 +16235,7 @@ function submitForm2() {
     const emplacement = document.getElementById('emplacement2').value;
     const niveau = getSelectedValue('niveau2');
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [quoi, 'Veuillez sélectionner le type d\'élément.'],
         [allees.length > 0, 'Veuillez sélectionner une allée.'],
         [emplacement, 'Veuillez saisir l\'emplacement.'],
@@ -16285,7 +16293,7 @@ function submitForm3() {
     const allees = getSelectedValues('allee3');
     const emplacement = document.getElementById('emplacement3').value;
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [allees.length > 0, 'Veuillez sélectionner au moins une allée.'],
         [emplacement, 'Veuillez saisir l\'emplacement.']
     ])) { finEnvoi(submitForm3); return; }
@@ -16426,7 +16434,7 @@ function renderPorteTable()      { return renderMachineTable('porteTableBody',  
 // Soumission commune filmeuses / imprimantes / portes
 function submitMachines(cfg) {
     const nom = getSelectedValue(cfg.groupeNom);
-    if (!requireFields([[nom, 'Veuillez saisir votre nom.']])) return false;
+    if (!requireFields([[nom, 'Choisissez votre nom dans la liste.']])) return false;
     const aSignaler = [];
     let descManquante = null;
     document.querySelectorAll('#' + cfg.tbodyId + ' tr[data-machine-id]').forEach(row => {
@@ -16505,7 +16513,7 @@ function submitForm9() {
     const nom = getSelectedValue('nom_9');
     const description = document.getElementById('description9').value.trim();
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [description, 'Veuillez décrire le problème.']
     ])) { finEnvoi(submitForm9); return; }
 
@@ -16640,7 +16648,7 @@ function submitCasier() {
     const nom = getSelectedValue('nom_Cas');
     const commentaire = document.getElementById('casCommentaire').value.trim();
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [a, 'Choisissez l\'armoire.'],
         [casNumero, 'Choisissez le n° du casier.'],
         [casDemande, 'Choisissez la demande.']
@@ -16679,7 +16687,7 @@ function submitMateriel() {
     const appareil = document.getElementById('matAppareil').value.trim();
     const description = document.getElementById('matDescription').value.trim();
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [description, 'Veuillez décrire le problème.']
     ])) { submitMateriel._isSubmitting = false; return; }
 
@@ -16713,7 +16721,7 @@ function submitForm5() {
     const emplacement = document.getElementById('emplacement5').value;
     const colis = document.getElementById('colis5').value;
     if (!requireFields([
-        [nom, 'Veuillez saisir votre nom.'],
+        [nom, 'Choisissez votre nom dans la liste.'],
         [allees.length > 0, 'Veuillez sélectionner une allée.'],
         [emplacement, 'Veuillez saisir l\'emplacement.'],
         [colis, 'Veuillez saisir le nombre de colis.']
@@ -16896,7 +16904,7 @@ function submitFormEngins() {
     if (!debutEnvoi(submitFormEngins)) return;
 
     const nom = getSelectedValue('nom_7');
-    if (!requireFields([[nom, 'Veuillez saisir votre nom.']])) { finEnvoi(submitFormEngins); return; }
+    if (!requireFields([[nom, 'Choisissez votre nom dans la liste.']])) { finEnvoi(submitFormEngins); return; }
 
     const rows = document.querySelectorAll('#enginsAccordion tbody tr');
     const aSignaler = [];
@@ -21654,16 +21662,20 @@ function expAnalyserFichier(rows, auj) {
 (function () {
   // --- Écran de démarrage : sortie quand la page est chargée (min 2,6 s, max 10 s) ---
   var splash = document.getElementById('mcsSplash');
-  var debut = Date.now(), fini = false;
+  // L'appli peut retenir l'écran (mcsSplashTenir) pendant l'identification, puis le libérer (mcsSplashLiberer).
+  var debut = Date.now(), fini = false, tenu = false, enAttente = false;
+  function sortir() {
+    splash.classList.remove('play');
+    splash.classList.add('exit');
+    setTimeout(function () { splash.remove(); }, 2200);
+  }
   function entrer() {
     if (fini || !splash) return;
     fini = true;
-    setTimeout(function () {
-      splash.classList.remove('play');
-      splash.classList.add('exit');
-      setTimeout(function () { splash.remove(); }, 2200);
-    }, Math.max(0, 2600 - (Date.now() - debut)));
+    setTimeout(function () { if (tenu) enAttente = true; else sortir(); }, Math.max(0, 2600 - (Date.now() - debut)));
   }
+  window.mcsSplashTenir = function () { if (!splash || splash.classList.contains('exit')) return false; tenu = true; return true; };
+  window.mcsSplashLiberer = function () { if (!tenu) return; tenu = false; if (enAttente) { enAttente = false; sortir(); } };
   if (document.readyState === 'complete') entrer(); else addEventListener('load', entrer);
   setTimeout(entrer, 10000);
 
