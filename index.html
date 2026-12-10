@@ -1094,6 +1094,22 @@ html.mc-sombre .mat-consigne-mail { color: var(--primary); }
 .menu-card.menu-card-avenir { opacity: .55; filter: grayscale(.6); cursor: default; }
 .menu-card.menu-card-avenir:hover { transform: none; box-shadow: none; border-color: transparent; }
 .mc-avenir { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; background: #e8e3d8; color: #6e5f43; vertical-align: middle; }
+/* [DROITS] Configuration › Droits des codes */
+.dr-mod { border: 2px solid var(--border-color); border-radius: 14px; margin: 0 0 12px; background: var(--bg-card); overflow: hidden; }
+.dr-tete { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; color: var(--text-main); font-weight: 700; font-size: 17px; font-family: inherit; text-align: left; cursor: pointer; touch-action: manipulation; }
+.dr-tete small { display: block; font-weight: 500; font-size: 13px; color: var(--text-muted); }
+.dr-tete .dr-ico { font-size: 24px; } .dr-tete .dr-fl { margin-left: auto; color: var(--text-muted); }
+.dr-act { padding: 12px 16px; border-top: 1px solid var(--border-color); }
+.dr-act > b { display: block; font-size: 15px; margin-bottom: 8px; }
+.dr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dr-chip { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); font-weight: 600; font-size: 14px; font-family: inherit; display: inline-flex; align-items: center; cursor: pointer; touch-action: manipulation; }
+.dr-chip.on { background: #8c7a5a; border-color: #8c7a5a; color: #fff; }
+.dr-chip.fixe { background: #e9e3d6; border-color: #e9e3d6; color: #5a4d36; cursor: default; }
+html.mc-sombre .dr-chip.fixe { background: #3a352d; border-color: #3a352d; color: #d6c49c; }
+.dr-fp-ligne { padding: 12px 0; border-top: 1px solid var(--border-color); }
+.dr-fp-ligne .cfg-coche { margin: 0 0 8px; font-weight: 700; }
+.inv-lu { display: inline-block; min-width: 58px; padding: 10px 8px; text-align: center; border-radius: 10px; background: #f1eee7; color: #6b6b6b; font-weight: 600; }
+html.mc-sombre .inv-lu { background: #2b2823; color: #a99f8d; }
 .cfg-bloc-ico.c-mdp { background: #f4e9f1; } .cfg-bloc-ico.c-sante { background: #e6f5f2; } .cfg-bloc-ico.c-jour { background: #efe9dc; }
 .cfg-badge { position: absolute; top: 12px; right: 12px; padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 800; }
 .cfg-badge:empty { display: none; }
@@ -4260,7 +4276,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.3</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.4</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -5866,6 +5882,11 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <button type="button" class="radio-btn" id="fpOngletSuivi" onclick="fpOnglet('suivi')">📋 Suivi</button>
             </div>
             <div id="fpVueSaisie">
+                <!-- [DROITS] « Remplir » protégé -->
+                <div class="form-group" id="fpZoneCode" style="display:none;">
+                    <label class="field-label" for="fpCode">Code <span class="required">*</span></label>
+                    <div class="cfg-barre"><input type="password" id="fpCode" class="op-input" placeholder="Code PIN ou mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter')fpCodeOk()"><button type="button" class="btn-reset cfg-btn-ajout" id="fpBtnCode" onclick="fpCodeOk()">🔓 Ouvrir</button></div>
+                </div>
                 <div id="fpChamps"></div>
                 <div id="fpTableau" style="display:none;"></div>
                 <button class="btn-submit" id="fpBtnEnvoyer" onclick="fpEnvoyer()">✅ Envoyer</button>
@@ -5873,7 +5894,8 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div id="fpVueSuivi" style="display:none;">
                 <div class="fp-outils">
                     <span id="fpFiltreZone" class="fp-outil-el"><select id="fpFiltre" class="op-input" onchange="fpAfficherSuivi()" aria-label="Filtre"><option value="atraiter">À traiter</option><option value="traites">Traités</option><option value="tous">Tous</option></select></span>
-                    <span id="fpZoneMdp" class="fp-outil-el"><input type="password" id="fpMdp" class="op-input" placeholder="Mot de passe ou code PIN (pour « traité »)" autocomplete="off"></span>
+                    <span id="fpZoneMdp" class="fp-outil-el"><input type="password" id="fpMdp" class="op-input" placeholder="Code PIN ou mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter'&&fpProtege_('suivi'))fpChargerSuivi()"></span>
+                    <button type="button" class="btn-reset" id="fpBtnVoir" style="display:none;" onclick="fpChargerSuivi()">🔓 Afficher</button>
                 </div>
                 <div class="cfg-aide" id="fpCompte"></div>
                 <ul class="fp-suivi" id="fpSuivi"></ul>
@@ -5926,7 +5948,8 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('contacts')"><span class="cfg-bloc-ico c-cont">📞</span><span><b>Contacts dépannage</b><small>Xerox, PC Mutual, CRF (ticket CARE)</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('casiers')"><span class="cfg-bloc-ico c-cont">🎧</span><span><b>Casiers casques</b><small>Armoires, équipes, nombre de casiers, demandes</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('entretien')"><span class="cfg-bloc-ico c-util">🧹</span><span><b>Entretien</b><small>Tâches des agents, fréquences, rappels de pause</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('mdp')"><span class="cfg-bloc-ico c-mdp">🔑</span><span><b>Gestion des mots de passe</b><small>Admin, technique, QHSE</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('mdp')"><span class="cfg-bloc-ico c-mdp">🔑</span><span><b>Gestion des mots de passe</b><small>Changer un mot de passe ou un code PIN</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('droits')"><span class="cfg-bloc-ico c-mdp">🛡️</span><span><b>Droits des codes</b><small>Ce que chaque code permet de faire</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('sante')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Santé de l'appli</b><small>Stockage, mails, archivage, maintenance</small></span><span class="cfg-badge" id="cfgBadgeSante"></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('journal')"><span class="cfg-bloc-ico c-jour">📋</span><span><b>Journal des modifications</b><small>Date et détail de chaque changement</small></span><span class="cfg-badge" id="cfgBadgeJournal"></span></button>
                     </div>
@@ -6117,7 +6140,14 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                                     </div>
                                     <label class="cfg-coche" id="cfgFpLigneIdent"><input type="checkbox" id="cfgFp_ident" onchange="cfgApercuForm()"> Demander le nom de la personne</label>
                                     <label class="cfg-coche"><input type="checkbox" id="cfgFp_push"> Notification aux appareils abonnés à toutes les remontées</label>
-                                    <label class="cfg-coche" id="cfgFpLigneTraite"><input type="checkbox" id="cfgFp_traite"> Statut « traité » dans le suivi (mot de passe ou code PIN)</label>
+                                </div>
+                                <!-- [DROITS] actions protégées par un code (codes autorisés : Droits.gs) -->
+                                <div class="form-group cfg-carte" id="cfgFpZoneDroits">
+                                    <label class="field-label">🛡️ Actions protégées</label>
+                                    <div class="cfg-aide">Cochez une action pour demander un code. Repris dans Droits des codes.</div>
+                                    <div class="dr-fp-ligne"><label class="cfg-coche"><input type="checkbox" id="cfgFp_p_remplir" onchange="cfgFpDroitsAfficher()"> Remplir</label><div id="cfgFpD_remplir"></div></div>
+                                    <div class="dr-fp-ligne" id="cfgFpLigneSuivi"><label class="cfg-coche"><input type="checkbox" id="cfgFp_p_suivi" onchange="cfgFpDroitsAfficher()"> Voir le suivi</label><div id="cfgFpD_suivi"></div></div>
+                                    <div class="dr-fp-ligne" id="cfgFpLigneTraite"><label class="cfg-coche"><input type="checkbox" id="cfgFp_traite" onchange="cfgFpDroitsAfficher()"> Marquer traité</label><div id="cfgFpD_traite"></div></div>
                                 </div>
                                 <div class="form-group cfg-carte" id="cfgFpZoneChamps">
                                     <label class="field-label">Champs</label>
@@ -6256,7 +6286,22 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     </div>
                     <div class="form-group cfg-carte">
                         <label class="field-label">À savoir</label>
-                        <div class="cfg-aide" style="margin:0">Le mot de passe « Admin » ouvre la Configuration et sert aussi aux suppressions. Après 10 erreurs en 10 min, un mot de passe est bloqué 10 min.</div>
+                        <div class="cfg-aide" style="margin:0">Le mot de passe « Admin » ouvre la Configuration et a tous les droits. Ce que permettent les autres codes se règle dans Droits des codes. Après 10 erreurs en 10 min, la saisie est bloquée 10 min.</div>
+                    </div>
+                </div>
+
+                <!-- [DROITS] Droits des codes (Droits.gs) -->
+                <div id="cfgVueDroits" class="cfg-vue" style="display:none;">
+                    <div class="form-group cfg-carte">
+                        <div class="xls-barre" style="margin:0 0 12px"><button type="button" class="btn-xls" onclick="drExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
+                        <label class="field-label">Qui peut faire quoi</label>
+                        <div class="cfg-aide" style="margin:0">Touchez un code pour l'autoriser ou le retirer. Réglage propre à ce site.</div>
+                    </div>
+                    <div id="drModules"></div>
+                    <button class="btn-submit" onclick="drEnregistrer()">💾 Enregistrer les droits</button>
+                    <div class="form-group cfg-carte" style="margin-top:16px;">
+                        <label class="field-label">À savoir</label>
+                        <div class="cfg-aide" style="margin:0">Admin et Super-admin gardent tous les droits. Un code sans aucun droit n'ouvre plus rien.</div>
                     </div>
                 </div>
 
@@ -6540,8 +6585,8 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 </div>
             </div>
             <div id="invVerrou" class="form-group" style="margin-top:22px;">
-                <label class="field-label" for="invCode">Faire l'inventaire ou un mouvement : code PIN <span class="required">*</span></label>
-                <input type="password" id="invCode" class="op-input" placeholder="Code PIN" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
+                <label class="field-label" for="invCode">Faire l'inventaire, un mouvement ou les seuils <span class="required">*</span></label>
+                <input type="password" id="invCode" class="op-input" placeholder="Code PIN ou mot de passe" autocomplete="off" onkeydown="if(event.key==='Enter')invDeverrouiller()">
                 <button class="btn-submit" onclick="invDeverrouiller()">🔓 Déverrouiller</button>
             </div>
             <div id="invContenu" style="display:none;">
@@ -6564,8 +6609,8 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <label class="field-label">Inventaire fait par <span class="required">*</span></label>
                     <div class="btn-select-group" id="nomGroup_formInvEpi"></div>
                 </div>
-                <button class="btn-submit" onclick="invValiderEcran()">✅ Valider l'inventaire</button>
-                <div class="form-group" style="margin-top:22px;">
+                <button class="btn-submit" id="invBtnValider" onclick="invValiderEcran()">✅ Valider l'inventaire</button>
+                <div class="form-group" id="invZoneMvt" style="margin-top:22px;">
                     <label class="field-label">Entrée de stock (livraison) ou sortie (casse, perte)</label>
                     <select id="invEntArticle" class="op-input"></select>
                     <input type="number" id="invEntQte" class="op-input" inputmode="numeric" placeholder="Quantité (négative pour une sortie)">
@@ -10935,6 +10980,7 @@ const CFG_VUES = {
     casiers: { titre: 'Casiers casques', icone: '🎧', div: 'cfgVueListe' }, // [CASIERS]
     entretien: { titre: 'Entretien', icone: '🧹', div: 'cfgVueEntretien' }, // [ENTRETIEN GESTION]
     mdp:     { titre: 'Gestion des mots de passe', icone: '🔑', div: 'cfgVueMdp' },
+    droits:  { titre: 'Droits des codes', icone: '🛡️', div: 'cfgVueDroits' }, // [DROITS]
     sante:   { titre: "Santé de l'appli", icone: '🩺', div: 'cfgVueSante' },
     journal: { titre: 'Journal des modifications', icone: '📋', div: 'cfgVueJournal' },
     sites:   { titre: 'Sites', icone: '🏭', div: 'cfgVueSites' }, // [MULTI-SITE]
@@ -11030,6 +11076,7 @@ function cfgOuvrirVue(vue) {
     }
     if (cfgVue === 'journal') { cfgJFiltre = ''; cfgJTout = false; cfgAfficherJournal(); }
     if (cfgVue === 'sites') cfgChargerSites();
+    if (cfgVue === 'droits') drCharger(); // [DROITS]
     if (cfgVue === 'garesDispo') cfgGdCharger();
     if (cfgVue === 'entretien') { entGest.onglet = 'taches'; entGestOuvrir('cfgEntGestion', true); } // [ENTRETIEN GESTION]
     if (['modules', 'regles', 'forms', 'envoi', 'listesChoix'].indexOf(cfgVue) !== -1) cfgChargerConfigSite(cfgVue);
@@ -11760,6 +11807,10 @@ function mcValiderSite() {
 // ===== [MULTI-SITE] FORMULAIRES CRÉÉS DEPUIS LA CONFIGURATION (serveur : Formulaires.gs) =====
 // Trois types : formulaire (champs), tableau (lignes × colonnes, une grille par période), calque (scan + zones → PDF).
 let fpCourant = null;   // définition ouverte
+let fpTableauOuvert = false; // [DROITS] tableau protégé : ouvert avec le code
+function fpProtege_(k) { return !!(fpCourant && (fpCourant.protege || {})[k]); }
+function fpCode_() { return (document.getElementById('fpMdp').value || document.getElementById('fpCode').value || '').trim(); }
+function fpCodeOk() { if (fpCourant && fpCourant.type === 'tableau') fpChargerTableau(); }
 let fpSaisiesListe = [];
 let fpPeriode = '';      // tableau : période affichée
 let fpCells = {};        // tableau : cases de la période
@@ -11899,7 +11950,13 @@ function fpOuvrir(id) {
     document.getElementById('fpRetour').textContent = f.bloc === 'accueil' ? '← Retour à l\'accueil' : '← Retour au menu';
     document.getElementById('fpOngletSaisie').textContent = f.type === 'tableau' ? '☑️ Tableau en cours' : '✏️ Saisir';
     document.getElementById('fpOngletSuivi').textContent = f.type === 'tableau' ? '🗓️ Historique' : '📋 Suivi';
-    document.getElementById('fpZoneMdp').style.display = f.traite ? '' : 'none';
+    const p = f.protege || {}; // [DROITS]
+    document.getElementById('fpZoneMdp').style.display = f.traite || p.suivi ? '' : 'none';
+    document.getElementById('fpBtnVoir').style.display = p.suivi ? '' : 'none';
+    document.getElementById('fpZoneCode').style.display = p.remplir ? '' : 'none';
+    document.getElementById('fpBtnCode').style.display = f.type === 'tableau' ? '' : 'none';
+    document.getElementById('fpCode').value = ''; document.getElementById('fpMdp').value = '';
+    fpTableauOuvert = false;
     document.getElementById('fpFiltreZone').style.display = f.traite ? '' : 'none';
     fpRemplirPersonnes_();
     document.getElementById('fpBtnEnvoyer').style.display = f.type === 'tableau' ? 'none' : '';
@@ -11909,7 +11966,7 @@ function fpOuvrir(id) {
         fpPeriode = fpPeriodeCourante_(f);
         fpCells = {};
         fpAfficherTableau();
-        fpChargerTableau();
+        if (!p.remplir) fpChargerTableau();
     } else {
         fpRendre_(f.type === 'calque' ? { ident: f.ident, champs: fpChampsCalque_(f) } : f, document.getElementById('fpChamps'), 'fpc_');
         if (f.type === 'calque') fpChargerImage_(f).catch(e => showError('Scan du document illisible : ' + (e && e.message || e)));
@@ -11958,6 +12015,7 @@ async function fpEnvoyer() {
     const auteurEl = document.getElementById('fpc_auteur');
     const auteur = auteurEl ? auteurEl.value.trim() : '';
     if (f.ident && !auteur) { showError('Indiquer votre nom.'); return; }
+    if (fpProtege_('remplir') && !fpCode_()) { showError('Saisir le code.'); document.getElementById('fpCode').focus(); return; } // [DROITS]
     for (const c of champs) {
         const x = v[c.id];
         const vide = c.type === 'emplacement' ? !x.allee : !x;
@@ -11970,7 +12028,7 @@ async function fpEnvoyer() {
             (f.zones || []).forEach(z => { if (z.auto === 'nom' && !v[z.id]) v[z.id] = auteur; });
             pdf = await fpPdfCalque_(f, v, racine);
         }
-        const res = await fpGs_('fpSoumettre', f.id, v, auteur, pushToken || '', pdf);
+        const res = await fpGs_('fpSoumettre', f.id, v, auteur, pushToken || '', pdf, fpCode_());
         hideLoading();
         if (!res || !res.success) { showError((res && res.error) || 'Envoi impossible.'); return; }
         showToast('Envoyé ✅', 'success');
@@ -12040,7 +12098,7 @@ function fpTelecharger_(b64, nom, mime) {
 async function fpVoirPdf(fileId) {
     showLoading();
     try {
-        const res = await fpGs_('fpPdf', fpCourant.id, fileId);
+        const res = await fpGs_('fpPdf', fpCourant.id, fileId, fpCode_());
         hideLoading();
         if (!res || !res.success) { showError((res && res.error) || 'PDF introuvable.'); return; }
         fpTelecharger_(res.b64, res.nom, 'application/pdf');
@@ -12083,14 +12141,17 @@ function fpNouveauTableau() {
 }
 function fpChargerTableau() {
     const f = fpCourant;
+    if (fpProtege_('remplir') && !fpCode_()) { showError('Saisir le code.'); document.getElementById('fpCode').focus(); return; } // [DROITS]
     google.script.run.withSuccessHandler(res => {
-        if (!res || !res.success || fpCourant !== f) return;
+        if (fpCourant !== f) return;
+        if (!res || !res.success) { if (res && res.motDePasse) showError(res.error); return; }
+        fpTableauOuvert = true;
         fpSaisiesListe = res.saisies || [];
         if (f.frequence === 'demande' && !fpPeriode && fpSaisiesListe.length) fpPeriode = fpSaisiesListe[0].periode || '';
         const ligne = fpSaisiesListe.find(s => s.periode === fpPeriode);
         fpCells = ligne ? ((ligne.donnees || {}).cells || {}) : {};
         fpAfficherTableau();
-    }).withFailureHandler(err => showError('Connexion impossible : ' + (err && err.message || err))).fpSaisies(f.id);
+    }).withFailureHandler(err => showError('Connexion impossible : ' + (err && err.message || err))).fpSaisies(f.id, null, null, fpCode_());
 }
 function fpAfficherTableau() {
     const f = fpCourant, box = document.getElementById('fpTableau');
@@ -12099,6 +12160,7 @@ function fpAfficherTableau() {
         + '<input type="text" class="op-input" id="fpt_auteur" list="fpPersonnes" autocomplete="off" maxlength="80" placeholder="Commencez à taper votre nom…" value="' + dbEsc(garde) + '"></div>'
         + '<div class="fp-periode"><b>' + dbEsc(fpLibellePeriode_(fpPeriode)) + '</b>'
         + (f.frequence === 'demande' ? '<button type="button" class="btn-reset cfg-btn-ajout" onclick="fpNouveauTableau()">＋ Nouveau tableau</button>' : '') + '</div>';
+    if (fpProtege_('remplir') && !fpTableauOuvert) { box.innerHTML = '<div class="cfg-vide">Saisir le code pour ouvrir le tableau.</div>'; return; } // [DROITS]
     if (!fpPeriode) { box.innerHTML = h + '<div class="cfg-vide">Appuyer sur « Nouveau tableau » pour commencer.</div>'; return; }
     h += '<div class="cfg-tab-zone"><table class="fp-grille"><tr><th></th>' + f.colonnes.map(c => '<th>' + dbEsc(c.nom) + '</th>').join('') + '</tr>'
         + f.lignes.map((l, i) => '<tr><th>' + dbEsc(l) + '</th>' + f.colonnes.map((c, j) => {
@@ -12120,7 +12182,7 @@ function fpEcrireCase_(l, c, valeur) {
         fpCells = res.cells || {};
         fpAfficherTableau();
     }).withFailureHandler(err => { showError('Connexion impossible : ' + (err && err.message || err)); fpAfficherTableau(); })
-      .fpCellule(f.id, fpPeriode, l, c, valeur, auteur);
+      .fpCellule(f.id, fpPeriode, l, c, valeur, auteur, fpCode_());
 }
 
 // ----- Suivi -----
@@ -12134,12 +12196,16 @@ function fpChampsSuivi_(f) { return f.type === 'calque' ? fpChampsCalque_(f) : (
 function fpChargerSuivi() {
     if (!fpCourant) return;
     const ul = document.getElementById('fpSuivi');
+    if (fpProtege_(fpCourant.type === 'tableau' ? 'remplir' : 'suivi') && !fpCode_()) { // [DROITS]
+        fpSaisiesListe = []; document.getElementById('fpCompte').textContent = '';
+        ul.innerHTML = '<li class="db-live-vide">Saisir le code pour voir le suivi.</li>'; return;
+    }
     ul.innerHTML = '<li class="db-live-vide">Chargement…</li>';
     google.script.run.withSuccessHandler(res => {
         if (!res || !res.success) { ul.innerHTML = '<li class="db-live-vide">' + dbEsc((res && res.error) || 'Lecture impossible') + '</li>'; return; }
         fpSaisiesListe = res.saisies || [];
         fpAfficherSuivi();
-    }).withFailureHandler(() => { ul.innerHTML = '<li class="db-live-vide">Connexion impossible</li>'; }).fpSaisies(fpCourant.id);
+    }).withFailureHandler(() => { ul.innerHTML = '<li class="db-live-vide">Connexion impossible</li>'; }).fpSaisies(fpCourant.id, null, null, fpCode_());
 }
 
 function fpAfficherSuivi() {
@@ -12193,7 +12259,7 @@ async function fpExporter() {
     const du = iso(document.getElementById('fpDu').value), au = iso(document.getElementById('fpAu').value);
     // [EXPORT XLS] moteur commun
     mcxLancer(async () => {
-        const res = await fpGs_('fpSaisies', f.id, du || null, au || null);
+        const res = await fpGs_('fpSaisies', f.id, du || null, au || null, fpCode_());
         if (!res || !res.success) throw new Error((res && res.error) || 'Lecture impossible');
         let colonnes, lignes = [];
         if (f.type === 'tableau') {
@@ -12217,6 +12283,90 @@ async function fpExporter() {
         return {
             fichier: mcxNomFichier(f.nom, du, au), titre: f.nom, sousTitre: du && au ? mcxPeriodeTexte(du, au) : (du ? 'Depuis le ' + mcxFr(du) : (au ? "Jusqu'au " + mcxFr(au) : 'Toutes les saisies')),
             feuilles: [{ nom: 'Saisies', colonnes: colonnes, lignes: lignes, vide: 'Aucune saisie.' }]
+        };
+    });
+}
+
+// ===== [DROITS] CONFIGURATION › DROITS DES CODES (serveur : Droits.gs) =====
+// drEtat = { codes: [{ id, nom, admin, pin }], actions: [{ id, module, ico, nom, codes, fixe, pins, fp }] }
+let drEtat = null, drChoix = {}, drOuverts = null;
+function drCharger(apres) {
+    showLoading();
+    google.script.run.withSuccessHandler(res => {
+        hideLoading();
+        if (!res || !res.success) { cfgRefus_(res); return; }
+        drRecevoir_(res);
+        if (apres) apres();
+    }).withFailureHandler(cfgEchec_).cfgLireDroits(cfgMdpSession);
+}
+function drRecevoir_(res) {
+    drEtat = { codes: res.codes || [], actions: res.actions || [] };
+    drChoix = {};
+    drEtat.actions.forEach(a => { drChoix[a.id] = a.codes.slice(); });
+    if (document.getElementById('cfgVueDroits').style.display !== 'none') drAfficher();
+}
+function drModules_() {
+    const l = [];
+    drEtat.actions.forEach(a => {
+        let m = l.find(x => x.module === a.module && x.fp === a.fp);
+        if (!m) { m = { module: a.module, ico: a.ico, fp: a.fp, actions: [] }; l.push(m); }
+        m.actions.push(a);
+    });
+    return l;
+}
+// Puces d'une action : Admin (toujours, verrouillé) + codes possibles. sel = codes cochés ; data-a = action
+function drPuces_(a, sel, attr) {
+    const codes = drEtat.codes.filter(c => !c.admin && (!a.pins || c.pin));
+    return '<span class="dr-chip on fixe">🔒 Admin</span>' + (a.fixe ? '' : codes.map(c => {
+        const on = sel.indexOf(c.id) !== -1;
+        return '<button type="button" class="dr-chip' + (on ? ' on' : '') + '" ' + attr + ' data-c="' + dbEsc(c.id) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '') + dbEsc(c.nom) + '</button>';
+    }).join(''));
+}
+function drAfficher() {
+    if (!drEtat) return;
+    const mods = drModules_();
+    if (!drOuverts) { drOuverts = {}; if (mods.length) drOuverts[mods[0].module] = true; }
+    const box = document.getElementById('drModules');
+    box.innerHTML = mods.map(m => {
+        const ouvert = !!drOuverts[m.module], n = m.actions.length;
+        return '<div class="dr-mod"><button type="button" class="dr-tete" data-m="' + dbEsc(m.module) + '" aria-expanded="' + ouvert + '"><span class="dr-ico">' + dbEsc(m.ico) + '</span>'
+            + '<span>' + dbEsc(m.module) + '<small>' + n + ' action' + (n > 1 ? 's' : '') + '</small></span><span class="dr-fl">' + (ouvert ? '▴' : '▾') + '</span></button>'
+            + (ouvert ? m.actions.map(a => '<div class="dr-act"><b>' + dbEsc(a.nom) + '</b><div class="dr-chips">' + drPuces_(a, drChoix[a.id] || [], 'data-a="' + dbEsc(a.id) + '"') + '</div></div>').join('') : '')
+            + '</div>';
+    }).join('') || '<div class="cfg-vide">Aucune action protégée.</div>';
+    box.querySelectorAll('.dr-tete').forEach(b => { b.onclick = () => { drOuverts[b.dataset.m] = !drOuverts[b.dataset.m]; drAfficher(); }; });
+    box.querySelectorAll('button.dr-chip[data-a]').forEach(b => { b.onclick = () => {
+        const l = drChoix[b.dataset.a], i = l.indexOf(b.dataset.c);
+        if (i === -1) l.push(b.dataset.c); else l.splice(i, 1);
+        drAfficher();
+    }; });
+}
+function drEnregistrer() {
+    if (!drEtat) return;
+    showLoading();
+    google.script.run.withSuccessHandler(res => {
+        hideLoading();
+        if (!res || !res.success) { cfgRefus_(res); return; }
+        drRecevoir_(res);
+        showToast(res.message || 'Enregistré', 'success');
+        cfgChargerAccueil(true); // journal à jour
+    }).withFailureHandler(cfgEchec_).cfgEnregistrerDroits(cfgMdpSession, drChoix);
+}
+// [EXPORT XLS] Droits du site : une ligne par action, une colonne par code ; 2e feuille par code
+function drExporter() {
+    if (!drEtat) return;
+    mcxLancer(async () => {
+        const codes = drEtat.codes;
+        const permis = (a, c) => c.admin || (!a.fixe && (drChoix[a.id] || []).indexOf(c.id) !== -1);
+        const site = (document.getElementById('cfgSiteActuel').textContent || '').replace(/^.*: /, '').trim();
+        return {
+            fichier: mcxNomFichier('Droits des codes'), titre: 'Droits des codes', sousTitre: site ? 'Site ' + site : '',
+            feuilles: [
+                { nom: 'Par action', colonnes: [{ t: 'Module', l: 20 }, { t: 'Action', l: 26 }].concat(codes.map(c => ({ t: c.nom, type: 'oui', l: 11 }))),
+                  lignes: drEtat.actions.map(a => [a.module, a.nom].concat(codes.map(c => permis(a, c)))), vide: 'Aucune action.' },
+                { nom: 'Par code', colonnes: [{ t: 'Code', l: 20 }, { t: 'Actions autorisées', wrap: true, l: 80 }],
+                  lignes: codes.map(c => [c.nom, c.admin ? 'Toutes' : drEtat.actions.filter(a => permis(a, c)).map(a => a.module + ' › ' + a.nom).join('\n') || 'Aucune']), vide: 'Aucun code.' }
+            ]
         };
     });
 }
@@ -12830,6 +12980,7 @@ function cfgAfficherFormsCrees() {
 }
 function cfgNouveauForm(silencieux, type) {
     cfgFpEdit = { id: '', type: type || 'formulaire', nom: '', icone: '📋', desc: '', bloc: 'accueil', liste: '', push: false, ident: true, traite: true, publie: false,
+        protege: { remplir: false, suivi: false }, droits: null, // [DROITS]
         champs: [{ id: '', nom: 'Description', type: 'long', options: [], oblig: true }],
         lignes: ['Ligne 1', 'Ligne 2'], colonnes: [{ nom: 'Fait', type: 'case' }], frequence: 'jour', zones: [], image: null };
     cfgCqSel = null;
@@ -12866,6 +13017,9 @@ function cfgRemplirEditeurForm() {
     document.getElementById('cfgFpZoneCalque').style.display = f.type === 'calque' ? '' : 'none';
     document.getElementById('cfgFpLigneIdent').style.display = f.type === 'tableau' ? 'none' : '';
     document.getElementById('cfgFpLigneTraite').style.display = f.type === 'tableau' ? 'none' : '';
+    document.getElementById('cfgFpLigneSuivi').style.display = f.type === 'tableau' ? 'none' : ''; // [DROITS] tableau : lecture = Remplir
+    ['remplir', 'suivi'].forEach(k => { document.getElementById('cfgFp_p_' + k).checked = !!(f.protege || {})[k]; });
+    cfgFpDroitsInit_();
     document.getElementById('cfgFpApercuCarte').style.display = f.type === 'calque' ? 'none' : '';
     document.getElementById('cfgFpEditeur').classList.toggle('calque', f.type === 'calque');
     if (f.type === 'formulaire') cfgChampsEditeur_(document.getElementById('cfgFpChamps'), f.champs, FP_TYPES, cfgApercuForm);
@@ -12885,6 +13039,7 @@ function cfgLireEnTeteForm_() {
     f.bloc = document.getElementById('cfgFpBloc').value;
     f.liste = document.getElementById('cfgFpListe').value;
     ['push', 'ident', 'traite'].forEach(k => { f[k] = document.getElementById('cfgFp_' + k).checked; });
+    f.protege = { remplir: document.getElementById('cfgFp_p_remplir').checked, suivi: f.type !== 'tableau' && document.getElementById('cfgFp_p_suivi').checked }; // [DROITS]
     if (f.type === 'tableau') {
         f.lignes = document.getElementById('cfgFpLignes').value.split('\n').map(s => s.trim()).filter(Boolean);
         f.frequence = document.getElementById('cfgFpFreq').value;
@@ -12940,9 +13095,40 @@ async function cfgEnregistrerForm(publier) {
             const nf = (res.formulaires || []).find(x => x.id === res.id);
             if (nf) cfgFpEdit = Object.assign({ champs: [], lignes: [], colonnes: [], zones: [], image: null }, JSON.parse(JSON.stringify(nf)));
         }
+        if (res && res.success) drEtat = null; // [DROITS] relu à l'ouverture suivante
         cfgRetourSite_(res, 'forms');
         cfgFpOnglet('crees');
     }).withFailureHandler(cfgEchec_).cfgEnregistrerFormulaire(cfgMdpSession, f);
+}
+// [DROITS] Codes autorisés pour les actions protégées du formulaire en cours (cfgFpEdit.droits)
+function cfgFpDroitsInit_() {
+    const f = cfgFpEdit;
+    if (!f || f.droits) { cfgFpDroitsAfficher(); return; }
+    if (!drEtat) { cfgFpDroitsAfficher(); drCharger(() => { if (cfgFpEdit === f) cfgFpDroitsInit_(); }); return; }
+    const tous = drEtat.codes.filter(c => !c.admin).map(c => c.id);
+    f.droits = {};
+    ['remplir', 'suivi', 'traite'].forEach(k => {
+        const a = f.id ? drEtat.actions.find(x => x.id === 'fp:' + f.id + ':' + k) : null;
+        f.droits[k] = a ? a.codes.slice() : (k === 'traite' ? tous.slice() : []);
+    });
+    cfgFpDroitsAfficher();
+}
+function cfgFpDroitsAfficher() {
+    const f = cfgFpEdit;
+    if (!f) return;
+    const coche = { remplir: 'cfgFp_p_remplir', suivi: 'cfgFp_p_suivi', traite: 'cfgFp_traite' };
+    const vide = { remplir: 'Tout le monde', suivi: 'Tout le monde', traite: 'Pas de statut traité' };
+    Object.keys(coche).forEach(k => {
+        const box = document.getElementById('cfgFpD_' + k);
+        if (!document.getElementById(coche[k]).checked) { box.innerHTML = '<div class="cfg-aide" style="margin:0">' + vide[k] + '</div>'; return; }
+        if (!drEtat || !f.droits) { box.innerHTML = '<div class="cfg-aide" style="margin:0">Chargement…</div>'; return; }
+        box.innerHTML = '<div class="dr-chips">' + drPuces_({}, f.droits[k], 'data-fpk="' + k + '"') + '</div>';
+        box.querySelectorAll('button[data-fpk]').forEach(b => { b.onclick = () => {
+            const l = f.droits[k], i = l.indexOf(b.dataset.c);
+            if (i === -1) l.push(b.dataset.c); else l.splice(i, 1);
+            cfgFpDroitsAfficher();
+        }; });
+    });
 }
 async function cfgSupprimerForm() {
     if (!cfgFpEdit || !cfgFpEdit.id) return;
@@ -14028,6 +14214,7 @@ function bnnEnvoyer() {
 // ===== [INVENTAIRE EPI] (InventaireEpi.gs, code revérifié par le serveur à chaque appel) =====
 let invCodeSession = '', invLignes = [];
 let invQui = ''; // [PIN] agent identifié par son code PIN (auteur automatique)
+let invDroits = { compter: true, seuils: true, mvt: true }, invNomCode = ''; // [DROITS] droits du code saisi (invOuvrir)
 function invOuvrirEcran() {
     document.getElementById('invRecherche').value = '';
     if (invCodeSession) { document.getElementById('invConsult').style.display = 'none'; invAppel('invOuvrir', []); return; }
@@ -14040,7 +14227,7 @@ function invOuvrirEcran() {
 }
 function invDeverrouiller() {
     const code = document.getElementById('invCode').value;
-    if (!requireFields([[code, 'Saisir le code PIN.']])) return;
+    if (!requireFields([[code, 'Saisir le code.']])) return;
     invCodeSession = code;
     invAppel('invOuvrir', []);
 }
@@ -14061,8 +14248,18 @@ function invAppel(fonction, args, apres) {
             if (res.qui !== undefined) invQui = res.qui || '';
             const qg = document.getElementById('invQuiChoix');
             if (qg) qg.style.display = invQui ? 'none' : '';
+            // [DROITS] comptage, seuils et mouvements selon le code (Configuration › Droits des codes)
+            if (res.droits) invDroits = res.droits;
+            if (res.code !== undefined) invNomCode = res.code || '';
+            const d = invDroits;
+            if (qg && !d.compter) qg.style.display = 'none';
             const qb = document.getElementById('invQuiBandeau');
-            if (qb) { qb.style.display = invQui ? '' : 'none'; qb.textContent = '👤 Inventaire fait par ' + invQui; }
+            const bandeau = invQui ? '👤 Inventaire fait par ' + invQui
+                : (!d.compter ? '👤 ' + invNomCode + (d.seuils ? ' · seuils seulement' : '') : '');
+            if (qb) { qb.style.display = bandeau ? '' : 'none'; qb.textContent = bandeau; }
+            document.getElementById('invBtnValider').style.display = d.compter || d.seuils ? '' : 'none';
+            document.getElementById('invBtnValider').textContent = d.compter ? '✅ Valider l\'inventaire' : '✅ Enregistrer les seuils';
+            document.getElementById('invZoneMvt').style.display = d.mvt ? '' : 'none';
             invAfficher();
             invMouvementsAfficher(res.mouvements || []);
             if (apres) apres(res);
@@ -14101,7 +14298,9 @@ function invAfficher() {
     const corps = document.getElementById('invCorps');
     // Saisies en cours gardées quand on filtre
     const saisies = {};
-    corps.querySelectorAll('tr[data-a]').forEach(tr => { saisies[tr.dataset.a] = { c: tr.querySelector('.inv-c').value, s: tr.querySelector('.inv-s').value }; });
+    const val_ = (tr, cl) => { const el = tr.querySelector(cl); return el ? el.value : null; };
+    corps.querySelectorAll('tr[data-a]').forEach(tr => { saisies[tr.dataset.a] = { c: val_(tr, '.inv-c'), s: val_(tr, '.inv-s') }; });
+    const d = invDroits; // [DROITS] colonne non autorisée : valeur en lecture seule
     corps.innerHTML = invLignes.map((l, i) => {
         const bas = l.suivi && l.stock < l.seuil;
         const sv = saisies[l.article];
@@ -14109,8 +14308,8 @@ function invAfficher() {
         return '<tr data-a="' + dbEsc(l.article) + '" data-i="' + i + '"' + (cache ? ' style="display:none"' : '') + '><td><b>' + dbEsc(l.article) + '</b>'
             + (l.dernierInv ? '<br><small style="color:#888">Compté le ' + dbEsc(l.dernierInv) + '</small>' : '') + '</td>'
             + '<td>' + (l.suivi ? dbEsc(l.stock) + (bas ? '<span class="inv-tag">bas</span>' : '') : '<span class="inv-tag ns">pas encore compté</span>') + '</td>'
-            + '<td><input type="number" class="inv-c" inputmode="numeric" min="0" placeholder="' + (l.suivi ? dbEsc(l.stock) : '–') + '" value="' + (sv ? dbEsc(sv.c) : '') + '"></td>'
-            + '<td><input type="number" class="inv-s" inputmode="numeric" min="0" value="' + dbEsc(sv ? sv.s : l.seuil) + '"></td></tr>';
+            + '<td>' + (d.compter ? '<input type="number" class="inv-c" inputmode="numeric" min="0" placeholder="' + (l.suivi ? dbEsc(l.stock) : '–') + '" value="' + (sv && sv.c != null ? dbEsc(sv.c) : '') + '">' : '<span class="inv-lu">—</span>') + '</td>'
+            + '<td>' + (d.seuils ? '<input type="number" class="inv-s" inputmode="numeric" min="0" value="' + dbEsc(sv && sv.s != null ? sv.s : l.seuil) + '">' : '<span class="inv-lu">' + dbEsc(l.seuil) + '</span>') + '</td></tr>';
     }).join('') || '<tr><td colspan="4" class="op-vide">Aucun article dans le catalogue EPI.</td></tr>';
     corps.querySelectorAll('input').forEach(inp => inp.addEventListener('input', invCompteurs));
     document.getElementById('invEntArticle').innerHTML = '<option value="">Article…</option>'
@@ -14121,6 +14320,7 @@ function invCompteurs() {
     let ecarts = 0;
     document.querySelectorAll('#invCorps tr[data-a]').forEach(tr => {
         const l = invLignes[Number(tr.dataset.i)], inp = tr.querySelector('.inv-c');
+        if (!inp) return;
         const ecart = inp.value !== '' && l.suivi && Number(inp.value) !== l.stock;
         inp.classList.toggle('ecart', ecart);
         if (ecart) ecarts++;
@@ -14139,13 +14339,14 @@ async function invValiderEcran() {
     let nbComptes = 0;
     document.querySelectorAll('#invCorps tr[data-a]').forEach(tr => {
         const l = invLignes[Number(tr.dataset.i)];
-        const c = tr.querySelector('.inv-c').value.trim(), s = tr.querySelector('.inv-s').value.trim();
+        const ci = tr.querySelector('.inv-c'), si = tr.querySelector('.inv-s');
+        const c = ci ? ci.value.trim() : '', s = si ? si.value.trim() : String(l.seuil);
         if (c === '' && Number(s || 0) === Number(l.seuil)) return;
         if (c !== '') nbComptes++;
         comptes.push({ article: l.article, compte: c, seuil: s });
     });
     if (!comptes.length) { showError('Aucun comptage ni seuil modifié.'); return; }
-    const nom = invQui || getSelectedValue('nom_formInvEpi'); // [PIN] agent identifié
+    const nom = invQui || getSelectedValue('nom_formInvEpi') || (!invDroits.compter ? invNomCode : ''); // [PIN] agent identifié ; [DROITS] seuils seuls : nom du code
     if (!requireFields([[nom, 'Indiquer qui a fait l\'inventaire.']])) return;
     const ok = await askConfirm(nbComptes ? 'Valider l\'inventaire (' + nbComptes + ' article(s) compté(s)) ? Le stock prend les quantités comptées et le récapitulatif part par mail.'
                                           : 'Enregistrer les seuils modifiés ?', { title: 'Inventaire EPI', okLabel: 'Valider', danger: false });
