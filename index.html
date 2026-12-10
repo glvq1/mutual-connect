@@ -1247,6 +1247,8 @@ html.mc-sombre .mat-consigne-mail { color: var(--primary); }
 html.mc-sombre .cfg-groupe-desc { background: #26231f; }
 .cfg-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 4px 0 12px; }
 .cfg-kpi { border: 2px solid var(--border-color); border-radius: 12px; padding: 12px 14px; }
+.cfg-ml-erreur { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: #fbe9e5; border: 2px solid #e8b4a8; color: #8a2f1f; font-size: 14px; line-height: 1.4; }
+html.mc-sombre .cfg-ml-erreur { background: #3a2420; border-color: #6b352b; color: #f0b4a6; }
 .cfg-kpi b { display: block; font-size: 22px; font-weight: 800; color: var(--dark); font-variant-numeric: tabular-nums; }
 .cfg-kpi span { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
 .cfg-kpi.ok b { color: var(--green, #1e8449); } .cfg-kpi.w b { color: #a85400; }
@@ -4258,7 +4260,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.2</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.3</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6171,6 +6173,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <label class="field-label">Compte d'envoi du site</label>
                         <div class="cfg-aide">Le secours prend le relais si le principal échoue (quota atteint, panne). Chaque site a ses compteurs.</div>
                         <div class="cfg-kpis" id="cfgMlKpis"></div>
+                        <div class="cfg-ml-erreur" id="cfgMlErreur" style="display:none;"></div>
                         <div class="cfg-grille2">
                             <div><label class="field-label" for="cfgMlPrincipal">Principal</label><select id="cfgMlPrincipal" class="op-input" onchange="cfgMlVisibilite()"></select></div>
                             <div><label class="field-label" for="cfgMlSecours">Secours</label><select id="cfgMlSecours" class="op-input" onchange="cfgMlVisibilite()"></select></div>
@@ -13083,7 +13086,7 @@ async function cfgCqVoirPdf() {
 }
 
 // ----- Envoi des mails -----
-const CFG_FOURN = { gmail: 'Gmail (compte du script)', relais: 'Relais Gmail (autre compte Google)', brevo: 'Brevo', aucun: 'Aucun' };
+const CFG_FOURN = { gmail: 'Gmail', relais: 'Relais Gmail', brevo: 'Brevo', aucun: 'Aucun' };
 function cfgAfficherMails() {
     const m = cfgSiteDonnees.mails || {};
     const opts = (sel, avecAucun) => Object.keys(CFG_FOURN).filter(k => avecAucun || k !== 'aucun').map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + CFG_FOURN[k] + '</option>').join('');
@@ -13093,15 +13096,20 @@ function cfgAfficherMails() {
     document.getElementById('cfgMlBrevoNom').value = (m.brevo || {}).nom || '';
     document.getElementById('cfgMlBrevoQuota').value = (m.brevo || {}).quota || 300;
     document.getElementById('cfgMlBrevoCle').value = '';
-    document.getElementById('cfgMlBrevoCle').placeholder = m.brevoCle ? 'Clé API enregistrée (laisser vide pour la garder)' : 'Clé API Brevo (xkeysib-…)';
+    document.getElementById('cfgMlBrevoCle').placeholder = m.brevoCle ? 'Clé API enregistrée' : 'Clé API Brevo';
     document.getElementById('cfgMlRelaisUrl').value = (m.relais || {}).url || '';
     document.getElementById('cfgMlRelaisQuota').value = (m.relais || {}).quota || 100;
     document.getElementById('cfgMlRelaisSecret').value = '';
-    document.getElementById('cfgMlRelaisSecret').placeholder = m.relaisSecret ? 'Code secret enregistré (laisser vide pour le garder)' : 'Code secret du relais';
+    document.getElementById('cfgMlRelaisSecret').placeholder = m.relaisSecret ? 'Code secret enregistré' : 'Code secret du relais';
     document.getElementById('cfgMlPlafond').value = m.plafond10 || 40;
     document.getElementById('cfgMlAlerte').value = m.alerteBas != null ? m.alerteBas : 20;
-    document.getElementById('cfgMlKpis').innerHTML = [[m.envoyesAujourdhui || 0, 'envoyés aujourd\'hui'], [m.restants != null ? m.restants : '?', 'restants (' + (CFG_FOURN[m.principal] || '') + ')'], [m.enAttente || 0, 'en file d\'attente']]
+    document.getElementById('cfgMlKpis').innerHTML = [[m.envoyesAujourdhui || 0, 'envoyés aujourd\'hui'], [m.restants != null ? m.restants : '?', 'restants ' + (CFG_FOURN[m.principal] || '')], [m.enAttente || 0, 'en file d\'attente']]
         .map(k => '<div class="cfg-kpi"><b>' + dbEsc(k[0]) + '</b><span>' + dbEsc(k[1]) + '</span></div>').join('');
+    const err = m.derniereErreur, errDiv = document.getElementById('cfgMlErreur');
+    errDiv.style.display = err ? '' : 'none';
+    errDiv.innerHTML = err ? '⚠️ <b>' + dbEsc(CFG_FOURN[err.f] || err.f) + ' a refusé le dernier envoi</b>'
+        + (err.quand ? ' · ' + dbEsc(new Date(err.quand).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) : '')
+        + '<br>' + dbEsc(err.msg || '') : '';
     cfgMlVisibilite();
 }
 function cfgMlVisibilite() {
