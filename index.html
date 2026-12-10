@@ -4258,7 +4258,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.1</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.2</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -9918,6 +9918,11 @@ function entHeure_(iso) {
     const d = new Date(iso);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
+// [ENTRETIEN DATE] horodatage avec la date : « 10/12 08:12 »
+function entDateHeure_(iso) {
+    const d = new Date(iso);
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' ' + entHeure_(iso);
+}
 function entJourCle_(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 // « aujourd'hui 17:00 », « demain 12:00 », « ven. 28/11 17:00 »
 function entQuand_(iso) {
@@ -9951,20 +9956,21 @@ function entQte_(t) {
 function entExec_(t, agents) {
     if (t.debut && !t.fin && t.pause_debut) {
         const veille = entJourCle_(new Date(t.pause_debut)) !== entJourCle_(new Date());
-        return '⏸ En pause depuis ' + (veille ? entQuand_(t.pause_debut) : entHeure_(t.pause_debut)) + (t.pause_motif ? ' (' + dbEsc(t.pause_motif) + ')' : '')
+        return '⏸ En pause depuis le ' + entDateHeure_(t.pause_debut) + (t.pause_motif ? ' (' + dbEsc(t.pause_motif) + ')' : '')
             + ' · ' + entDuree_(entTravailMin_(t)) + ' de travail · ' + dbEsc(entNomAgent_(t.fait_par, agents))
             + (t.pause_rappel && !veille ? ' · rappel à ' + entHeure_(t.pause_rappel) : '')
             + (veille ? ' · à clore' : ' · à terminer aujourd\'hui') + (t.quantite_libelle ? entQte_(t).replace(' : ', ' déjà saisis : ') : '');
     }
-    if (t.debut && !t.fin) return '▶ Commencé à ' + entHeure_(t.debut) + ' par ' + dbEsc(entNomAgent_(t.fait_par, agents))
+    if (t.debut && !t.fin) return '▶ Commencé le ' + entDateHeure_(t.debut) + ' par ' + dbEsc(entNomAgent_(t.fait_par, agents))
         + (Number(t.pause_min) ? ' · ' + entDuree_(t.pause_min) + ' de pause' : '') + (t.quantite_libelle ? entQte_(t).replace(' : ', ' déjà saisis : ') : '');
     if (t.statut === 'non_fait') {
-        return '✗ Non fait' + (t.non_fait_le ? ' (' + entHeure_(t.non_fait_le) + ')' : '') + ' par ' + dbEsc(entNomAgent_(t.termine_par || t.fait_par, agents))
+        return '✗ Non fait' + (t.non_fait_le ? ' le ' + entDateHeure_(t.non_fait_le) : '') + ' par ' + dbEsc(entNomAgent_(t.termine_par || t.fait_par, agents))
             + ' · motif : ' + dbEsc(t.justification || '');
     }
     if (t.fin) {
         const par = entNomAgent_(t.fait_par, agents), fin = t.termine_par && t.termine_par !== t.fait_par ? entNomAgent_(t.termine_par, agents) : '';
-        return '✓ ' + entHeure_(t.debut) + ' → ' + entHeure_(t.fin) + ' · ' + entDuree_(t.duree_min) + (Number(t.pause_min) ? ' (hors ' + entDuree_(t.pause_min) + ' de pause)' : '')
+        const memeJour = entJourCle_(new Date(t.debut)) === entJourCle_(new Date(t.fin)); // [ENTRETIEN DATE]
+        return '✓ ' + entDateHeure_(t.debut) + ' → ' + (memeJour ? entHeure_(t.fin) : entDateHeure_(t.fin)) + ' · ' + entDuree_(t.duree_min) + (Number(t.pause_min) ? ' (hors ' + entDuree_(t.pause_min) + ' de pause)' : '')
             + ' · ' + dbEsc(par) + (fin ? ' (terminé par ' + dbEsc(fin) + ')' : '') + entQte_(t);
     }
     return '';
@@ -10290,7 +10296,7 @@ function entTraiterUrgence_(id, u, ident) {
 }
 
 // ----- Écran « Suivi » -----
-const ENT_PERIODES = [['jour', 'Aujourd\'hui'], ['semaine', 'Cette semaine'], ['semaine_prec', 'Semaine dernière'], ['mois', 'Ce mois'], ['mois_prec', 'Mois dernier'], ['dates', 'Du… au…']];
+const ENT_PERIODES = [['jour', 'Aujourd\'hui'], ['veille', 'Veille'], ['semaine', 'Cette semaine'], ['semaine_prec', 'Semaine dernière'], ['mois', 'Ce mois'], ['mois_prec', 'Mois dernier'], ['dates', 'Du… au…']];
 // [ENTRETIEN DATES] période libre « Du… au… » (2 mois maximum, limite de la base)
 let entDatesDu = '', entDatesAu = '';
 const ENT_DATES_MAX = 62;
@@ -10301,6 +10307,7 @@ function entBornes_(p) {
     if (p === 'dates' && entDatesDu && entDatesAu) return [new Date(entDatesDu + 'T12:00:00'), new Date(entDatesAu + 'T12:00:00')];
     const lundi = new Date(j); lundi.setDate(j.getDate() - ((j.getDay() + 6) % 7));
     if (p === 'jour') return [j, j];
+    if (p === 'veille') { const v = new Date(j); v.setDate(j.getDate() - 1); return [v, v]; } // [ENTRETIEN VEILLE]
     if (p === 'semaine' || p === 'semaine_prec') {
         const du = new Date(lundi); if (p === 'semaine_prec') du.setDate(du.getDate() - 7);
         const au = new Date(du); au.setDate(du.getDate() + 6);
