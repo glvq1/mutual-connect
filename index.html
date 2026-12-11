@@ -206,7 +206,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
   window.google.script = { run: runner(null, null, undefined) };
 
   // ===== Temps réel Supabase =====
-  // Changement dans une table → module(s) de synchro de l'appli concerné(s) → nouvelle version →
+  // Changement dans une table (signal) → module(s) de synchro de l'appli concerné(s) → nouvelle version →
   // l'écran ouvert se relit tout de suite (mécanisme [SYNCHRO] de l'appli) au lieu d'attendre 10 s.
   var TABLES = {
     gares: ['gares_attributions', 'portes_attributions', 'gares_blocages', 'tournees_parties', 'plans_chargement'],
@@ -270,21 +270,29 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     differer('synchro', function () { if (typeof window.syVerifier === 'function') { try { window.syVerifier(true); } catch (e) {} } });
   }
 
+  // [AUDIT C1] Écoute des signaux (table public.signaux : site, table, détail, heure ; aucune donnée métier)
+  // au lieu des tables métier, qui ne sont plus lisibles depuis l'appli. Filtré sur le site de l'appareil.
   function demarrer() {
     if (!window.supabase || !window.supabase.createClient) return;
     var client = window.supabase.createClient(SB.url, SB.cle, { auth: { persistSession: false, autoRefreshToken: false } });
-    modulesTempsReel.forEach(function (m) {
-      var canal = client.channel('mc-' + m);
-      TABLES[m].forEach(function (t) {
-        // Pas de filtre par site : les suppressions ne seraient pas transmises (seule la clé est envoyée)
-        canal = canal.on('postgres_changes', { event: '*', schema: 'public', table: t }, function (p) { changement(m, p); });
-      });
-      var dejaConnecte = false;
-      canal.subscribe(function (etat) {
-        // Reconnexion après coupure : des changements ont pu être manqués → relecture
-        if (etat === 'SUBSCRIBED') { tempsReelOk[m] = true; if (dejaConnecte) changement(m, null); dejaConnecte = true; }
-        else if (etat === 'CHANNEL_ERROR' || etat === 'TIMED_OUT' || etat === 'CLOSED') tempsReelOk[m] = false;
-      });
+    var site = String(SB.site || 'allonnes');
+    var canal = client.channel('mc-signaux-' + site);
+    canal = canal.on('postgres_changes', { event: '*', schema: 'public', table: 'signaux', filter: 'site=eq.' + site }, function (p) {
+      var r = (p && (p.new && p.new.tbl ? p.new : p.old)) || {};
+      var tbl = String(r.tbl || ''), detail = String(r.detail || '');
+      if (!tbl) return;
+      var faux = { table: tbl, new: { cle: detail, form: /^\d+$/.test(detail) ? Number(detail) : undefined } };
+      modulesTempsReel.forEach(function (m) { if (TABLES[m].indexOf(tbl) !== -1) changement(m, faux); });
+    });
+    var dejaConnecte = false;
+    canal.subscribe(function (etat) {
+      // Reconnexion après coupure : des changements ont pu être manqués → relecture
+      if (etat === 'SUBSCRIBED') {
+        modulesTempsReel.forEach(function (m) { tempsReelOk[m] = true; if (dejaConnecte) changement(m, null); });
+        dejaConnecte = true;
+      } else if (etat === 'CHANNEL_ERROR' || etat === 'TIMED_OUT' || etat === 'CLOSED') {
+        modulesTempsReel.forEach(function (m) { tempsReelOk[m] = false; });
+      }
     });
   }
   var sc = document.createElement('script');
