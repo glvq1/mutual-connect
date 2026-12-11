@@ -4276,7 +4276,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.6</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.7</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -9302,7 +9302,7 @@ function createIssueCard(issue) {
                           : `Le ${dbEsc(issue['Vidage demandé le'])} · en attente de l'exploitation (RAE / GV)`) + '</div>' : ''}
         ${issue.archivee ? '' : `<div class="issue-actions">
             ${avecAttente && !issue.treated ? `<button class="btn-attente-issue" onclick="requestAttente('${issue.id}')">${attente ? '✏️ Modifier l\'attente' : '⏳ Mettre en attente'}</button>` : ''}
-            ${vidagePossible && (!vidageDemande || vidageFait) ? `<button class="btn-vidage-issue" onclick="requestAttente('${issue.id}', true)">📦 Demander à ce que les emplacements soient vidés</button>` : ''}
+            ${vidagePossible && !vidageDemande ? `<button class="btn-vidage-issue" onclick="requestAttente('${issue.id}', true)">📦 Demander à ce que les emplacements soient vidés</button>` : ''}
             ${vidagePossible && vidageDemande && !vidageFait ? `<button class="btn-vidage-issue fait" onclick="requestVidageFait('${issue.id}')">✅ Emplacements vidés</button>` : ''}
             <div class="checkbox-treated" onclick="requestTechTreated('${issue.id}', '${issue.formType}')">
                 <input type="checkbox" id="treated_${issue.id}" ${issue.treated ? 'checked' : ''} onchange="event.stopPropagation()">
@@ -9445,7 +9445,8 @@ async function requestAttente(id, vidage) {
     document.getElementById('attentePassword').style.display = locaux ? 'none' : '';
     document.getElementById('attenteInfoBorne').style.display = locaux ? '' : 'none';
     document.getElementById('attenteComment').value = vidage ? '' : (trouve.record.commentaireAttente || '');
-    document.getElementById('attenteCommentLabel').innerHTML = vidage ? 'Commentaire (optionnel) :' : 'Commentaire <span class="required">*</span> (raison de l\'attente) :';
+    document.getElementById('attenteComment').placeholder = vidage ? 'Allée 12, empl. 04 à 08, niveaux 1 à 3...' : 'Pièce commandée, intervention prévue jeudi...';
+    document.getElementById('attenteCommentLabel').innerHTML = vidage ? 'Emplacements à vider <span class="required">*</span> :' : 'Commentaire <span class="required">*</span> (raison de l\'attente) :';
     document.getElementById('attentePassword').value = '';
     document.getElementById('attenteError').classList.remove('show');
     document.getElementById('attenteRetirerBtn').style.display = !vidage && estEnAttente(trouve.record) ? '' : 'none';
@@ -9469,6 +9470,7 @@ function confirmAttente(retirer) {
     const gBtn = document.querySelector('#attenteGravite button.on');
     const gravite = gBtn ? gBtn.dataset.g : '';
     if (cible.gravite && !retirer && !gravite) { errEl.textContent = 'Choisissez la gravité'; errEl.classList.add('show'); return; }
+    if (cible.vidage && commentaire.length < 3) { errEl.textContent = 'Listez tous les emplacements à vider'; errEl.classList.add('show'); return; } // [VIDAGE]
     if (!cible.vidage && !retirer && commentaire.length < 5) { errEl.textContent = 'Commentaire obligatoire : indiquez la raison de l\'attente (pièce commandée, intervention prévue…)'; errEl.classList.add('show'); return; }
     if (!pwd && !cible.locaux) { errEl.textContent = 'Mot de passe requis'; errEl.classList.add('show'); return; }
     showLoading();
