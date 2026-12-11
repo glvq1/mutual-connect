@@ -117,6 +117,16 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
 
   // [ACCÈS SITES] jeton du site (coquille) ; refus « ACCES_SITE » → l'appli redemande le mot de passe du site
   // Clé « jeton » envoyée seulement si l'appareil en a un (base pas encore migrée : fonctions sans paramètre jeton)
+  // [AUDIT I3] identifiant de l'appareil (navigateur) : le serveur compte les mots de passe faux par appareil
+  function idAppareil() {
+    var a = '';
+    try { a = localStorage.getItem('mc_appareil') || ''; } catch (e) {}
+    if (!a) {
+      a = 'ap' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      try { localStorage.setItem('mc_appareil', a); } catch (e) {}
+    }
+    return a;
+  }
   function avecJeton(corps) {
     var j = typeof window.mcJetonSite === 'function' ? window.mcJetonSite() : '';
     if (j) corps.jeton = j;
@@ -135,7 +145,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     return fetch(EXEC, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // pas de pré-vol CORS
-      body: avecJeton({ rpc: nom, args: args, site: (SB && SB.site) || 'allonnes' }), // [MULTI-SITE]
+      body: avecJeton({ rpc: nom, args: args, site: (SB && SB.site) || 'allonnes', appareil: idAppareil() }), // [MULTI-SITE] [AUDIT I3]
       redirect: 'follow',
       credentials: 'omit'
     }).then(function (r) {
@@ -4284,7 +4294,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.8</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.9</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
