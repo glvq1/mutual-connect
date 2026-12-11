@@ -2447,6 +2447,8 @@ body { background: var(--page); padding: 0; }
 .fh-band.b-tech { border-left: 6px solid #e67e22; }
 .fh-band.b-expe { border-left: 6px solid #2e86c1; }
 .fh-band.b-locaux { border-left: 6px solid #b8a57a; }
+.fh-band.b-ent { border-left: 6px solid #1e8449; }
+.fh-band.b-ent .form-icon { background: #e8f6ee; color: #1e6b4f; }
 .fh-band.b-locaux .form-icon { background: #f3eee3; color: var(--secondary); }
 @media (max-width: 600px) { .fh-band .back-button { flex: 1 1 100%; } .fh-band .form-title { font-size: 21px; } }
 
@@ -2514,6 +2516,7 @@ body { background: var(--page); padding: 0; }
 #menuTechnique .menu-card { border-left-color: #e67e22; }
 #menuExpedition .menu-card { border-left-color: #2e86c1; }
 #menuLocaux .menu-card { border-left-color: #b8a57a; }
+#menuEntretien .menu-card { border-left-color: #1e8449; }
 .locaux-input { width:100%; padding:14px; font-size:16px; border:2px solid #ddd; border-radius:8px; outline:none; font-family:inherit; }
 .sous-menu .menu-card-icon { width: 52px; height: 52px; margin: 0; border-radius: 12px; background: #f3eee3; color: var(--secondary); display: flex; align-items: center; justify-content: center; flex: none; font-size: 0; }
 .sous-menu .menu-card-icon .ic { width: 26px; height: 26px; }
@@ -3259,6 +3262,7 @@ html.mc-sombre .fh-band.b-gv { border-left: 6px solid #9b59b6; }
 html.mc-sombre .fh-band.b-tech { border-left: 6px solid #e67e22; }
 html.mc-sombre .fh-band.b-expe { border-left: 6px solid #2e86c1; }
 html.mc-sombre .fh-band.b-locaux { border-left: 6px solid #b8a57a; }
+html.mc-sombre .fh-band.b-ent .form-icon { background: #16301f; color: #7fd6a3; }
 html.mc-sombre .fh-band.b-locaux .form-icon { background: #3d321a; color: var(--secondary); }
 html.mc-sombre .form-section .info-box { background: #26231f; border: 2px solid var(--line); border-left: 6px solid var(--primary); }
 html.mc-sombre .form-section .info-box-text { color: #bebebe; }
@@ -3533,6 +3537,41 @@ html.mc-sombre .ga-btn-theme { display: inline-flex; align-items: center; gap: 6
 html.mc-sombre .bnn-opt { background: #26231f; border-color: #363636; }
 html.mc-sombre .bnn-opt[aria-pressed="true"] { background: #2f2714; border-color: var(--secondary); }
 html.mc-sombre .inv-table td { border-bottom-color: #363636; }
+/* [INVENTAIRE EMBALLAGES] trame OMP.004.D04 */
+.iem-jour { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; }
+.iem-jour input[type=date] { min-height: 48px; font-size: 17px; padding: 0 10px; border: 2px solid #ddd; border-radius: 10px; font-family: inherit; }
+.iem-jour .iem-prog { font-size: 15px; color: var(--text-muted); }
+.iem-jour .iem-prog b { color: var(--dark); }
+.iem-carte { border: 1px solid #e6dfd2; border-radius: 14px; padding: 12px 14px 14px; margin: 0 0 14px; background: #fff; }
+.iem-carte.horsjour { border-style: dashed; }
+.iem-titre { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+.iem-titre b { font-size: 18px; color: var(--dark); }
+.iem-titre .iem-code { font-size: 13px; font-weight: 700; color: var(--secondary); background: #f3eee3; border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
+.iem-titre .iem-tot { font-size: 14px; color: var(--text-muted); white-space: nowrap; }
+.iem-t { width: 100%; border-collapse: collapse; }
+.iem-t th { font-size: 12px; text-transform: uppercase; color: #777; padding: 6px 4px; text-align: center; border-bottom: 2px solid var(--primary); }
+.iem-t th:first-child { text-align: left; }
+.iem-t td { padding: 6px 4px; border-bottom: 1px solid #eee; text-align: center; }
+.iem-t td:first-child { text-align: left; font-size: 15px; }
+.iem-t td:first-child small { display: block; font-size: 12px; color: #999; }
+.iem-t input { width: 100%; max-width: 92px; min-height: 48px; font-size: 18px; text-align: center; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; background: #fff; color: var(--dark); }
+.iem-t.iso input { max-width: 64px; font-size: 16px; }
+.iem-t input:focus { outline: none; border-color: var(--primary); }
+.iem-t input::placeholder, .iem-rendus input::placeholder { color: #cdc4b4; font-weight: 400; }
+.iem-t input.rempli { border-color: #1e8449; background: #eef8f1; }
+.iem-t .sep { border-left: 2px solid #e6dfd2; }
+.iem-rendus { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; font-size: 14px; color: var(--text-muted); }
+.iem-rendus label { display: flex; align-items: center; gap: 8px; }
+.iem-rendus input { width: 80px; min-height: 44px; font-size: 17px; text-align: center; border: 2px solid #ddd; border-radius: 8px; font-family: inherit; }
+.iem-rendus input.rempli { border-color: #1e8449; background: #eef8f1; }
+.iem-plus { width: 100%; min-height: 48px; border: 2px dashed #cfc5b3; background: transparent; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--secondary); cursor: pointer; margin: 0 0 16px; }
+.iem-histo { width: 100%; border-collapse: collapse; font-size: 14px; }
+.iem-histo td, .iem-histo th { padding: 7px 6px; border-bottom: 1px solid #eee; text-align: left; }
+.iem-histo th { font-size: 12px; text-transform: uppercase; color: #777; }
+html.mc-sombre .iem-carte { background: #1f1c19; border-color: #363636; }
+html.mc-sombre .iem-t td { border-bottom-color: #363636; }
+html.mc-sombre .iem-t input, html.mc-sombre .iem-rendus input, html.mc-sombre .iem-jour input[type=date] { background: #26231f; border-color: #363636; color: inherit; }
+html.mc-sombre .iem-t input.rempli, html.mc-sombre .iem-rendus input.rempli { border-color: #27ae60; background: #17291d; }
 html.mc-sombre .inv-table input { background: #26231f; border-color: #363636; }
 html.mc-sombre .inv-table input.ecart { background: #372315; border-color: #e67e22; }
 html.mc-sombre .inv-mvt { color: #b5b5b5; border-bottom-color: #363636; }
@@ -4297,7 +4336,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.11</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.12</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4392,7 +4431,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                             <span class="db-mod-d" id="dbLocauxDesc">Gestion des locaux</span>
                         </div>
                         <!-- [ENTRETIEN] tâches des agents d'entretien (horodatage début / fin, suivi) -->
-                        <div class="db-mod m-ent" role="button" tabindex="0" onclick="showForm('formEntretien')">
+                        <div class="db-mod m-ent" role="button" tabindex="0" onclick="showBloc('menuEntretien')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 3.5 12 11"/><path d="M10.5 9.5 14.5 13.5"/><path d="M10.5 9.5 4 16l1 3.5 3.5 1L15 14"/><path d="M6.5 18 9 15.5"/></svg></span></span>
                             <span class="db-mod-t">Entretien</span>
                             <span class="db-mod-d">Tâches des agents d'entretien</span>
@@ -4808,6 +4847,22 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         </div>
 
         <!-- ===== [BORNE] SOUS-MENU LOCAUX (bureaux ; les opérateurs passent par la borne) ===== -->
+        <!-- [ENTRETIEN] bloc à 2 tuiles : Tâches, Inventaire emballages (Gaël 11/12) -->
+        <div id="menuEntretien" class="sous-menu">
+            <button class="back-button" onclick="backToAccueil()">← Retour à l'accueil</button>
+            <div class="form-header"><div class="form-icon">🧹</div><div class="form-title">Entretien</div></div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="showForm('formEntretien')">
+                    <div class="menu-card-icon">🧹</div>
+                    <div class="menu-card-text"><div class="menu-card-title">Tâches</div><div class="menu-card-description">Tâches des agents d'entretien : début, fin, suivi</div></div>
+                </div>
+                <div class="menu-card" onclick="showForm('formInvEmb')">
+                    <div class="menu-card-icon">📦</div>
+                    <div class="menu-card-text"><div class="menu-card-title">Inventaire emballages</div><div class="menu-card-description">Palettes, rolls et ISO par lieu : normales et cassées</div></div>
+                </div>
+            </div>
+        </div>
+
         <div id="menuLocaux" class="sous-menu">
             <button class="back-button" onclick="backToAccueil()">← Retour à l'accueil</button>
             <div class="form-header"><div class="form-icon">🏢</div><div class="form-title">Locaux</div></div>
@@ -5259,6 +5314,29 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="ri-destinataire" id="riDestinataire"></div>
         </div>
 
+        <!-- ===== [INVENTAIRE EMBALLAGES] trame OMP.004.D04 (InventaireEmballages.gs) ; ouvert aussi par « Début » de la tâche Entretien ===== -->
+        <div id="formInvEmb" class="form-section">
+            <button class="back-button" id="iemRetourBtn" onclick="entInvRetour_()">← Retour au menu</button>
+            <div class="form-header"><div class="form-icon">📦</div><div class="form-title">Inventaire des emballages</div></div>
+            <div class="xls-barre"><button type="button" class="btn-xls" onclick="iemExporterExcel()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
+            <div class="iem-jour">
+                <input type="date" id="iemDate" aria-label="Date de l'inventaire" onchange="iemChangerDate()">
+                <span class="iem-prog" id="iemProg"></span>
+            </div>
+            <div id="iemBandeau"></div>
+            <div id="iemTypes"><div class="op-vide">Chargement…</div></div>
+            <button type="button" class="iem-plus" id="iemPlus" onclick="iemBasculerTous()"></button>
+            <div class="form-group">
+                <label class="field-label">Fait par <span class="required">*</span></label>
+                <div class="btn-select-group" id="nomGroup_formInvEmb"></div>
+            </div>
+            <button class="btn-submit" id="iemValiderBtn" onclick="iemValider()">✅ Valider l'inventaire</button>
+            <div class="form-group" style="margin-top:22px;">
+                <label class="field-label">Derniers inventaires</label>
+                <div id="iemHisto"></div>
+            </div>
+        </div>
+
         <!-- ===== [NOUVEAU] BON D'EMBALLAGES ===== -->
         <div id="formBonEmballage" class="form-section">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
@@ -5510,7 +5588,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
 
         <!-- ===== [ENTRETIEN] TÂCHES DES AGENTS D'ENTRETIEN ===== -->
         <div id="formEntretien" class="form-section">
-            <button class="back-button" onclick="backToMenu()">← Retour à l'accueil</button>
+            <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">🧹</div><div class="form-title">Entretien</div></div>
             <div class="ent-onglets">
                 <button type="button" class="ent-onglet on" id="entOngletTaches" onclick="entChoisirVue('taches')">Tâches</button>
@@ -6587,7 +6665,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
 
         <!-- ===== [INVENTAIRE EPI] INVENTAIRE (InventaireEpi.gs, code « Inventaire EPI ») ===== -->
         <div id="formInvEpi" class="form-section">
-            <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
+            <button class="back-button" id="invRetourBtn" onclick="entInvRetour_()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📋</div><div class="form-title">Inventaire EPI</div></div>
             <!-- [CONSULTATION] stock en lecture seule, sans code (invConsulter) -->
             <div id="invConsult">
@@ -7800,6 +7878,7 @@ function initVetRep() {
     buildNomSelector('nomGroup_formVetEpi', 'formVetEpi');
     buildNomSelector('nomGroup_formBennes', 'formBennes');   // [BENNES] demandeur
     buildNomSelector('nomGroup_formInvEpi', 'formInvEpi');   // [INVENTAIRE EPI] qui a compté
+    buildNomSelector('nomGroup_formInvEmb', 'formInvEmb', { source: iemPersonnes_ });   // [INVENTAIRE EMBALLAGES] qui a compté (+ agents d'entretien)
     buildNomSelector('nomGroup_formAt', 'formAt');           // [RH] qui fait la saisie
     // [RH] salarié concerné : TOUS les opérateurs (borne, agents d'expédition, encadrement), liste chargée avec le module RH
     buildNomSelector('nomGroup_formAtSal', 'formAtSal', { source: () => atPersonnes, placeholder: 'Commencez à taper le nom du salarié…', aria: 'Salarié concerné' });
@@ -10075,7 +10154,9 @@ function entBoutons_(t, statut) {
     const autre = String(t.tache).indexOf('aut:') === 0; // [ENTRETIEN AUTRE] tâche non prévue : pas de « non fait » (Annuler la retire)
     const nonFait = urgence || autre ? '' : '<button type="button" class="ent-btn nonfait" data-a="nonfait" ' + d + '>✗ Non fait</button>';
     const finLib = t.quantite_libelle ? '⏹ Clôturer' : '⏹ Fin'; // [ENTRETIEN LOTS] la fin clôture la journée
-    if (statut === 'en_cours') return '<button type="button" class="ent-btn fin" data-a="fin" ' + d + '>' + finLib + '</button>'
+    // [ENTRETIEN INVENTAIRE] tâche d'inventaire commencée : rouvrir l'écran d'inventaire
+    const inv = statut === 'en_cours' && entEcranInventaire_(t) ? '<button type="button" class="ent-btn reprise" data-a="inventaire" ' + d + '>📋 Inventaire</button>' : '';
+    if (statut === 'en_cours') return inv + '<button type="button" class="ent-btn fin" data-a="fin" ' + d + '>' + finLib + '</button>'
         + (urgence ? '' : '<button type="button" class="ent-btn pause" data-a="pause" ' + d + '>⏸ Pause</button>') + nonFait
         + '<button type="button" class="ent-btn annuler" data-a="annuler" ' + d + '>Annuler</button>';
     // [ENTRETIEN PAUSE] tâche en pause : reprendre (ou la noter « non faite ») ; elle doit être close dans la journée
@@ -10235,6 +10316,7 @@ function entRendre_() {
 function entAction_(action, tache, occ, extra) {
     if (entEnvoi) return;
     if (action === 'nonfait_x') { entJustif = null; entJustifBrouillon = ''; entRendre_(); return; }
+    if (action === 'inventaire') { entOuvrirInventaire_(tache, occ); return; } // [ENTRETIEN INVENTAIRE]
     // [ENTRETIEN PIN] qui agit : le PIN (gardé 30 min) ou, sans PIN défini, l'agent choisi en haut
     let ident;
     if (entPinActif_()) {
@@ -10286,6 +10368,7 @@ function entAction_(action, tache, occ, extra) {
             if (action === 'pause') showInfo('⏸ Tâche en pause. Rappel dans ' + entDuree_(r.rappel_min || 30) + '. Elle doit être terminée aujourd\'hui.');
             if (action === 'reprise') showInfo('▶ Tâche reprise.');
             if (action === 'autre') showInfo('▶ Tâche commencée. Appuyez sur « Fin » quand elle est faite.');
+            if ((action === 'debut' || action === 'reprise') && entEcranInventaire_(ligneT)) entOuvrirInventaire_(tache, occ); // [ENTRETIEN INVENTAIRE]
             if (action === 'fin' && urgence) entTraiterUrgence_(occ, avant, ident);
         })
         .withFailureHandler(err => { hideLoading(); entEnvoi--; showError('Connexion impossible : ' + dbEsc(err.message)); });
@@ -10294,6 +10377,272 @@ function entAction_(action, tache, occ, extra) {
     else if (action === 'autre') run[fn](ident, extra.lib);
     else if (action === 'fin' && extra && extra.qte !== undefined) run[fn](tache, occ, ident, extra.qte);
     else run[fn](tache, occ, ident);
+}
+
+// ----- [ENTRETIEN INVENTAIRE] « Début » sur une tâche d'inventaire ouvre l'écran d'inventaire -----
+// Inventaire des emballages (Lilian) → formInvEmb ; inventaire EPI → formInvEpi. Repérage par l'id de la tâche
+// ou par son libellé (tâche créée depuis « Gérer les tâches »). Valider l'inventaire termine la tâche.
+let entInvTache = null; // { tache, occ, ecran } tant que l'écran d'inventaire est ouvert depuis l'Entretien
+function entEcranInventaire_(t) {
+    if (!t) return '';
+    const lib = String(t.libelle || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    if (t.tache === 'a_inventaire_emb' || /inventaire.*emballage/.test(lib)) return 'formInvEmb';
+    if (t.tache === 'b_inventaire_epi' || /inventaire.*epi\b/.test(lib)) return 'formInvEpi';
+    return '';
+}
+function entOuvrirInventaire_(tache, occ) {
+    const t = (entDonnees && entDonnees.taches || []).find(x => x.tache === tache && x.occurrence === occ);
+    const ecran = entEcranInventaire_(t);
+    if (!ecran) return;
+    entInvTache = { tache: tache, occ: occ, ecran: ecran, agent: entAgent };
+    showForm(ecran);
+}
+// Appelé à chaque changement d'écran : on garde le lien tant qu'on reste sur l'écran d'inventaire
+function entInvSortie_(formId) {
+    if (entInvTache && formId !== entInvTache.ecran) entInvTache = null;
+    const lib = entInvTache ? '← Retour à l\'entretien' : '← Retour au menu';
+    ['iemRetourBtn', 'invRetourBtn'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = lib; });
+}
+function entInvRetour_() {
+    if (entInvTache) showForm('formEntretien'); else backToMenu();
+}
+function entInvTerminer_(ecran) {
+    if (!entInvTache || entInvTache.ecran !== ecran) return;
+    const lien = entInvTache;
+    showForm('formEntretien');
+    entAction_('fin', lien.tache, lien.occ);
+}
+
+// ----- [INVENTAIRE EMBALLAGES] trame OMP.004.D04 V9 (InventaireEmballages.gs) -----
+const IEM_JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+let iemEtat = null;      // réponse de iemOuvrir
+let iemTous = false;     // afficher aussi les emballages hors programme du jour
+let iemSaisie = {};      // clé → valeur tapée (texte)
+let iemAgents = [];      // agents d'entretien (Lilian…) : acceptés comme « Fait par » en plus des listes
+function iemPersonnes_() {
+    const ag = ((entDonnees && entDonnees.agents) || iemAgents || []).map(a => ({ nom: a.nom, poste: '' }));
+    return (mcPersonnes || []).concat(ag.filter(a => !(mcPersonnes || []).some(p => mcNormaliser(p.nom) === mcNormaliser(a.nom))));
+}
+
+function iemOuvrir() {
+    iemTous = false;
+    if (!entDonnees && !iemAgents.length) google.script.run.withSuccessHandler(r => { if (r && r.success) iemAgents = r.agents || []; }).withFailureHandler(() => {}).entTableau();
+    document.getElementById('iemTypes').innerHTML = '<div class="op-vide">Chargement…</div>';
+    showLoading();
+    google.script.run
+        .withSuccessHandler(r => {
+            hideLoading();
+            if (!r || !r.success) { showError(dbEsc((r && r.error) || 'Inventaire indisponible.')); return; }
+            iemEtat = r;
+            const d = document.getElementById('iemDate');
+            d.max = r.aujourdhui;
+            const min = new Date(r.aujourdhui + 'T12:00:00'); min.setDate(min.getDate() - (r.joursCorrection || 7));
+            d.min = mcxIso(min);
+            d.value = r.aujourdhui;
+            iemChargerDate_();
+            // Nom : agent d'entretien qui a lancé la tâche, sinon la personne connectée (sinon à saisir)
+            const box = document.getElementById('nomGroup_formInvEmb');
+            const agent = entInvTache && entInvTache.ecran === 'formInvEmb' ? entNomAgent_(entInvTache.agent) : '';
+            const champ = box && box.querySelector('.qs-in');
+            if (champ && agent && !champ.value.trim()) qsChoisir_(box, { nom: agent });
+            iemHisto_();
+        })
+        .withFailureHandler(err => { hideLoading(); showError('Connexion impossible : ' + dbEsc(err.message)); })
+        .iemOuvrir();
+}
+function iemJourDe_(iso) { return new Date(iso + 'T12:00:00').getDay(); }
+function iemChangerDate() { iemChargerDate_(); }
+// Reprend la saisie déjà enregistrée pour la date choisie (correction), sinon une grille vide
+function iemChargerDate_() {
+    const iso = document.getElementById('iemDate').value || iemEtat.aujourdhui;
+    const deja = (iemEtat.saisies || []).find(x => x.iso === iso);
+    iemSaisie = {};
+    if (deja) Object.keys(deja.valeurs || {}).forEach(k => { iemSaisie[k] = String(deja.valeurs[k]); });
+    document.getElementById('iemBandeau').innerHTML = deja
+        ? '<div class="info-box"><div class="info-box-title">✏️ Déjà saisi</div><div class="info-box-text">Inventaire du ' + dbEsc(iso.split('-').reverse().join('/'))
+          + ' fait par ' + dbEsc(deja.nom) + ', enregistré le ' + dbEsc(deja.le) + '. Valider remplace cette saisie.</div></div>'
+        : '';
+    iemRendre_();
+}
+function iemDuJour_(t, jour) { return t.jours.indexOf(jour) !== -1; }
+function iemRendre_() {
+    const iso = document.getElementById('iemDate').value || iemEtat.aujourdhui;
+    const jour = iemJourDe_(iso);
+    const weekend = jour === 0 || jour === 6;
+    const prevus = iemEtat.catalogue.filter(t => weekend || iemDuJour_(t, jour));
+    const autres = iemEtat.catalogue.filter(t => prevus.indexOf(t) === -1);
+    // un emballage hors programme déjà saisi reste affiché
+    const affiches = iemEtat.catalogue.filter(t => prevus.indexOf(t) !== -1 || iemTous || Object.keys(iemSaisie).some(k => k.indexOf(t.id + '|') === 0));
+    document.getElementById('iemProg').innerHTML = '<b>' + IEM_JOURS[jour] + '</b> : ' + (weekend || !autres.length ? 'tous les emballages' : dbEsc(prevus.filter(t => t.lieux.length).map(t => t.libelle.replace(/^Palettes /, '')).join(', ')));
+    const plus = document.getElementById('iemPlus');
+    const caches = autres.filter(t => affiches.indexOf(t) === -1);
+    plus.style.display = autres.length ? '' : 'none';
+    plus.textContent = caches.length ? '＋ Autres emballages (' + caches.length + ')' : '− Masquer les autres emballages';
+    document.getElementById('iemTypes').innerHTML = affiches.map(t => iemCarte_(t, prevus.indexOf(t) === -1)).join('');
+    document.querySelectorAll('#iemTypes input[data-k]').forEach(i => {
+        i.oninput = () => { iemSaisie[i.dataset.k] = i.value.trim(); i.classList.toggle('rempli', i.value.trim() !== ''); iemTotaux_(); };
+    });
+    iemTotaux_();
+}
+function iemCase_(k) {
+    const v = iemSaisie[k] !== undefined ? iemSaisie[k] : '';
+    const avant = iemEtat.derniers && iemEtat.derniers[k];
+    return '<input type="number" inputmode="numeric" min="0" max="99999" data-k="' + dbEsc(k) + '"' + (v !== '' ? ' class="rempli"' : '')
+        + ' value="' + dbEsc(v) + '"' + (avant ? ' placeholder="' + dbEsc(String(avant.v)) + '" title="Dernier inventaire : ' + dbEsc(String(avant.v)) + '"' : '') + '>';
+}
+function iemCarte_(t, horsJour) {
+    const annees = t.annees || null;
+    let h = '<div class="iem-carte' + (horsJour ? ' horsjour' : '') + '" data-type="' + dbEsc(t.id) + '">'
+        + '<div class="iem-titre"><span><b>' + dbEsc(t.libelle) + '</b>' + (t.code ? '<span class="iem-code">' + dbEsc(t.code) + '</span>' : '') + '</span><span class="iem-tot" data-tot="' + dbEsc(t.id) + '"></span></div>'
+        + (t.lieux.length ? '<table class="iem-t' + (annees ? ' iso' : '') + '"><thead>' : '');
+    if (!t.lieux.length) return h + iemExtras_(t) + '</div>';
+    if (annees) {
+        h += '<tr><th rowspan="2">Lieu</th><th colspan="' + annees.length + '">Normal</th><th colspan="' + annees.length + '" class="sep">Cassées</th></tr><tr>'
+            + annees.map(a => '<th>' + a + '</th>').join('') + annees.map((a, i) => '<th' + (i ? '' : ' class="sep"') + '>' + a + '</th>').join('') + '</tr>';
+    } else {
+        h += '<tr><th>Lieu</th><th>Normal</th><th class="sep">Cassées</th></tr>';
+    }
+    h += '</thead><tbody>';
+    t.lieux.forEach(l => {
+        h += '<tr><td>' + dbEsc(l[1]) + '<small>' + dbEsc(l[0]) + '</small></td>';
+        if (annees) {
+            h += annees.map(a => '<td>' + iemCase_(t.id + '|' + l[0] + '|n|' + a) + '</td>').join('')
+               + annees.map((a, i) => '<td' + (i ? '' : ' class="sep"') + '>' + iemCase_(t.id + '|' + l[0] + '|c|' + a) + '</td>').join('');
+        } else {
+            h += '<td>' + iemCase_(t.id + '|' + l[0] + '|n') + '</td><td class="sep">' + iemCase_(t.id + '|' + l[0] + '|c') + '</td>';
+        }
+        h += '</tr>';
+    });
+    h += '</tbody></table>';
+    // [PIÈCES] montants, socles, grilles des rolls : normal et cassé
+    if (t.pieces && t.pieces.length) {
+        h += '<table class="iem-t" style="margin-top:10px"><thead><tr><th>Pièces</th><th>Normal</th><th class="sep">Cassées</th></tr></thead><tbody>'
+            + t.pieces.map(r => '<tr><td>' + dbEsc(r[1]) + '</td><td>' + iemCase_(t.id + '|p|' + r[0] + '|n') + '</td><td class="sep">' + iemCase_(t.id + '|p|' + r[0] + '|c') + '</td></tr>').join('')
+            + '</tbody></table>';
+    }
+    return h + iemExtras_(t) + '</div>';
+}
+// Cases à part : pièces des rolls, « Rendu fournisseurs », « Bac déchets bois », « Palettes perdues »
+function iemExtras_(t) {
+    if (!t.extras || !t.extras.length) return '';
+    return '<div class="iem-rendus">' + (t.titre ? '<span>' + dbEsc(t.titre) + '</span>' : '')
+        + t.extras.map(r => '<label>' + dbEsc(r[1]) + ' ' + iemCase_(t.id + '|r|' + r[0]) + '</label>').join('') + '</div>';
+}
+function iemTotaux_() {
+    const tot = {};
+    Object.keys(iemSaisie).forEach(k => {
+        const v = iemSaisie[k];
+        if (v === '' || isNaN(Number(v))) return;
+        const p = k.split('|');
+        const x = tot[p[0]] = tot[p[0]] || { n: 0, c: 0 };
+        if (p[2] === 'n') x.n += Number(v);
+        if (p[2] === 'c') x.c += Number(v);
+    });
+    document.querySelectorAll('#iemTypes [data-tot]').forEach(e => {
+        const x = tot[e.dataset.tot];
+        e.textContent = x ? x.n + ' normales · ' + x.c + ' cassées' : '';
+    });
+}
+function iemBasculerTous() {
+    const iso = document.getElementById('iemDate').value || iemEtat.aujourdhui;
+    const jour = iemJourDe_(iso);
+    const caches = iemEtat.catalogue.filter(t => !iemDuJour_(t, jour) && !document.querySelector('#iemTypes [data-type="' + t.id + '"]'));
+    iemTous = caches.length > 0;
+    iemRendre_();
+}
+function iemHisto_() {
+    const l = (iemEtat && iemEtat.historique) || [];
+    document.getElementById('iemHisto').innerHTML = !l.length ? '<div class="op-vide">Aucun inventaire enregistré.</div>'
+        : '<div style="overflow-x:auto"><table class="iem-histo"><thead><tr><th>Date</th><th>Fait par</th><th>Normales</th><th>Cassées</th></tr></thead><tbody>'
+          + l.map(x => '<tr><td>' + dbEsc(x.jour ? x.jour.charAt(0).toUpperCase() + x.jour.slice(1, 3) + '. ' : '') + dbEsc(x.date) + '</td><td>' + dbEsc(x.nom) + '</td><td>' + x.normal + '</td><td>' + x.cassees + '</td></tr>').join('')
+          + '</tbody></table></div>';
+}
+async function iemValider() {
+    if (!iemEtat) return;
+    const valeurs = {};
+    let nb = 0, faux = '';
+    Object.keys(iemSaisie).forEach(k => {
+        const v = iemSaisie[k];
+        if (v === '') return;
+        const n = Number(v);
+        if (!Number.isInteger(n) || n < 0 || n > 99999) { faux = v; return; }
+        valeurs[k] = n; nb++;
+    });
+    if (faux) { showError('Quantité invalide : ' + dbEsc(faux)); return; }
+    if (!nb) { showError('Saisissez au moins une quantité.'); return; }
+    const nom = getSelectedValue('nom_formInvEmb');
+    if (!requireFields([[nom, 'Indiquer qui a fait l\'inventaire.']])) return;
+    const iso = document.getElementById('iemDate').value || iemEtat.aujourdhui;
+    const deja = (iemEtat.saisies || []).some(x => x.iso === iso);
+    const ok = await askConfirm((deja ? 'Remplacer l\'inventaire du ' : 'Valider l\'inventaire du ') + iso.split('-').reverse().join('/') + ' (' + nb + ' case' + (nb > 1 ? 's' : '') + ' remplie' + (nb > 1 ? 's' : '') + ') ?',
+        { title: 'Inventaire des emballages', okLabel: 'Valider', danger: false });
+    if (!ok) return;
+    showLoading();
+    google.script.run
+        .withSuccessHandler(r => {
+            hideLoading();
+            if (!r || !r.success) { showError(dbEsc((r && r.error) || 'Enregistrement impossible.')); return; }
+            showToast('Inventaire enregistré · ' + r.normal + ' normales, ' + r.cassees + ' cassées', 'success');
+            if (entInvTache && entInvTache.ecran === 'formInvEmb') { entInvTerminer_('formInvEmb'); return; }
+            iemOuvrir();
+        })
+        .withFailureHandler(err => { hideLoading(); showError('Connexion impossible : ' + dbEsc(err.message)); })
+        .iemEnregistrer(iso, valeurs, nom);
+}
+// Export : une feuille « Inventaires » (une ligne par jour, lieu et emballage, comme la trame papier),
+// une feuille « Autres cases » (pièces des rolls, rendu fournisseurs, bac bois, palettes perdues) et une synthèse par jour et par emballage.
+function iemExporterExcel() {
+    mcxLancer(async () => {
+        const p = await mcxDemanderPeriode({ titre: 'Inventaire des emballages', defaut: 'mois', maxJours: 400 });
+        if (!p) return null;
+        const r = await mcxAppel('iemExporter', p.du, p.au);
+        const cat = r.catalogue || [];
+        const detail = [], rendus = [], synth = [], pieces = [];
+        (r.inventaires || []).forEach(inv => {
+            const v = inv.valeurs || {};
+            cat.forEach(t => {
+                const ans = t.annees || [''];
+                let sn = 0, sc = 0, vu = false;
+                t.lieux.forEach(l => {
+                    ans.forEach(a => {
+                        const kn = t.id + '|' + l[0] + '|n' + (a ? '|' + a : ''), kc = t.id + '|' + l[0] + '|c' + (a ? '|' + a : '');
+                        if (!(kn in v) && !(kc in v)) return;
+                        vu = true;
+                        const n = kn in v ? v[kn] : '', c = kc in v ? v[kc] : '';
+                        sn += Number(n) || 0; sc += Number(c) || 0;
+                        detail.push([inv.date, t.libelle, t.code, l[0], l[1], a, n, c, inv.nom]);
+                    });
+                });
+                (t.pieces || []).forEach(x => {
+                    const kn = t.id + '|p|' + x[0] + '|n', kc = t.id + '|p|' + x[0] + '|c';
+                    if (!(kn in v) && !(kc in v)) return;
+                    vu = true;
+                    pieces.push([inv.date, t.libelle, x[1], kn in v ? v[kn] : '', kc in v ? v[kc] : '', inv.nom]);
+                });
+                (t.extras || []).forEach(x => {
+                    const k = t.id + '|r|' + x[0];
+                    if (!(k in v)) return;
+                    vu = true;
+                    rendus.push([inv.date, t.libelle, t.code, x[1], v[k], inv.nom]);
+                });
+                if (vu && t.lieux.length) synth.push([inv.date, inv.jour, t.libelle, t.code, sn, sc, inv.nom]);
+            });
+        });
+        const per = p.du.split('-').reverse().join('/') + ' au ' + p.au.split('-').reverse().join('/');
+        return {
+            fichier: mcxNomFichier('Inventaire_emballages'), titre: 'Inventaire des emballages', sousTitre: 'OMP.004.D04 · du ' + per,
+            feuilles: [
+                { nom: 'Synthèse', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Jour', l: 11 }, { t: 'Emballage', l: 22 }, { t: 'Code', l: 7 },
+                    { t: 'Normales', type: 'nombre', l: 11 }, { t: 'Cassées', type: 'nombre', l: 10 }, { t: 'Fait par', l: 22 }], lignes: synth, total: true },
+                { nom: 'Inventaires', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Emballage', l: 22 }, { t: 'Code', l: 7 }, { t: 'Zone', l: 7 }, { t: 'Lieu', l: 16 },
+                    { t: 'Année', l: 8 }, { t: 'Normal', type: 'nombre', l: 10 }, { t: 'Cassées', type: 'nombre', l: 10 }, { t: 'Fait par', l: 22 }], lignes: detail, total: true },
+                { nom: 'Pièces des rolls', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Emballage', l: 22 }, { t: 'Pièce', l: 14 },
+                    { t: 'Normal', type: 'nombre', l: 10 }, { t: 'Cassées', type: 'nombre', l: 10 }, { t: 'Fait par', l: 22 }], lignes: pieces, total: true },
+                { nom: 'Autres cases', colonnes: [{ t: 'Date', type: 'date', l: 12 }, { t: 'Emballage', l: 22 }, { t: 'Code', l: 7 }, { t: 'Case', l: 20 },
+                    { t: 'Quantité', type: 'nombre', l: 10 }, { t: 'Fait par', l: 22 }], lignes: rendus, total: true }
+            ]
+        };
+    });
 }
 
 // ----- [ENTRETIEN] petites fenêtres (pause, quantité) -----
@@ -10861,6 +11210,7 @@ const FORM_TO_BLOC = {
     // [EXPORTS] formExports : ouvert depuis l'accueil, retour à l'accueil
     formBorneChauffeur: 'menuExpedition', // [BORNE CHAUFFEUR]
     formIndicateurs: 'menuExploit', // [INDICATEURS]
+    formEntretien: 'menuEntretien', formInvEmb: 'menuEntretien', // [ENTRETIEN] bloc à 2 tuiles
     formPause: 'menuLocaux', formChambre: 'menuLocaux', formToilettes: 'menuLocaux', formVestiaire: 'menuLocaux', formDivers: 'menuLocaux',
     formVetements: 'menuVetements', formVetRep: 'menuVetements', formVetEpi: 'menuVetements', formRefEpi: 'menuVetements', formInvEpi: 'menuVetements',
     formQhse: 'menuQhse', formQhseSuivi: 'menuQhse',
@@ -10886,6 +11236,7 @@ document.addEventListener('keydown', e => {
 
 function showBloc(blocId) {
     blocCourant = blocId;
+    entInvSortie_(''); // [ENTRETIEN INVENTAIRE]
     if (MC_BLOC_ECRAN_PASTILLE[blocId]) { mcMarquerVu(MC_BLOC_ECRAN_PASTILLE[blocId]); mcRendrePastilles(); } // [PASTILLES]
     hideAllMenus();
     document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
@@ -10895,6 +11246,7 @@ function showBloc(blocId) {
 }
 
 function backToAccueil() {
+    entInvSortie_(''); // [ENTRETIEN INVENTAIRE]
     document.querySelectorAll('.sous-menu').forEach(m => m.classList.remove('active'));
     document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
     document.getElementById('menuPrincipal').style.display = 'block';
@@ -10930,6 +11282,8 @@ function showForm(formId) {
     if (formId === 'formVetEpi') epiOuvrir();
     if (formId === 'formRefEpi') reOuvrir();
     if (formId === 'formInvEpi') invOuvrirEcran();
+    if (formId === 'formInvEmb') iemOuvrir(); // [INVENTAIRE EMBALLAGES]
+    entInvSortie_(formId); // [ENTRETIEN INVENTAIRE] bouton retour vers l'Entretien ou le menu
     if (formId === 'formBennes') bnnOuvrir();
     if (formId === 'formAt') atOuvrir();
     if (formId === 'formQhseSuivi') qhseOuvrirSuivi();
@@ -14403,6 +14757,7 @@ async function invValiderEcran() {
         if (!res.compte) showToast('Seuils enregistrés', 'success');
         else if (res.mail) showToast('Inventaire validé · récapitulatif envoyé par mail', 'success');
         else showToast('Inventaire validé · ' + (res.mailErreur || 'mail non envoyé'), 'success', 6000);
+        if (res.compte) entInvTerminer_('formInvEpi'); // [ENTRETIEN INVENTAIRE] ouvert par « Début » : la tâche passe en « Fait »
     });
 }
 function invEntreeEcran() {
@@ -17268,7 +17623,8 @@ const FH_BLOCS = {
     menuGV:         { nom: 'GV',           cls: 'b-gv' },
     menuTechnique:  { nom: 'Technique',    cls: 'b-tech' },
     menuExpedition: { nom: 'Expédition',   cls: 'b-expe' },
-    menuLocaux:     { nom: 'Locaux',       cls: 'b-locaux' }
+    menuLocaux:     { nom: 'Locaux',       cls: 'b-locaux' },
+    menuEntretien:  { nom: 'Entretien',    cls: 'b-ent' }
 };
 function mcEnhanceForms() {
     document.querySelectorAll('.form-section').forEach(sec => {
@@ -17366,7 +17722,7 @@ const MC_ICONE_ECRAN = {
     form1: 'couches', form3: 'balai', formNettoyage: 'liste',
     formAnomalie: 'alerte', form5: 'recond', formRollHorsZone: 'roll', formBacCasse: 'bac', formTransfertPicking: 'transf', formColisFragiles: 'fragile',
     form2: 'warn', form6: 'print', form4: 'film', formEngins: 'engin', form8: 'porte', form9: 'crayon', formMateriel: 'pc',
-    formRollsIso: 'neige', formRollsIsoHisto: 'agenda', formBonEmballage: 'bon', formBonsHisto: 'liste',
+    formRollsIso: 'neige', formRollsIsoHisto: 'agenda', formBonEmballage: 'bon', formBonsHisto: 'liste', formInvEmb: 'inventaire', menuEntretien: 'balai', formEntretien: 'balai',
     formChgBureau: 'synthese', formChgAgent: 'tablette', formChgSemaine: 'chart', // [CHARGEMENT]
     formExports: 'expe', // [EXPORTS]
     formIndicateurs: 'chart', // [INDICATEURS]
@@ -17379,7 +17735,7 @@ const MC_ICONE_ECRAN = {
 // Formulaire → type de remontée (pastille "en attente" sur les cartes des blocs)
 const MC_TYPE_FORM = { form2: 'equipements', form3: 'allee', form4: 'filmeuse', form5: 'picking', form6: 'imprimante', formEngins: 'engin', form8: 'porte', form9: 'autre',
                       formPause: 'pause', formChambre: 'chambre', formToilettes: 'toilettes', formVestiaire: 'vestiaire', formDivers: 'divers' };
-const MC_BLOC_ECRAN = { menuExploit: 'b-exploit', menuGV: 'b-gv', menuTechnique: 'b-tech', menuExpedition: 'b-expe', menuLocaux: 'b-locaux' };
+const MC_BLOC_ECRAN = { menuExploit: 'b-exploit', menuGV: 'b-gv', menuTechnique: 'b-tech', menuExpedition: 'b-expe', menuLocaux: 'b-locaux', menuEntretien: 'b-ent' };
 
 function mcEnhanceV3() {
     // Icônes des en-têtes de formulaire
