@@ -4363,7 +4363,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.0</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.1</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21742,8 +21742,9 @@ const EXP_XLS = (() => {
     const MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
 
     // ----- Planning Export (onglet TABLEAU) → { dossiers: [...], nbClients, alertes } -----
-    function planning(rows, auj) {
-        let annee = Number(String(auj).slice(0, 4)), mois = null, col = null, moisVu = false, cur = null;
+    // anneeFichier : année lue dans le nom du fichier (« Planning Export 2027 ») ; elle prime sur les titres « MOIS … » (Gaël 21/12)
+    function planning(rows, auj, anneeFichier) {
+        let annee = anneeFichier || Number(String(auj).slice(0, 4)), mois = null, col = null, moisVu = false, cur = null;
         const dossiers = [], alertes = [];
         const clore = () => { if (cur && (cur.clients.length || cur.dateChg || cur.dateExtraction)) dossiers.push(cur); cur = null; };
         for (let i = 0; i < Math.min(rows.length, 20000); i++) {
@@ -21753,7 +21754,7 @@ const EXP_XLS = (() => {
             if (mm && MOIS.indexOf(mm[1]) >= 0) {
                 clore();
                 const m = MOIS.indexOf(mm[1]) + 1;
-                if (mm[2]) annee = Number(mm[2]); else if (mois && m < Number(mois.slice(5, 7))) annee++;
+                if (mm[2] && !anneeFichier) annee = Number(mm[2]); else if (mois && m < Number(mois.slice(5, 7))) annee++;
                 mois = annee + '-' + p2(m) + '-01'; moisVu = true;
                 continue;
             }
@@ -22277,7 +22278,7 @@ const EXP_XLS = (() => {
         try {
             await beChargerLib(GA_IMP_LIB);
             const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellDates: false });
-            lu = o.lire(wb);
+            lu = o.lire(wb, f.name);
         } catch (e) { hideLoading(); err('Fichier illisible : ' + (e.message || e)); return; }
         if (!lu.n) { hideLoading(); err(o.vide); return; }
         importEnvoyer(o, lu, f.name, true);
@@ -22674,12 +22675,13 @@ const EXP_XLS = (() => {
 
     // ---------- export Excel du planning : TABLEAU (même trame que le fichier), Facturation, Cross dock ----------
     // [IMPORT XLS] Planning pilotage ← fichier « Planning Export » (onglet TABLEAU)
+    const anneeNom = n => { const m = /(?:^|\D)(20\d{2})(?!\d)/.exec(String(n || '')); return m ? Number(m[1]) : 0; };   // « Planning Export 2027.xlsx » → 2027
     const IMP_PL = {
         zone: '#expPlanRapport', appel: 'expPlanningImporter', mdp: () => P.mdp, oublier: () => { P.mdp = ''; },
         vide: 'Aucun dossier trouvé : onglet TABLEAU ou en-tête « CLIENTS » absent ?',
-        lire: wb => {
+        lire: (wb, nomFichier) => {
             const nom = wb.SheetNames.find(n => n.trim().toUpperCase() === 'TABLEAU') || wb.SheetNames[0];
-            const a = EXP_XLS.planning(XLSX.utils.sheet_to_json(wb.Sheets[nom], { header: 1, raw: true, defval: null }), isoDe(new Date()));
+            const a = EXP_XLS.planning(XLSX.utils.sheet_to_json(wb.Sheets[nom], { header: 1, raw: true, defval: null }), isoDe(new Date()), anneeNom(nomFichier));
             return { donnees: { dossiers: a.dossiers }, n: a.dossiers.length, alertes: a.alertes };
         },
         kpis: r => [[r.nouveaux, 'Nouveaux dossiers'], [r.clients, 'Clients ajoutés'], [r.deja, 'Déjà dans l\'appli']],
