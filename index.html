@@ -4366,7 +4366,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.9</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.10</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -5199,7 +5199,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="form-header"><div class="form-icon">🚚</div><div class="form-title">Voyages transport</div></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
-                <div class="info-box-text">L'appli remplace le fichier « EXPORT LE HAVRE + RUNGIS » : le transport saisit chaque voyage dans la même grille que le fichier et le valide, l'exploitation reçoit le mail et une notification. Le pilotage saisit les n° de tournée, qui remontent dans les synthèses de chargement. « 📅 Reprendre du planning » remplit la grille avec les clients prévus par le pilotage.</div>
+                <div class="info-box-text">L'appli remplace le fichier « EXPORT LE HAVRE + RUNGIS » : le transport saisit chaque voyage dans la même grille que le fichier et le valide, l'exploitation reçoit une notification. Le pilotage saisit les n° de tournée, qui remontent dans les synthèses de chargement. « 📅 Reprendre du planning » remplit la grille avec les clients prévus par le pilotage.</div>
             </div>
             <div class="barre">
                 <div class="sc-onglets" id="expVue" style="margin:0"><button type="button" data-v="jour" aria-pressed="true">📅 Par jour</button><button type="button" data-v="tous" aria-pressed="false">📋 Tous les exports</button></div>
@@ -6849,7 +6849,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">🚚</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Voyages transport</div>
-                        <div class="menu-card-description">Camions Le Havre et Rungis, mail à l'exploitation</div>
+                        <div class="menu-card-description">Camions Le Havre et Rungis</div>
                     </div>
                 </div>
             </div>
@@ -21939,7 +21939,7 @@ const EXP_XLS = (() => {
 // Le transport saisit chaque voyage dans une grille aux colonnes du fichier (même ordre, mêmes couleurs),
 // plus remorque, tracteur, heure de départ et ordre de chargement pour le mail (mot de passe « Transport »,
 // revérifié à chaque envoi). Le pilotage saisit les tournées.
-// Lecture : Supabase en direct (exp_lire) ; écritures : Apps Script (Exports.gs : mail + notification).
+// Lecture : Supabase en direct (exp_lire) ; écritures : Apps Script (Exports.gs : notification ; mails par bouton seulement).
 (function () {
     const $ = s => document.querySelector(s);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -22077,7 +22077,7 @@ const EXP_XLS = (() => {
                 + '<td>' + esc(l.heureDep || '—') + '</td><td>' + esc(l.ordre ?? '—') + '</td>'
                 + '<td>' + esc(garesTxt(l.tournee)) + (tgTexte(l.tournee) ? '<div class="note">📦 ' + esc(tgTexte(l.tournee)) + '</div>' : '') + '</td></tr>').join('')
             + '<tr><td></td><td></td><td><b>TOTAL PALETTES</b></td><td><b>' + tot + '</b></td><td colspan="14"></td></tr></table></div>'
-            + (saisie ? '<div class="barre" style="margin:10px 0 0"><span class="note">Tournée saisie = mail + notification à l\'exploitation, et remontée dans la synthèse de chargement.</span><span style="flex:1"></span>'
+            + (saisie ? '<div class="barre" style="margin:10px 0 0"><span class="note">Tournée saisie = notification à l\'exploitation, et remontée dans la synthèse de chargement.</span><span style="flex:1"></span>'
                 + '<button type="button" class="btn s" data-tsave hidden>💾 Enregistrer les tournées</button></div>' : '')
             + '</div>';
     }
@@ -22096,7 +22096,7 @@ const EXP_XLS = (() => {
                 .withSuccessHandler(r => {
                     envois--; hideLoading();
                     if (!r || !r.success) { err((r && r.error) || 'Enregistrement impossible.'); return; }
-                    ok('Tournée(s) enregistrée(s), exploitation prévenue' + (r.synthese && /synth/.test(r.synthese) ? ' · ' + r.synthese : ''));
+                    ok('Tournée(s) enregistrée(s)' + (r.synthese && /synth/.test(r.synthese) ? ' · ' + r.synthese : ''));
                     charger(true);
                 })
                 .withFailureHandler(e => { envois--; hideLoading(); err('Enregistrement impossible : ' + e.message); })
@@ -22230,8 +22230,7 @@ const EXP_XLS = (() => {
             .withSuccessHandler(r => {
                 envois--; hideLoading();
                 if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Enregistrement impossible.'); return; }
-                ok(r.premiere ? 'Voyage validé : exploitation prévenue' : ((r.changements || []).length ? 'Modifications envoyées à l\'exploitation' : 'Enregistré (rien à signaler à l\'exploitation)'));
-                if (r.rdvMail) showToast('Mail RDV transitaire envoyé', 'success', 3000);
+                ok(r.premiere ? 'Voyage validé' : ((r.changements || []).length ? 'Modifications enregistrées' : 'Enregistré'));
                 tous = null;
                 edition = null; jour = String(r.voyage.journee || r.voyage.date); charger(true);
             })
@@ -22684,7 +22683,7 @@ const EXP_XLS = (() => {
                 envois--; hideLoading();
                 if (!r || !r.success) { refusPil(r); err((r && r.error) || 'Enregistrement impossible.'); return; }
                 ok((r.nouveau ? 'Dossier créé, transport prévenu' : ((r.changements || []).length ? 'Dossier enregistré, transport prévenu' : 'Dossier enregistré'))
-                    + (r.tourneesReportees ? ' · tournée reportée sur ' + r.tourneesReportees + ' voyage(s), exploitation prévenue' : ''));
+                    + (r.tourneesReportees ? ' · tournée reportée sur ' + r.tourneesReportees + ' voyage(s)' : ''));
                 P.edition = null; P.mois = moisDe(String(r.dossier.dateChg || r.dossier.mois)); planCharger(true);
             })
             .withFailureHandler(e => { envois--; hideLoading(); err('Enregistrement impossible : ' + e.message); })
