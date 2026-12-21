@@ -4363,7 +4363,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.2</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.3</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -22536,7 +22536,6 @@ const EXP_XLS = (() => {
             + '<h2>' + (d ? 'Modifier le dossier' : 'Nouveau dossier export') + '</h2>'
             + '<p class="note">Colis : le détail 45+46+70 est additionné tout seul.</p>'
             + '<div class="barre" style="align-items:flex-end">'
-            + '<div class="champ"><label>MOIS DU PLANNING</label><input type="month" id="expDosMois" value="' + esc(String(t.mois).slice(0, 7)) + '"></div>'
             + '<div class="champ"><label>DATE EXTRACTION</label><input type="date" id="expDosExt" value="' + esc(t.dateExtraction || '') + '"></div>'
             + '<div class="champ"><label>DATE DE CHARGEMENT</label><input type="date" id="expDosChg" value="' + esc(t.dateChg || '') + '"></div>'
             + ok('expDosCd', t.crossDock, 'Cross dock') + '</div>'
@@ -22544,7 +22543,6 @@ const EXP_XLS = (() => {
             + '<div class="barre" style="margin:12px 0 0"><button type="button" class="btn s" id="expDosAjout">＋ Client</button><span style="flex:1"></span>'
             + (d ? '<button type="button" class="btn s" id="expDosSuppr" style="color:var(--red)">🗑 Supprimer le dossier</button>' : '')
             + '<button type="button" class="btn s" id="expDosAnnuler">Annuler</button><button type="button" class="btn p" id="expDosOk">💾 Enregistrer</button></div></div>';
-        $('#expDosChg').onchange = () => { const v = $('#expDosChg').value; if (v && !d) $('#expDosMois').value = v.slice(0, 7); };
         planGrille(t.clients.length ? t.clients : [{}]);
         $('#expDosAjout').onclick = () => { const l = planLire(); l.push({}); planGrille(l); };
         $('#expDosAnnuler').onclick = () => { P.edition = null; planRendre(); };
@@ -22605,8 +22603,8 @@ const EXP_XLS = (() => {
         const cl = planLire().filter(c => c.client || c.nClient || c.palHetero || c.palHomo || c.colisHetero || c.colisHomo);
         const sans = cl.find(c => !c.client);
         if (sans) { err('Nom du client manquant (N° ' + (sans.nClient || '?') + ').'); return; }
-        const m = $('#expDosMois').value;
-        if (!m) { err('Choisissez le mois du planning.'); return; }
+        // [MOIS = CHARGEMENT] le dossier se range au mois de sa date de chargement (Gaël 21/12) ; sans date : mois affiché
+        const m = ($('#expDosChg').value || (d0 => d0 && d0.mois ? String(d0.mois) : '')(P.edition) || P.mois).slice(0, 7);
         const donnees = { id: P.edition.id, mois: m + '-01', dateExtraction: $('#expDosExt').value,
             dateChg: $('#expDosChg').value, crossDock: $('#expDosCd').checked, clients: cl };
         envois++; showLoading();
@@ -22616,7 +22614,7 @@ const EXP_XLS = (() => {
                 if (!r || !r.success) { refusPil(r); err((r && r.error) || 'Enregistrement impossible.'); return; }
                 ok((r.nouveau ? 'Dossier créé, transport prévenu' : ((r.changements || []).length ? 'Dossier enregistré, transport prévenu' : 'Dossier enregistré'))
                     + (r.tourneesReportees ? ' · tournée reportée sur ' + r.tourneesReportees + ' voyage(s), exploitation prévenue' : ''));
-                P.edition = null; P.mois = moisDe(String(r.dossier.mois)); planCharger(true);
+                P.edition = null; P.mois = moisDe(String(r.dossier.dateChg || r.dossier.mois)); planCharger(true);
             })
             .withFailureHandler(e => { envois--; hideLoading(); err('Enregistrement impossible : ' + e.message); })
             .expPlanningEnregistrer(P.mdp, donnees);
@@ -22710,7 +22708,7 @@ const EXP_XLS = (() => {
         mcxLancer(async () => {
             const r = await mcxAppel('expPlanning', per.du, per.au);
             const parMois = {};
-            (r.dossiers || []).forEach(d => (parMois[String(d.mois)] = parMois[String(d.mois)] || []).push(d));
+            (r.dossiers || []).forEach(d => { const k = d.dateChg ? String(d.dateChg).slice(0, 8) + '01' : String(d.mois); (parMois[k] = parMois[k] || []).push(d); });   // mois de chargement
             const N = t => ({ t, type: 'nombre', l: 11 }), D = t => ({ t, type: 'date', l: 13 }), T = (t, l) => ({ t, l: l || 6 });
             const colsTab = [{ t: 'CLIENTS', l: 38 }, D('DATE EXTRACTION'), D('DATE FIN DE PREP'), D('DATE DE CHARGEMENT'), { t: 'N° CLIENT', l: 18 }, { t: 'TOURNÉE', l: 10, agg: false },
                 N('Nombre de palettes Hétéro'), N('Nombre de colis Hétéro'), N('Nombre de palettes Homo'), N('Nombre de colis Homo'), N('TOTAL PALETTES'), N('TOTAL COLIS'),
