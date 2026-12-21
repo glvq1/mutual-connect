@@ -4363,7 +4363,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.1</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.2</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -22256,6 +22256,18 @@ const EXP_XLS = (() => {
         });
     };
 
+    // [APERÇU MAIL] aperçu modifiable (Gaël 21/12) : objet + corps écrits directement ; renvoie () => { sujet, html }
+    function apercuEdit(z, m) {
+        const fr = z.querySelector('.exp-apercu'), su = z.querySelector('.exp-sujet');
+        su.value = m.sujet || '';
+        fr.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:12px;outline:none}</style></head><bo' + 'dy>' + m.html;
+        fr.onload = () => { try { fr.contentDocument.designMode = 'on'; } catch (e) {} };
+        return () => {
+            let html = '';
+            try { html = fr.contentDocument.body.innerHTML; } catch (e) {}
+            return { sujet: su.value.trim() || m.sujet, html: html || m.html };
+        };
+    }
     // [APERÇU MAIL] destinataires de l'aperçu : ✕ retire une adresse pour cet envoi seulement
     function apercuDest(z, dest) {
         const ex = new Set();
@@ -22335,7 +22347,7 @@ const EXP_XLS = (() => {
                 + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Fermer</button>'
                 + '<button type="button" class="btn p" data-imp="mail">✉️ Aperçu du mail</button></div></div>';
             $('#expRapport').querySelector('[data-imp="non"]').onclick = () => { $('#expRapport').innerHTML = ''; };
-            let exclus = () => [];
+            let exclus = () => [], edition = () => null;
             const envoyer = () => {
                 envois++; showLoading('Envoi du mail…');
                 google.script.run
@@ -22345,7 +22357,7 @@ const EXP_XLS = (() => {
                         $('#expRapport').innerHTML = ''; ok('Mail envoyé : ' + m.voyages + ' voyage(s)');
                     })
                     .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
-                    .expMailImport(mdp, av, false, exclus());
+                    .expMailImport(mdp, av, false, exclus(), edition());
             };
             // aperçu avant envoi : objet, destinataires et mail tel qu'il partira
             $('#expRapport').querySelector('[data-imp="mail"]').onclick = () => {
@@ -22356,11 +22368,11 @@ const EXP_XLS = (() => {
                         if (!m || !m.success) { refusMdp(m); err((m && m.error) || 'Aperçu impossible.'); return; }
                         $('#expRapport').innerHTML = '<div class="carte"><h2>Aperçu du mail</h2>'
                             + '<div class="note" style="margin:0 0 4px"><b>À :</b> <span class="exp-dest"></span></div>'
-                            + '<p class="note" style="margin:0 0 8px"><b>Objet :</b> ' + esc(m.sujet) + '</p>'
-                            + '<iframe class="exp-apercu" style="width:100%;height:420px;border:1px solid var(--line);border-radius:8px;background:#fff" sandbox></iframe>'
+                            + '<div class="note" style="margin:0 0 8px;display:flex;gap:8px;align-items:center"><b>Objet :</b> <input type="text" class="op-input exp-sujet" maxlength="200" style="flex:1;min-height:40px"></div>'
+                            + '<p class="note" style="margin:0 0 4px">✏️ Le mail se modifie directement ci-dessous.</p><iframe class="exp-apercu" style="width:100%;height:460px;border:2px solid var(--line);border-radius:8px;background:#fff" sandbox="allow-same-origin"></iframe>'
                             + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Annuler</button>'
                             + '<button type="button" class="btn p" data-imp="go">✉️ Envoyer</button></div></div>';
-                        $('#expRapport').querySelector('.exp-apercu').srcdoc = '<div style="margin:12px">' + m.html + '</div>';
+                        edition = apercuEdit($('#expRapport'), m);
                         exclus = apercuDest($('#expRapport'), m.dest);
                         $('#expRapport').querySelector('[data-imp="non"]').onclick = () => { $('#expRapport').innerHTML = ''; };
                         $('#expRapport').querySelector('[data-imp="go"]').onclick = envoyer;
@@ -22611,7 +22623,7 @@ const EXP_XLS = (() => {
     }
     $('#expPlanNouveau').onclick = () => demanderPil(() => planEditer(null));
     // [MAIL PLANNING] nouveaux dossiers saisis : aperçu puis envoi (liste « Planning export »)
-    let planExclus = () => [];
+    let planExclus = () => [], planEdition = () => null;
     function planMail(apercu) {
         envois++; showLoading(apercu ? 'Préparation de l\'aperçu…' : 'Envoi du mail…');
         google.script.run
@@ -22622,17 +22634,17 @@ const EXP_XLS = (() => {
                 if (!apercu) { z.innerHTML = ''; ok('Mail envoyé : ' + m.dossiers + ' dossier(s)'); return; }
                 z.innerHTML = '<div class="carte"><h2>Aperçu du mail</h2>'
                     + '<div class="note" style="margin:0 0 4px"><b>À :</b> <span class="exp-dest"></span></div>'
-                    + '<p class="note" style="margin:0 0 8px"><b>Objet :</b> ' + esc(m.sujet) + '</p>'
-                    + '<iframe class="exp-apercu" style="width:100%;height:420px;border:1px solid var(--line);border-radius:8px;background:#fff" sandbox></iframe>'
+                    + '<div class="note" style="margin:0 0 8px;display:flex;gap:8px;align-items:center"><b>Objet :</b> <input type="text" class="op-input exp-sujet" maxlength="200" style="flex:1;min-height:40px"></div>'
+                    + '<p class="note" style="margin:0 0 4px">✏️ Le mail se modifie directement ci-dessous.</p><iframe class="exp-apercu" style="width:100%;height:460px;border:2px solid var(--line);border-radius:8px;background:#fff" sandbox="allow-same-origin"></iframe>'
                     + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Annuler</button>'
                     + '<button type="button" class="btn p" data-imp="go">✉️ Envoyer</button></div></div>';
-                z.querySelector('.exp-apercu').srcdoc = '<div style="margin:12px">' + m.html + '</div>';
+                planEdition = apercuEdit(z, m);
                 planExclus = apercuDest(z, m.dest);
                 z.querySelector('[data-imp="non"]').onclick = () => { z.innerHTML = ''; };
                 z.querySelector('[data-imp="go"]').onclick = () => planMail(false);
             })
             .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
-            .expMailPlanning(P.mdp, apercu, apercu ? [] : planExclus());
+            .expMailPlanning(P.mdp, apercu, apercu ? [] : planExclus(), apercu ? null : planEdition());
     }
     $('#expPlanMail').onclick = () => demanderPil(() => planMail(true));
     $('#expPlanPrec').onclick = () => { P.mois = moisPlus(P.mois, -1); P.edition = null; planCharger(false); };
