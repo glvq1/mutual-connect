@@ -4336,7 +4336,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.12</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.13</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -10582,7 +10582,9 @@ async function iemValider() {
         .withSuccessHandler(r => {
             hideLoading();
             if (!r || !r.success) { showError(dbEsc((r && r.error) || 'Enregistrement impossible.')); return; }
-            showToast('Inventaire enregistré · ' + r.normal + ' normales, ' + r.cassees + ' cassées', 'success');
+            const quoi = 'Inventaire enregistré · ' + r.normal + ' normales, ' + r.cassees + ' cassées';
+            if (r.mail) showToast(quoi + ' · envoyé par mail', 'success');
+            else showToast(quoi + ' · ' + (r.mailErreur || 'mail non envoyé'), 'success', 6000);
             if (entInvTache && entInvTache.ecran === 'formInvEmb') { entInvTerminer_('formInvEmb'); return; }
             iemOuvrir();
         })
