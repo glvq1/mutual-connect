@@ -1066,6 +1066,8 @@ label.field-label {
 .cfg-tab td { border-top: 1px solid var(--border-color); padding: 3px; vertical-align: middle; }
 .cfg-in { width: 100%; min-width: 110px; min-height: 52px; padding: 0 10px; border: 2px solid transparent; border-radius: 8px; background: transparent; font-size: 16px; font-family: inherit; color: var(--dark); }
 .cfg-in:focus { border-color: var(--primary); outline: none; background: #fff; }
+.cfg-tab tr:has(.cfg-emails) td:first-child .cfg-in { min-width: 190px; }
+.cfg-emails { field-sizing: content; min-width: 280px; padding: 14px 10px; line-height: 1.4; resize: vertical; display: block; }
 .cfg-lecture { display: inline-block; padding: 0 10px; font-weight: 700; }
 .cfg-td-act { width: 56px; }
 .cfg-libre { display: flex; flex-direction: column; gap: 4px; }
@@ -4364,7 +4366,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.7</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.8</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6277,7 +6279,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                             </div>
                             <div class="form-group cfg-carte" id="cfgFaMailsCarte">
                                 <label class="field-label">✉️ Mails envoyés par ce formulaire</label>
-                                <div class="cfg-aide">Visible seulement ici : les personnes qui remplissent le formulaire ne voient pas ces adresses. Une adresse par ligne.</div>
+                                <div class="cfg-aide">Visible seulement ici : les personnes qui remplissent le formulaire ne voient pas ces adresses. Adresses séparées par « ; ».</div>
                                 <div id="cfgFaMails"></div>
                             </div>
                             <div class="form-group cfg-carte" id="cfgFaPlusCarte">
@@ -11695,6 +11697,8 @@ function cfgChamp_(c, v) {
             + '<input type="text" class="cfg-in cfg-libre-txt" maxlength="30" placeholder="Poste à écrire" autocomplete="off" value="' + (libre ? dbEsc(v) : '') + '"' + (libre ? '' : ' hidden') + '></div>';
     }
     if (c.type === 'lecture') return '<span class="cfg-lecture">' + dbEsc(v) + '</span>';
+    // [UNE LIGNE PAR LISTE] adresses d'une liste sur une seule ligne, séparées par « ; »
+    if (c.type === 'emails') return '<textarea class="cfg-in cfg-emails" rows="' + Math.min(10, Math.max(1, v.split(';').filter(x => x.trim()).length)) + '" inputmode="email" autocomplete="off" spellcheck="false" placeholder="adresse1; adresse2">' + dbEsc(v) + '</textarea>';
     if (c.type === 'liste' || c.type === 'choix' || c.type === 'ouinon') {
         const options = c.type === 'ouinon' ? ['oui', 'non'] : (c.options || []);
         const val = c.type === 'ouinon' ? (/^non$/i.test(v) ? 'non' : (v ? 'oui' : 'oui')) : v;
@@ -11766,6 +11770,11 @@ function cfgBrancherLignes_(racine) {
         tr.dataset.branche = '1';
         tr.querySelectorAll('.cfg-in').forEach(el => {
             el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => cfgMarquer_(tr));
+        });
+        // [UNE LIGNE PAR LISTE] la case des adresses grandit avec son contenu
+        tr.querySelectorAll('.cfg-emails').forEach(el => {
+            const ajuster = () => { if (!el.scrollHeight) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 4) + 'px'; };
+            el.addEventListener('input', ajuster); requestAnimationFrame(ajuster);
         });
         tr.querySelectorAll('.cfg-libre-sel').forEach(sel => sel.addEventListener('change', () => {
             const txt = sel.parentNode.querySelector('.cfg-libre-txt');
@@ -13297,17 +13306,25 @@ function cfgMailsBloc(boxId, codes) {
     }).withFailureHandler(e => { box.innerHTML = '<div class="cfg-vide">Adresses indisponibles : ' + dbEsc(e.message || e) + '</div>'; }).cfgLire(cfgMdpSession, 'destinataires');
 }
 function cfgMailsAdresses_(code) { return cfgMlDest.lignes.filter(x => cfgCle_(x.v[0]) === code); }
+// [UNE LIGNE PAR LISTE] adresses de la liste (une case peut en contenir plusieurs, séparées par « ; »)
+function cfgMailsListe_(code) {
+    const vues = {}, res = [];
+    cfgMailsAdresses_(code).forEach(x => String(x.v[1] || '').split(/[\s,;]+/).filter(Boolean).forEach(a => {
+        if (!vues[a.toLowerCase()]) { vues[a.toLowerCase()] = true; res.push(a); }
+    }));
+    return res;
+}
 function cfgMailsRendre_(box, codes) {
     const t = cfgMlDest.table, conf = (cfgSiteDonnees || {}).listesAppliConf || {};
     box.innerHTML = codes.map(c => {
-        const adr = cfgMailsAdresses_(c).map(x => x.v[1]), o = conf[c] || {};
+        const adr = cfgMailsListe_(c), o = conf[c] || {};
         const defaut = !adr.length && t.defauts && t.defauts[c];
         return '<div class="cfg-liste-a" data-c="' + dbEsc(c) + '"><div class="cfg-liste-a-tete"><b>' + dbEsc(cfgNomListe(c)) + '</b>'
             + '<span class="cfg-fa-tag">' + (adr.length ? adr.length + ' adresse' + (adr.length > 1 ? 's' : '') : defaut ? 'adresses par défaut' : 'aucun mail') + '</span></div>'
             + '<div class="cfg-aide">' + dbEsc(FA_MAILS_NOTE[c] || (t.descriptions || {})[c] || '') + '</div>'
             + (o.renvoi ? '<div class="cfg-aide">⚠️ Sur ce site, ces mails partent aux adresses de « ' + dbEsc(cfgNomListe(o.renvoi)) + ' » (Envoi des mails).</div>' : '')
-            + '<textarea class="op-input fp-long" rows="' + Math.max(2, adr.length + 1) + '" inputmode="email" autocomplete="off" spellcheck="false" placeholder="'
-            + dbEsc(defaut ? 'Vide = ' + defaut : 'prenom.nom@mutuallogistics.com') + '" aria-label="Adresses de ' + dbEsc(cfgNomListe(c)) + ', une par ligne">' + dbEsc(adr.join('\n')) + '</textarea>'
+            + '<textarea class="op-input fp-long" rows="' + Math.min(6, Math.max(2, Math.ceil(adr.join('; ').length / 60) + 1)) + '" inputmode="email" autocomplete="off" spellcheck="false" placeholder="'
+            + dbEsc(defaut ? 'Vide = ' + defaut : 'adresse1@mutuallogistics.com; adresse2@mutuallogistics.com') + '" aria-label="Adresses de ' + dbEsc(cfgNomListe(c)) + ', séparées par des points-virgules">' + dbEsc(adr.join('; ')) + '</textarea>'
             + '<div class="cfg-liste-act"><button type="button" class="btn-submit" data-a="enr">💾 Enregistrer les adresses</button></div></div>';
     }).join('');
     box.querySelectorAll('.cfg-liste-a').forEach(div => {
@@ -13316,17 +13333,21 @@ function cfgMailsRendre_(box, codes) {
 }
 function cfgMailsEnregistrer_(box, codes, code, texte) {
     const voulues = [], vues = {};
-    for (const brut of texte.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean)) {
+    for (const brut of texte.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean)) {
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(brut)) { showError('Adresse mail invalide : ' + brut); return; }
         const k = brut.toLowerCase();
         if (!vues[k]) { vues[k] = true; voulues.push(brut); }
     }
-    const avant = cfgMailsAdresses_(code);
-    const suppr = avant.filter(x => !vues[String(x.v[1]).toLowerCase()]).map(x => x.l);
-    const dejaLa = {};
-    avant.forEach(x => { dejaLa[String(x.v[1]).toLowerCase()] = true; });
-    const ajouts = voulues.filter(a => !dejaLa[a.toLowerCase()]).map(a => [code, a]);
-    if (!suppr.length && !ajouts.length) { showInfo('Aucun changement à enregistrer.'); return; }
+    // [UNE LIGNE PAR LISTE] une seule ligne par liste : adresses séparées par « ; »
+    const avant = cfgMailsAdresses_(code), texteFinal = voulues.join('; ');
+    let maj = [], ajouts = [], suppr = [];
+    if (!voulues.length) suppr = avant.map(x => x.l);
+    else if (!avant.length) ajouts = [[code, texteFinal]];
+    else {
+        if (avant.length > 1 || String(avant[0].v[1]) !== texteFinal) maj = [{ l: avant[0].l, v: [avant[0].v[0], texteFinal] }];
+        suppr = avant.slice(1).map(x => x.l);
+    }
+    if (!maj.length && !suppr.length && !ajouts.length) { showInfo('Aucun changement à enregistrer.'); return; }
     showLoading();
     google.script.run.withSuccessHandler(res => {
         hideLoading();
@@ -13340,7 +13361,7 @@ function cfgMailsEnregistrer_(box, codes, code, texte) {
         cfgMailsRendre_(box, codes);
         if (res.journal) cfgAfficherJournal(res.journal);
         showToast('Adresses de « ' + cfgNomListe(code) + ' » enregistrées', 'success');
-    }).withFailureHandler(cfgEchec_).cfgEnregistrer(cfgMdpSession, 'destinataires', cfgMlDest.empreinte, { maj: [], ajouts: ajouts, suppr: suppr });
+    }).withFailureHandler(cfgEchec_).cfgEnregistrer(cfgMdpSession, 'destinataires', cfgMlDest.empreinte, { maj: maj, ajouts: ajouts, suppr: suppr });
 }
 // Formulaire créé : adresses de la liste choisie
 function cfgFpMajMails() {
