@@ -4366,7 +4366,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.8</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.9</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -11755,7 +11755,8 @@ function cfgAfficherGroupes_() {
     const d = cfgTable.table.descriptions;
     if (cfgGroupe >= 0 && d) {
         desc.innerHTML = gs[cfgGroupe].valeurs.map(v => {
-            const n = compte([v]);
+            // [UNE LIGNE PAR LISTE] nombre d'adresses, pas de lignes
+            const n = cfgTable.lignes.filter(x => cfgCle_(x.v[0]) === v).reduce((t, x) => t + String(x.v[1] || '').split(/[\s,;]+/).filter(Boolean).length, 0);
             return '<div class="cfg-gd-l"><b>' + dbEsc(cfgNomListe(v)) + '</b> <span class="cfg-gd-n' + (n ? '' : ' vide') + '">' + (n ? n + ' adresse' + (n > 1 ? 's' : '') : 'aucune adresse') + '</span>'
                 + '<span class="cfg-gd-t">' + dbEsc(d[v] || '') + (!n && cfgTable.table.defauts && cfgTable.table.defauts[v] ? ' · Vide = adresses par défaut : ' + dbEsc(cfgTable.table.defauts[v]) : '') + '</span></div>';
         }).join('');
