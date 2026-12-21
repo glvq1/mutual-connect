@@ -3668,6 +3668,33 @@ html.mc-sombre .ga-extra input.ga-autre-t, html.mc-sombre .ga-extra input.ga-po-
 .db-mod.m-ent { border-left-color: #1e8449; }
 .db-mod.m-exp { border-left-color: #4a3fb0; } /* [EXPORTS] */
 .m-exp .db-mod-ico { background: #eeecfb; color: #3c3489; }
+/* [EXPORTS] grille de saisie = fichier EXPORT LE HAVRE + RUNGIS (mêmes colonnes, même ordre, mêmes couleurs) */
+.sc .tab .exp-grille th { background: #445566; color: #fff; text-align: center; white-space: normal; min-width: 70px; font-size: 13px; line-height: 1.2; }
+.sc .tab .exp-grille th.exp-mail { background: #4a3fb0; }
+.sc .tab .exp-grille td { padding: 4px; vertical-align: middle; }
+.sc .tab .exp-grille td.exp-cli { background: #ffccff; }
+.sc .tab .exp-grille td.exp-liv { background: #ffff00; }
+.sc .tab .exp-grille td.exp-rdv { background: #66ff66; text-align: center; }
+.sc .tab .exp-grille td.exp-stw { background: #548135; text-align: center; color: #fff; }
+.sc .tab .exp-grille td.exp-voy { background: var(--soft); text-align: center; }
+.sc .tab .exp-grille td.exp-mail { background: #eeecfb; }
+.sc .tab .exp-grille tr.exp-total td.exp-tot { background: #ff0000; color: #fff; font-weight: 800; }
+.sc .tab .exp-grille input { min-height: 34px; border-radius: 6px; border: 1px solid #999; padding: 2px 6px; background: #fff; color: #222; font-family: inherit; font-size: 13px; }
+.sc .tab .exp-grille input[type=checkbox] { width: 20px; min-height: 20px; height: 20px; }
+.sc .tab .exp-grille .exp-dh { display: flex; gap: 4px; align-items: center; }
+.sc .tab .exp-grille .exp-dh small { font-weight: 800; }
+.sc .tab .exp-grille input.exp-ancien { background: #fff6d6; }
+/* [PLANNING] planning du pilotage = fichier « Planning Export 2026 » (colonnes du fichier, puis celles venant du transport en violet) */
+.sc .tab .exp-plan th { background: #445566; color: #fff; text-align: center; white-space: normal; font-size: 13px; line-height: 1.2; }
+.sc .tab .exp-plan th.exp-mail { background: #4a3fb0; }
+.sc .tab .exp-plan td { vertical-align: middle; }
+.sc .tab .exp-plan td.exp-mail { background: #eeecfb; }
+.sc .tab .exp-plan td.ecart { background: #ffd9a8; font-weight: 800; }
+.sc .tab .exp-plan tr.dos td { background: var(--soft); font-weight: 700; }
+.sc .tab .exp-plan tr.exp-total td { background: #eee; font-weight: 800; }
+.sc .tab .exp-plan .num { text-align: right; }
+.sc .exp-tete { display: grid; grid-template-columns: auto minmax(180px, 320px) minmax(150px, 240px); gap: 10px; align-items: end; margin: 6px 0 12px; }
+.sc .exp-tete .exp-camion { font-size: 18px; font-weight: 800; padding-bottom: 10px; }
 .m-ent .db-mod-ico { background: #e8f6ee; color: #1e6b4f; }
 .ent-onglets { display: flex; gap: 8px; margin: 0 0 14px; }
 .ent-onglet { flex: 1; min-height: 56px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--secondary); font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
@@ -4336,7 +4363,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.6.13</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.0</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4446,11 +4473,11 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                             <span class="db-mod-t">Expédition</span>
                             <span class="db-mod-d">Gestion des emballages</span>
                         </div>
-                        <!-- [EXPORTS] tuile sur l'accueil uniquement (retirée du bloc Expédition) -->
-                        <div class="db-mod m-exp" role="button" tabindex="0" onclick="showForm('formExports')">
+                        <!-- [EXPORTS] bloc Export : planning du pilotage + voyages du transport (deux tuiles séparées) -->
+                        <div class="db-mod m-exp" role="button" tabindex="0" onclick="showBloc('menuExport')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z"/></svg></span></span>
-                            <span class="db-mod-t">Exports</span>
-                            <span class="db-mod-d">Voyages Le Havre et Rungis</span>
+                            <span class="db-mod-t">Export</span>
+                            <span class="db-mod-d">Planning pilotage et voyages transport</span>
                         </div>
                         <!-- [CONFIG] « Opérateurs borne » déplacé dans Configuration (engrenage de l'en-tête) -->
                         <div class="db-mod m-vet" role="button" tabindex="0" onclick="showBloc('menuVetements')">
@@ -5166,52 +5193,79 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <!-- ===== [EXPORTS] EXPORTS LE HAVRE + RUNGIS ===== -->
         <div id="formExports" class="form-section sc">
             <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
-            <div class="form-header"><div class="form-icon">🌍</div><div class="form-title">Exports</div></div>
+            <div class="form-header"><div class="form-icon">🚚</div><div class="form-title">Voyages transport</div></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
-                <div class="info-box-text">Le transport importe son fichier Excel complet, puis complète et valide chaque voyage : l'exploitation reçoit un mail et une notification. Le pilotage saisit les n° de tournée, qui remontent dans les synthèses de chargement.</div>
+                <div class="info-box-text">L'appli remplace le fichier « EXPORT LE HAVRE + RUNGIS » : le transport saisit chaque voyage dans la même grille que le fichier et le valide, l'exploitation reçoit le mail et une notification. Le pilotage saisit les n° de tournée, qui remontent dans les synthèses de chargement. « 📅 Reprendre du planning » remplit la grille avec les clients prévus par le pilotage.</div>
             </div>
-            <div class="sc-onglets" id="expOnglets"><button type="button" data-p="voy" aria-pressed="true">🚚 Voyages</button><button type="button" data-p="imp" aria-pressed="false">🔒 Importer l'Excel</button><button type="button" data-p="hist" aria-pressed="false">📊 Historique</button></div>
-            <div class="sc-pane on" id="expP-voy">
+            <div class="barre">
+                <div class="sc-onglets" id="expVue" style="margin:0"><button type="button" data-v="jour" aria-pressed="true">📅 Par jour</button><button type="button" data-v="tous" aria-pressed="false">📋 Tous les exports</button></div>
+                <span style="flex:1"></span>
+                <button type="button" class="btn s" id="expMailJ1">📨 Mail chargements</button>
+                <button type="button" class="btn p" id="expNouveau">🔒 ＋ Nouveau voyage</button>
+                <button type="button" class="btn-xls" id="expImporter"><span class="ic-xls" aria-hidden="true"></span>Importer</button>
+                <input type="file" id="expFichier" accept=".xlsx,.xlsm,.xls" hidden>
+            </div>
+            <div class="carte" id="expVerrou" hidden>
+                <h2>Accès transport</h2>
+                <p class="note" style="margin:0 0 12px">Mot de passe « Transport » pour créer, compléter ou modifier les voyages.</p>
+                <div class="barre" style="margin:0"><input type="password" id="expMdp" autocomplete="off" placeholder="Mot de passe Transport" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 12px;flex:1;max-width:320px"><button type="button" class="btn p" id="expDeverrouiller">Déverrouiller</button><button type="button" class="btn s" id="expMdpAnnuler">Annuler</button></div>
+            </div>
+            <div id="expRapport"></div>
+            <div id="expP-voy">
                 <div class="barre">
                     <button type="button" class="btn s" id="expPrec" aria-label="Jour précédent">◀</button>
                     <input type="date" id="expJour" class="chg-jour" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px">
                     <button type="button" class="btn s" id="expSuiv" aria-label="Jour suivant">▶</button>
                     <span id="expResume" class="note"></span>
-                    <span style="flex:1"></span>
-                    <button type="button" class="btn s" id="expNouveau">🔒 ＋ Voyage à la main</button>
                 </div>
                 <div id="expAVenir" class="barre"></div>
                 <div id="expListe"></div>
             </div>
-            <div class="sc-pane" id="expP-imp">
-                <div class="carte" id="expVerrou">
-                    <h2>Accès transport</h2>
-                    <p class="note">Mot de passe « Transport » pour importer le fichier et compléter ou modifier les voyages.</p>
-                    <div class="barre" style="margin:0"><input type="password" id="expMdp" autocomplete="off" placeholder="Mot de passe Transport" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 12px;flex:1;max-width:320px"><button type="button" class="btn p" id="expDeverrouiller">Déverrouiller</button></div>
+            <div id="expP-hist" hidden>
+                <div class="barre">
+                    <button type="button" class="btn s" data-per="avenir" style="min-height:44px">À venir</button>
+                    <button type="button" class="btn s" data-per="mois" style="min-height:44px">Ce mois</button>
+                    <label class="note">Du <input type="date" id="expDu" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px"></label>
+                    <label class="note">au <input type="date" id="expAu" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px"></label>
+                    <span id="expTousResume" class="note"></span>
+                    <span style="flex:1"></span>
+                    <button type="button" class="btn s" id="expMailTableau">📨 Mail tableau</button>
+                    <button type="button" class="btn-xls" id="expExporter"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
                 </div>
-                <div id="expImport" hidden>
-                    <div class="carte">
-                        <h2>Fichier EXPORT LE HAVRE + RUNGIS</h2>
-                        <p class="note">Déposez le fichier complet de l'année : l'appli ne garde que les nouveautés et vous montre ce qui change avant d'enregistrer.</p>
-                        <label class="btn p">📂 Choisir le fichier Excel<input type="file" id="expFichier" accept=".xls,.xlsx,.xlsm"></label>
-                    </div>
-                    <div id="expRapport"></div>
-                </div>
-            </div>
-            <div class="sc-pane" id="expP-hist">
-                <div class="carte">
-                    <h2>Export Excel</h2>
-                    <div class="barre" style="margin:0">
-                        <label class="note">Du <input type="date" id="expDu" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px"></label>
-                        <label class="note">au <input type="date" id="expAu" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 10px"></label>
-                        <button type="button" class="btn-xls" id="expExporter"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
-                    </div>
-                    <p class="note" style="margin-top:10px">Format du fichier du transport, avec en plus semi, tracteur, heure de départ, ordre de chargement et tournée.</p>
-                </div>
+                <div id="expTousListe"></div>
             </div>
             <datalist id="expListeTransitaires"></datalist>
             <datalist id="expListeTractions"></datalist>
+        </div>
+
+        <!-- ===== [PLANNING] PLANNING EXPORT DU PILOTAGE (tuile séparée des voyages du transport) ===== -->
+        <div id="formPlanExport" class="form-section sc">
+            <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
+            <div class="form-header"><div class="form-icon">📅</div><div class="form-title">Planning pilotage</div></div>
+            <div class="info-box">
+                <div class="info-box-title">ℹ️ Information</div>
+                <div class="info-box-text">Remplace le fichier « Planning Export 2026 », saisi par le pilotage. Les colonnes violettes viennent des voyages du transport, reliés par le N° client et la date de chargement. ⚠ = écart de palettes entre le planning et le transport.</div>
+            </div>
+            <div class="barre">
+                <button type="button" class="btn s" id="expPlanPrec" aria-label="Mois précédent">◀</button>
+                <b id="expPlanMois" style="font-size:17px;min-width:150px;text-align:center"></b>
+                <button type="button" class="btn s" id="expPlanSuiv" aria-label="Mois suivant">▶</button>
+                <span id="expPlanResume" class="note" style="max-width:150px;line-height:1.3"></span>
+                <span style="flex:1"></span>
+                <button type="button" class="btn p" id="expPlanNouveau">🔒 ＋ Nouveau dossier</button>
+                <button type="button" class="btn s" id="expPlanMail" style="padding-left:12px;padding-right:12px" title="Mail des nouveaux dossiers" aria-label="Mail des nouveaux dossiers">✉️</button>
+                <button type="button" class="btn-xls" id="expPlanImporter"><span class="ic-xls" aria-hidden="true"></span>Importer</button>
+                <button type="button" class="btn-xls" id="expPlanExporter"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
+                <input type="file" id="expPlanFichier" accept=".xlsx,.xlsm,.xls" hidden>
+            </div>
+            <div id="expPlanRapport"></div>
+            <div class="carte" id="expPilVerrou" hidden>
+                <h2>Accès pilotage</h2>
+                <p class="note">Mot de passe « Pilotage » pour créer ou modifier les dossiers du planning.</p>
+                <div class="barre" style="margin:0"><input type="password" id="expPilMdp" autocomplete="off" placeholder="Mot de passe Pilotage" style="min-height:44px;border-radius:12px;border:2px solid var(--line);padding:0 12px;flex:1;max-width:320px"><button type="button" class="btn p" id="expPilOk">Déverrouiller</button><button type="button" class="btn s" id="expPilAnnuler">Annuler</button></div>
+            </div>
+            <div id="expPlanListe"></div>
         </div>
 
         <!-- ===== [CHARGEMENT] MES CHARGEMENTS : TABLEAU DE LA SEMAINE ===== -->
@@ -6748,6 +6802,28 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="form-group" style="margin-top:22px;">
                 <label class="field-label">Dernières commandes</label>
                 <div id="bnnHisto"><div class="op-vide">Chargement…</div></div>
+            </div>
+        </div>
+
+        <!-- ===== [EXPORTS] SOUS-MENU EXPORT : chaque acteur a sa tuile (pilotage / transport) ===== -->
+        <div id="menuExport" class="sous-menu">
+            <button class="back-button" onclick="backToAccueil()">← Retour à l'accueil</button>
+            <div class="form-header"><div class="form-icon">🌍</div><div class="form-title">Export</div></div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="showForm('formPlanExport')">
+                    <div class="menu-card-icon">📅</div>
+                    <div class="menu-card-text">
+                        <div class="menu-card-title">Planning pilotage</div>
+                        <div class="menu-card-description">Dossiers export : extraction, fin de prépa, chargement, palettes et colis</div>
+                    </div>
+                </div>
+                <div class="menu-card" onclick="showForm('formExports')">
+                    <div class="menu-card-icon">🚚</div>
+                    <div class="menu-card-text">
+                        <div class="menu-card-title">Voyages transport</div>
+                        <div class="menu-card-description">Camions Le Havre et Rungis, mail à l'exploitation</div>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -11209,7 +11285,7 @@ const FORM_TO_BLOC = {
     form8: 'menuTechnique', form9: 'menuTechnique', formMateriel: 'menuTechnique', // [MATÉRIEL]
     formRollsIso: 'menuExpedition', formRollsIsoHisto: 'menuExpedition', formBonEmballage: 'menuExpedition', formBonsHisto: 'menuExpedition',
     formChgBureau: 'menuExpedition', formChgAgent: 'menuExpedition', formChgSemaine: 'menuExpedition', // [CHARGEMENT]
-    // [EXPORTS] formExports : ouvert depuis l'accueil, retour à l'accueil
+    formExports: 'menuExport', formPlanExport: 'menuExport', // [EXPORTS] bloc Export
     formBorneChauffeur: 'menuExpedition', // [BORNE CHAUFFEUR]
     formIndicateurs: 'menuExploit', // [INDICATEURS]
     formEntretien: 'menuEntretien', formInvEmb: 'menuEntretien', // [ENTRETIEN] bloc à 2 tuiles
@@ -11297,6 +11373,7 @@ function showForm(formId) {
     if (formId === 'formChgAgent') chgOuvrirAgent();
     if (formId === 'formChgSemaine') chgOuvrirSemaine();
     if (formId === 'formExports') expOuvrir(); // [EXPORTS]
+    if (formId === 'formPlanExport') expPlanOuvrir(); // [PLANNING]
     if (formId === 'formBorneChauffeur') bcOuvrir(); // [BORNE CHAUFFEUR]
     if (formId === 'formIndicateurs') indOuvrir(); // [INDICATEURS]
     if (formId === 'formGares') gaOuvrirEcran();
@@ -17726,7 +17803,8 @@ const MC_ICONE_ECRAN = {
     form2: 'warn', form6: 'print', form4: 'film', formEngins: 'engin', form8: 'porte', form9: 'crayon', formMateriel: 'pc',
     formRollsIso: 'neige', formRollsIsoHisto: 'agenda', formBonEmballage: 'bon', formBonsHisto: 'liste', formInvEmb: 'inventaire', menuEntretien: 'balai', formEntretien: 'balai',
     formChgBureau: 'synthese', formChgAgent: 'tablette', formChgSemaine: 'chart', // [CHARGEMENT]
-    formExports: 'expe', // [EXPORTS]
+    formExports: 'expe', menuExport: 'expe', // [EXPORTS]
+    formPlanExport: 'agenda', // [PLANNING]
     formIndicateurs: 'chart', // [INDICATEURS]
     formRemontees: 'chart', formDemande: 'idee',
     menuLocaux: 'locaux', formPause: 'tasse', formChambre: 'neige', formToilettes: 'wc', formVestiaire: 'cadenas', formDivers: 'crayon',
@@ -18094,7 +18172,7 @@ const NOTIF_BLOCS = [
     // [CHAUFFEUR] arrivées annoncées à la borne chauffeur (Chargement.gs → notifierChauffeur_)
     { id: 'chauffeurs', titre: 'Arrivées chauffeurs', detail: 'Chauffeur arrivé à la borne : tournée, T° du camion, FRC expiré',
       evenements: ['chauffeurs'] },
-    { id: 'exports', titre: 'Exports', detail: 'Voyage export validé ou modifié par le transport, tournée saisie par le pilotage',
+    { id: 'exports', titre: 'Exports', detail: 'Voyage export validé ou modifié par le transport, tournée saisie par le pilotage, dossier du planning créé ou modifié',
       evenements: ['exports'] } // [EXPORTS]
 ].filter(b => MC_MASQUES.notifs.indexOf(b.id) === -1); // [ENV] notifications des écrans gardés en test
 
@@ -18308,6 +18386,7 @@ const SY_ECRANS = {
     formChgAgent:      { modules: ['chargement', 'tournees'], relire: () => chgRelire(), occupe: () => chgOccupe() },
     formChgSemaine:    { modules: ['chargement'], relire: () => chgRelireSemaine() },
     formExports:       { modules: ['exports', 'tournees'], relire: () => expRelire(), occupe: () => expOccupe() }, // [EXPORTS]
+    formPlanExport:    { modules: ['exports'], relire: () => expPlanRelire(), occupe: () => expPlanOccupe() }, // [PLANNING]
     formIndicateurs:   { modules: ['indicateurs'], relire: () => indRelire() } // [INDICATEURS]
 };
 let syVu = null;              // dernières heures de modification connues { module: version }
@@ -21616,29 +21695,30 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     window.chgQuitter = () => enregistrerBrouillon();
 })();
 
-// [EXPORTS] Lecture du fichier EXPORT LE HAVRE + RUNGIS (fichier annuel complet du transport)
-// rows = cellules du 1er onglet (SheetJS, header: 1, raw: true). auj = 'AAAA-MM-JJ'.
-// → { voyages: [{ voyage, date, heure, lignes: [...] }], alertes: [{ voyage, client, texte }], nbLignes }
-function expAnalyserFichier(rows, auj) {
-    const norm = v => String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+// [IMPORT XLS] Lecture des fichiers Excel du bloc Export (Gaël, 21/12/2026) : l'appli ajoute ce qui manque,
+// sans rien modifier ni retirer (fonctions srv_exp_planning_importer / srv_exp_importer_ajout).
+// rows = cellules d'un onglet (SheetJS, header: 1, raw: true).
+const EXP_XLS = (() => {
+    const norm = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
     const p2 = n => String(n).padStart(2, '0');
     const iso = d => d.getUTCFullYear() + '-' + p2(d.getUTCMonth() + 1) + '-' + p2(d.getUTCDate());
     const serial = n => iso(new Date(Math.round((n - 25569) * 86400000)));     // date Excel → AAAA-MM-JJ
     const fr = j => j ? j.slice(8, 10) + '/' + j.slice(5, 7) + '/' + j.slice(0, 4) : '';
     const ecart = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 86400000);
-    const anneeAuj = Number(String(auj).slice(0, 4));
     const txt = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 80);
-    const nombre = v => { const x = typeof v === 'number' ? v : Number(String(v == null ? '' : v).replace(',', '.').replace(/[^\d.]/g, '')); return isFinite(x) ? x : 0; };
+    // « 12 », « 3,5 », « 45+46+70 » → nombre
+    const nombre = v => {
+        if (typeof v === 'number') return isFinite(v) ? v : 0;
+        return String(v == null ? '' : v).split('+').reduce((s, x) => { const n = Number(x.replace(',', '.').replace(/[^\d.]/g, '')); return s + (isFinite(n) ? n : 0); }, 0);
+    };
     const entier = v => typeof v === 'number' ? String(Math.round(v)) : txt(v, 60);
     const codes = v => entier(v).replace(/\s*[-\/]\s*$/, '').replace(/\s*([-\/])\s*/g, ' - ').trim();
-    const transitaire = v => {
-        let t = txt(v, 60).toUpperCase().replace(/\s*\/\s*/g, '/').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-        t = t.replace(/^CEVA[ \/]BOLLORE/, 'CEVA/BOLLORE');
-        return t;
-    };
-    // « 02/01/2026 à 05h30 », « 2/1/26 A 7H », « 02/01/2026 05h30 »… → { j: AAAA-MM-JJ | '', h: HH:MM | '' }
+    const coche = v => /^(x|ok|oui|1)$/i.test(String(v == null ? '' : v).trim());
+    // date (Excel ou texte « 02/01/2026 à 05h30 », « 2/1 », « 31/07/2026 CROSS DOCK ») → { j, h }
     const dateHeure = (v, anneeRef) => {
-        if (typeof v === 'number') return { j: serial(v), h: (v % 1) ? p2(Math.floor((v % 1) * 24 + 1e-6)) + ':' + p2(Math.round(((v % 1) * 1440) % 60)) : '' };
+        if (v instanceof Date) return { j: iso(new Date(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()))), h: '' };
+        if (typeof v === 'number') return v > 20000 && v < 80000
+            ? { j: serial(v), h: (v % 1) ? p2(Math.floor((v % 1) * 24 + 1e-6)) + ':' + p2(Math.round(((v % 1) * 1440) % 60)) : '' } : { j: '', h: '' };
         const s = String(v == null ? '' : v);
         let j = '', h = '';
         const md = s.match(/(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?/);
@@ -21653,69 +21733,140 @@ function expAnalyserFichier(rows, auj) {
         return { j: j, h: h };
     };
     const texteDate = v => typeof v === 'number' ? fr(serial(v)) : txt(v, 40);
+    // année tapée de travers (« 02/01/2025 » dans le planning de janvier 2026) : recalée sur l'année la plus proche de ref
+    const recaler = (j, ref) => {
+        if (!j || !ref || Math.abs(ecart(j, ref)) <= 200) return j;
+        const a = Number(ref.slice(0, 4));
+        return [a - 1, a, a + 1].map(x => x + j.slice(4)).sort((x, y) => Math.abs(ecart(x, ref)) - Math.abs(ecart(y, ref)))[0];
+    };
+    const MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
 
-    const voyages = {}, ordreV = [], alertes = [], vusCle = {};
-    let col = null, bloc = 0, nbLignes = 0, sansVoy = {};
-    for (let i = 0; i < Math.min(rows.length, 20000); i++) {
-        const r = rows[i] || [];
-        const c0 = norm(r[0]);
-        if (c0 === 'nom du client') {               // en-tête répété à chaque bloc (camion)
-            const ent = r.map(norm);
-            const k = (...noms) => { for (const n of noms) { const x = ent.findIndex(e => e === n || e.startsWith(n)); if (x >= 0) return x; } return -1; };
-            col = { client: 0, code: k('code client'), commande: k('n° de commande', 'n de commande', 'no de commande'),
-                    palettes: k('nbre de palettes', 'nbr de palettes', 'nombre de palettes'), livInit: k('date livraison initiale', 'date de livraison initiale'),
-                    dch: k('date de chargement'), plan: k('date de plan'), jourLiv: k('jour de livraison'),
-                    transitaire: k('transitaire'), traction: k('traction'), voyage: k('voyage') };
-            bloc++;
-            continue;
-        }
-        if (!col || !c0 || /total/.test(c0) || /total/.test(norm(r[2]))) continue;
-        const client = txt(r[col.client], 80);
-        if (!client) continue;
-        nbLignes++;
-        const vp = col.plan >= 0 ? dateHeure(r[col.plan], anneeAuj) : { j: '' };
-        const vc = col.dch >= 0 ? dateHeure(r[col.dch], vp.j ? Number(vp.j.slice(0, 4)) : anneeAuj) : { j: '', h: '' };
-        let jour = vc.j || vp.j;
-        if (vp.j && vc.j) {
-            let jc = vc.j;
-            if (Math.abs(ecart(jc, vp.j)) > 300) jc = vp.j.slice(0, 4) + jc.slice(4);  // année tapée de travers (2025 au lieu de 2026)
-            // [FIX] la date de chargement fait foi : la date de plan peut tomber 1 à 7 jours après
-            // (ex. chargé le 05/12 à 3h pour un plan du 07/12). On ne prend le plan que si le chargement est incohérent.
-            const avance = ecart(vp.j, jc);              // jours entre chargement et plan
-            jour = (avance >= -1 && avance <= 7) ? jc : vp.j;
-            if (jc !== vc.j || jour !== jc) {
-                if (jour >= auj) alertes.push({ voyage: '', client: client, texte: 'Date de chargement « ' + txt(r[col.dch], 40) + ' » lue ' + fr(jour) + ' (date de plan ' + fr(vp.j) + ')' });
+    // ----- Planning Export (onglet TABLEAU) → { dossiers: [...], nbClients, alertes } -----
+    function planning(rows, auj) {
+        let annee = Number(String(auj).slice(0, 4)), mois = null, col = null, moisVu = false, cur = null;
+        const dossiers = [], alertes = [];
+        const clore = () => { if (cur && (cur.clients.length || cur.dateChg || cur.dateExtraction)) dossiers.push(cur); cur = null; };
+        for (let i = 0; i < Math.min(rows.length, 20000); i++) {
+            const r = rows[i] || [];
+            const c0 = norm(r[0]);
+            const mm = /^(?:mois\b(?: de)?\s+)?([a-z]+)\s*(\d{4})?$/.exec(c0);     // « MOIS JANVIER 2026 », « MOIS de JUIN », « AVRIL »
+            if (mm && MOIS.indexOf(mm[1]) >= 0) {
+                clore();
+                const m = MOIS.indexOf(mm[1]) + 1;
+                if (mm[2]) annee = Number(mm[2]); else if (mois && m < Number(mois.slice(5, 7))) annee++;
+                mois = annee + '-' + p2(m) + '-01'; moisVu = true;
+                continue;
             }
+            if (c0 === 'clients' || c0 === 'client') {      // en-tête (répété à chaque mois)
+                clore();
+                const ent = r.map(norm);
+                const k = (...noms) => { for (const n of noms) { const x = ent.findIndex(e => e === n || e.startsWith(n)); if (x >= 0) return x; } return -1; };
+                const apres = x => x >= 0 && /^ok/.test(ent[x + 1] || '') ? x + 1 : -1;
+                col = { ext: k('date extraction', 'date d\'extraction'), prep: k('date fin de prep', 'date de fin de prep'), chg: k('date de chargement'),
+                        n: k('n° client', 'n client', 'no client'), ph: k('nombre de palettes hetero'), ch: k('nombre de colis hetero'),
+                        pm: k('nombre de palettes homo'), cm: k('nombre de colis homo') };
+                col.okExt = apres(col.ext); col.okPrep = apres(col.prep); col.okChg = apres(col.chg); col.okN = apres(col.n);
+                if (!moisVu && mois) { const d = new Date(mois + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1); mois = iso(d).slice(0, 8) + '01'; annee = Number(mois.slice(0, 4)); }
+                moisVu = false;
+                continue;
+            }
+            if (!col) continue;
+            const cH = norm(r[col.n]);
+            if (/total/.test(c0) || cH === 'total') { clore(); continue; }
+            const client = txt(r[0], 80);
+            const brutExt = r[col.ext], brutPrep = r[col.prep], brutChg = r[col.chg];
+            const cross = [brutExt, brutPrep, brutChg].some(v => /cross/i.test(String(v == null ? '' : v)));
+            const ref = mois || String(auj).slice(0, 8) + '01';
+            const de = recaler(dateHeure(brutExt, annee).j, ref), dc = recaler(dateHeure(brutChg, annee).j, ref);
+            if (!mois) mois = (dc || de || String(auj)).slice(0, 8) + '01';
+            if (!client && !de && !dc) continue;
+            if (!cur || ((de || dc || cross) && (cur.clients.length || cur.dateChg || cur.dateExtraction))) {
+                clore();
+                cur = { mois: mois, dateExtraction: de, okExtraction: coche(r[col.okExt]), dateChg: dc, okChg: coche(r[col.okChg]), crossDock: cross, clients: [], ligne: i + 1 };
+            } else if (cross) cur.crossDock = true;
+            if (!client) continue;                         // dossier prévu, sans client pour l'instant
+            const p = recaler(dateHeure(brutPrep, annee).j, ref);
+            const lim = (x, max) => Math.min(Math.max(Math.round(x * 100) / 100, 0), max);
+            cur.clients.push({ client: client, nClient: col.n >= 0 ? entier(r[col.n]).replace(/\s*[-\/]\s*$/, '') : '', okClient: coche(r[col.okN]),
+                dateFinPrep: p, okPrep: coche(r[col.okPrep]),
+                palHetero: lim(nombre(r[col.ph]), 999), colisHetero: Math.round(lim(nombre(r[col.ch]), 99999)),
+                palHomo: lim(nombre(r[col.pm]), 999), colisHomo: Math.round(lim(nombre(r[col.cm]), 99999)) });
         }
-        if (!jour) { alertes.push({ voyage: '', client: client, texte: 'Ligne ignorée : aucune date de chargement ni de plan' }); continue; }
-        let voyage = col.voyage >= 0 ? entier(r[col.voyage]).replace(/\D/g, '') : '';
-        if (!/^\d{4,12}$/.test(voyage)) {
-            const k = jour + '|' + bloc;
-            if (!sansVoy[k]) sansVoy[k] = 'SV' + jour.replace(/-/g, '') + '-' + (Object.keys(sansVoy).filter(x => x.startsWith(jour)).length + 1);
-            voyage = sansVoy[k];
-            if (jour >= auj) alertes.push({ voyage: voyage, client: client, texte: 'Pas de n° de voyage dans le fichier : voyage provisoire ' + voyage });
-        }
-        if (!voyages[voyage]) { voyages[voyage] = { voyage: voyage, date: jour, heure: vc.h || '', lignes: [] }; ordreV.push(voyage); }
-        const v = voyages[voyage];
-        if (!v.heure && vc.h) v.heure = vc.h;
-        const code = codes(col.code >= 0 ? r[col.code] : '');
-        let cle = voyage + '|' + norm(code).replace(/[^a-z0-9]/g, '') + '|' + norm(client).replace(/[^a-z0-9]/g, '').slice(0, 40);
-        if (vusCle[cle]) { vusCle[cle]++; cle += '#' + vusCle[cle]; } else vusCle[cle] = 1;
-        v.lignes.push({ cle: cle, rang: i, client: client, code: code,
-            commande: codes(col.commande >= 0 ? r[col.commande] : ''),
-            palettes: Math.round(nombre(col.palettes >= 0 ? r[col.palettes] : 0) * 100) / 100,
-            livInit: col.livInit >= 0 ? texteDate(r[col.livInit]) : '',
-            jourLiv: col.jourLiv >= 0 ? texteDate(r[col.jourLiv]) : '',
-            transitaire: col.transitaire >= 0 ? transitaire(r[col.transitaire]) : '',
-            traction: col.traction >= 0 ? txt(r[col.traction], 60).toUpperCase() : '' });
+        clore();
+        dossiers.forEach(d => { if (!d.dateChg) alertes.push({ ligne: d.ligne, texte: (d.clients[0] || {}).client + ' : pas de date de chargement' }); delete d.ligne; });
+        return { dossiers: dossiers, nbClients: dossiers.reduce((s, d) => s + d.clients.length, 0), alertes: alertes };
     }
-    alertes.forEach(a => { if (!a.voyage) a.voyage = ''; });
-    return { voyages: ordreV.map(k => voyages[k]), alertes: alertes, nbLignes: nbLignes };
-}
+
+    // ----- EXPORT LE HAVRE + RUNGIS → { voyages: [...], alertes, nbLignes } (un bloc = un camion) -----
+    function transport(rows, auj) {
+        const anneeAuj = Number(String(auj).slice(0, 4));
+        const transitaire = v => txt(v, 60).toUpperCase().replace(/\s*\/\s*/g, '/').replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim().replace(/^CEVA[ \/]BOLLORE/, 'CEVA/BOLLORE');
+        const voyages = {}, ordreV = [], alertes = [], vusCle = {}, sansVoy = {};
+        let col = null, bloc = 0, nbLignes = 0;
+        for (let i = 0; i < Math.min(rows.length, 20000); i++) {
+            const r = rows[i] || [];
+            const c0 = norm(r[0]);
+            if (c0 === 'nom du client') {
+                const ent = r.map(norm);
+                const k = (...noms) => { for (const n of noms) { const x = ent.findIndex(e => e === n || e.startsWith(n)); if (x >= 0) return x; } return -1; };
+                col = { code: k('code client'), commande: k('n° de commande', 'n de commande', 'no de commande'),
+                        palettes: k('nbre de palettes', 'nbr de palettes', 'nombre de palettes'), livInit: k('date livraison initiale', 'date de livraison initiale'),
+                        dch: k('date de chargement'), plan: k('date de plan'), jourLiv: k('jour de livraison'),
+                        transitaire: k('transitaire'), traction: k('traction'), voyage: k('voyage'), rdv: k('rdv'), stw: k('saisie stw'), rem: k('remarque') };
+                if (col.rem < 0 && col.stw >= 0 && !ent[col.stw + 1]) col.rem = col.stw + 1;     // colonne de remarques sans titre
+                bloc++;
+                continue;
+            }
+            if (col && !c0 && !/total/.test(norm(r[2])) && col.palettes >= 0 && nombre(r[col.palettes]) > 0) {   // palettes sans nom de client : signalé
+                alertes.push({ voyage: '', client: '', texte: 'ligne ' + (i + 1) + ' sans nom de client ignorée (' + nombre(r[col.palettes]) + ' pal.)' }); continue;
+            }
+            if (!col || !c0 || /total/.test(c0) || /total/.test(norm(r[2]))) continue;
+            const client = txt(r[0], 80);
+            if (!client) continue;
+            nbLignes++;
+            const vp = col.plan >= 0 ? dateHeure(r[col.plan], anneeAuj) : { j: '' };
+            const vc = col.dch >= 0 ? dateHeure(r[col.dch], vp.j ? Number(vp.j.slice(0, 4)) : anneeAuj) : { j: '', h: '' };
+            let jour = vc.j || vp.j;
+            if (vp.j && vc.j) {
+                let jc = vc.j;
+                if (Math.abs(ecart(jc, vp.j)) > 300) jc = vp.j.slice(0, 4) + jc.slice(4);
+                const avance = ecart(vp.j, jc);
+                jour = (avance >= -1 && avance <= 7) ? jc : vp.j;
+            }
+            if (!jour) { alertes.push({ voyage: '', client: client, texte: 'ligne ignorée : ni date de chargement ni date de plan' }); continue; }
+            let voyage = col.voyage >= 0 ? entier(r[col.voyage]).replace(/\D/g, '') : '';
+            if (!/^\d{4,12}$/.test(voyage)) {
+                const k = jour + '|' + bloc;
+                if (!sansVoy[k]) sansVoy[k] = 'SV' + jour.replace(/-/g, '') + '-' + (Object.keys(sansVoy).filter(x => x.startsWith(jour)).length + 1);
+                voyage = sansVoy[k];
+            }
+            if (!voyages[voyage]) { voyages[voyage] = { voyage: voyage, date: jour, heure: vc.h || '', datePlan: vp.j || '', lignes: [] }; ordreV.push(voyage); }
+            const v = voyages[voyage];
+            if (!v.heure && vc.h) v.heure = vc.h;
+            if (!v.datePlan && vp.j) v.datePlan = vp.j;
+            const code = codes(col.code >= 0 ? r[col.code] : '');
+            let cle = voyage + '|' + norm(code).replace(/[^a-z0-9]/g, '') + '|' + norm(client).replace(/[^a-z0-9]/g, '').slice(0, 40);
+            if (vusCle[cle]) { vusCle[cle]++; cle += '#' + vusCle[cle]; } else vusCle[cle] = 1;
+            v.lignes.push({ cle: cle, rang: i, client: client, code: code,
+                commande: codes(col.commande >= 0 ? r[col.commande] : ''),
+                palettes: Math.min(Math.round(nombre(col.palettes >= 0 ? r[col.palettes] : 0) * 100) / 100, 999),
+                livInit: col.livInit >= 0 ? texteDate(r[col.livInit]) : '',
+                jourLiv: col.jourLiv >= 0 ? texteDate(r[col.jourLiv]) : '',
+                transitaire: col.transitaire >= 0 ? transitaire(r[col.transitaire]) : '',
+                traction: col.traction >= 0 ? txt(r[col.traction], 60).toUpperCase() : '',
+                rdv: col.rdv >= 0 && /ok/i.test(String(r[col.rdv] || '')), saisieStw: col.stw >= 0 && /saisi/i.test(String(r[col.stw] || '')),
+                observation: col.rem >= 0 ? txt(r[col.rem], 200) : '' });
+        }
+        return { voyages: ordreV.map(k => voyages[k]), alertes: alertes, nbLignes: nbLignes };
+    }
+    return { planning, transport };
+})();
 
 // ===== [EXPORTS] Expédition › Exports Le Havre + Rungis =====
-// Voyages du fichier Excel du transport (import complet, seules les nouveautés sont gardées), complétés et validés
-// par le transport (mot de passe « Transport », revérifié à chaque envoi), tournées saisies par le pilotage.
+// L'appli remplace le fichier Excel « EXPORT LE HAVRE + RUNGIS » (plus d'import depuis le 09/12/2026).
+// Le transport saisit chaque voyage dans une grille aux colonnes du fichier (même ordre, mêmes couleurs),
+// plus remorque, tracteur, heure de départ et ordre de chargement pour le mail (mot de passe « Transport »,
+// revérifié à chaque envoi). Le pilotage saisit les tournées.
 // Lecture : Supabase en direct (exp_lire) ; écritures : Apps Script (Exports.gs : mail + notification).
 (function () {
     const $ = s => document.querySelector(s);
@@ -21729,32 +21880,40 @@ function expAnalyserFichier(rows, auj) {
     const heureFr = iso => { try { return new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
     const ok = m => showToast(m, 'success', 3000);
     const err = m => showError(m);
-    const LIB = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+
+    // Dates écrites comme dans le fichier : « 30/12/2025 » et « 02/02/2026 à 12h30 ».
+    // Un texte repris de l'ancien fichier qui ne suit pas ce format reste tel quel (champ texte surligné).
+    const versTexte = (iso, h) => iso ? fr(iso) + (h ? ' à ' + h.replace(':', 'h') : '') : '';
+    function lireTexte(t) {
+        t = String(t || '').trim();
+        if (!t) return { iso: '', h: '' };
+        const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s*(?:à|a)?\s*(\d{1,2})\s*[hH:]\s*(\d{2}))?$/.exec(t);
+        if (!m) return null;
+        return { iso: m[3] + '-' + p2(m[2]) + '-' + p2(m[1]), h: m[4] ? p2(m[4]) + ':' + m[5] : '' };
+    }
 
     let D = null;           // réponse exp_lire
     let jour = null;        // journée affichée
     let mdp = '';           // mot de passe Transport de la session (revérifié par le serveur à chaque envoi)
     let edition = null;     // { voyage | null (création) } : voyage ouvert en saisie
     let envois = 0, chargement = false;
-    let analyse = null;     // fichier lu, en attente de validation
+    const P = { mois: null, dossiers: null, edition: null, mdp: '', chargement: false }; // [PLANNING] onglet Planning
 
-    // ---------- onglets ----------
+    // ---------- vue : par jour / tous les exports ----------
     function onglet(id) {
-        document.querySelectorAll('#expOnglets button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === id)));
-        ['voy', 'imp', 'hist'].forEach(p => $('#expP-' + p).classList.toggle('on', p === id));
-        if (id === 'imp') majVerrou();
+        document.querySelectorAll('#expVue button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (id === 'hist' ? 'tous' : 'jour'))));
+        $('#expP-voy').hidden = id === 'hist'; $('#expP-hist').hidden = id !== 'hist';
+        if (id === 'hist') tousCharger();
     }
-    document.querySelectorAll('#expOnglets button').forEach(b => b.onclick = () => onglet(b.dataset.p));
+    document.querySelectorAll('#expVue button').forEach(b => b.onclick = () => onglet(b.dataset.v === 'tous' ? 'hist' : 'voy'));
 
-    // ---------- mot de passe Transport ----------
-    function majVerrou() { $('#expVerrou').hidden = !!mdp; $('#expImport').hidden = !mdp; }
+    // ---------- mot de passe Transport : demandé au premier 🔒, gardé jusqu'à la fermeture de l'appli ----------
+    let apresMdp = null;
     function demanderMdp(suite) {
         if (mdp) { suite(); return; }
-        onglet('imp');
-        $('#expMdp').focus();
         apresMdp = suite;
+        $('#expVerrou').hidden = false; $('#expMdp').focus();
     }
-    let apresMdp = null;
     function deverrouiller() {
         const v = $('#expMdp').value;
         if (!v) { err('Saisissez le mot de passe Transport.'); return; }
@@ -21763,18 +21922,18 @@ function expAnalyserFichier(rows, auj) {
             .withSuccessHandler(r => {
                 hideLoading();
                 if (!r || !r.success) { err((r && r.error) || 'Mot de passe incorrect'); return; }
-                mdp = v; $('#expMdp').value = '';
-                majVerrou();
+                mdp = v; $('#expMdp').value = ''; $('#expVerrou').hidden = true;
                 const s = apresMdp; apresMdp = null;
-                if (s) { onglet('voy'); s(); }
+                if (s) s();
             })
             .withFailureHandler(e => { hideLoading(); err('Vérification impossible : ' + e.message); })
             .expVerifierMotDePasse(v);
     }
     $('#expDeverrouiller').onclick = deverrouiller;
     $('#expMdp').onkeydown = e => { if (e.key === 'Enter') deverrouiller(); };
+    $('#expMdpAnnuler').onclick = () => { apresMdp = null; $('#expMdp').value = ''; $('#expVerrou').hidden = true; };
     // Réponse serveur « mot de passe » refusée : on oublie celui de la session
-    const refusMdp = r => { if (r && /mot de passe|essais/i.test(r.error || '')) { mdp = ''; majVerrou(); } };
+    const refusMdp = r => { if (r && /mot de passe|essais/i.test(r.error || '')) mdp = ''; };
 
     // ---------- lecture ----------
     function charger(silencieux) {
@@ -21802,8 +21961,7 @@ function expAnalyserFichier(rows, auj) {
         $('#expJour').value = jour;
         const vs = D.voyages || [];
         const pal = vs.reduce((s, v) => s + v.lignes.filter(l => !l.retiree).reduce((a, l) => a + Number(l.palettes || 0), 0), 0);
-        $('#expResume').textContent = jourFr(jour) + ' · ' + vs.length + ' voyage(s) · ' + pal + ' pal.'
-            + (D.dernierImport ? ' · dernier import le ' + fr(String(D.dernierImport).slice(0, 10)) + ' à ' + heureFr(D.dernierImport) : '');
+        $('#expResume').textContent = jourFr(jour) + ' · ' + vs.length + ' voyage(s) · ' + pal + ' pal.';
         $('#expAVenir').innerHTML = (D.aVenir || []).filter(a => a.aCompleter || a.sansTournee).map(a =>
             '<button type="button" class="btn s" data-j="' + esc(a.date) + '" style="min-height:36px">' + esc(jourFr(String(a.date)))
             + (a.aCompleter ? ' <span class="st st-arr">' + a.aCompleter + ' à compléter</span>' : '')
@@ -21815,31 +21973,38 @@ function expAnalyserFichier(rows, auj) {
             : '<div class="carte"><p class="note" style="margin:0">Aucun voyage export chargé ce jour-là.</p></div>';
         vs.forEach(brancherCarte);
     }
+    // Consultation : colonnes du fichier dans le même ordre, puis celles du mail (tournée saisissable par le pilotage)
     function carteVoyage(v) {
         const st = STATUTS[v.statut] || STATUTS.a_completer;
         const ls = v.lignes;
         const tot = ls.filter(l => !l.retiree).reduce((a, l) => a + Number(l.palettes || 0), 0);
         const saisie = v.statut !== 'archive';
+        const voy = /^SV/.test(v.voyage) ? 'sans n°' : v.voyage;
         return '<div class="carte" data-v="' + esc(v.voyage) + '" style="border-left:6px solid ' + (v.statut === 'a_completer' ? 'var(--amber)' : 'var(--primary)') + '">'
             + '<div class="barre" style="margin-bottom:8px">'
-            + '<b style="font-size:16px">' + esc(v.camion) + '-Camion · voyage ' + esc(/^SV/.test(v.voyage) ? '(sans n°)' : v.voyage) + '</b>'
+            + '<b style="font-size:16px">' + esc(v.camion) + '-CAMION · voyage ' + esc(voy) + '</b>'
             + '<span>🕐 Chargement ' + (String(v.date) !== jour ? '🌙 nuit du ' + esc(fr(String(v.date)).slice(0, 5)) + ' à ' : '') + esc(v.heure || '?') + '</span>'
             + (v.syntheseJournee && String(v.syntheseJournee) !== jour ? '<span class="st st-dispo">Synthèse dans la journée du ' + esc(fr(String(v.syntheseJournee)).slice(0, 5)) + '</span>' : '')
-            + (v.semi || v.tracteur ? '<span>🚛 Semi ' + esc(v.semi || '—') + (v.tracteur ? ' · tracteur ' + esc(v.tracteur) : '') + '</span>' : '')
+            + (v.semi || v.tracteur ? '<span>🚛 Remorque ' + esc(v.semi || '—') + (v.tracteur ? ' · tracteur ' + esc(v.tracteur) : '') + '</span>' : '')
             + '<span style="flex:1"></span>'
             + (v.modifieLe ? '<span class="st st-arr">Modifié le ' + esc(fr(String(v.modifieLe).slice(0, 10)).slice(0, 5)) + ' à ' + esc(heureFr(v.modifieLe)) + '</span>' : '')
             + '<span class="st ' + st[0] + '">' + st[1] + '</span>'
             + '<button type="button" class="btn ' + (v.statut === 'a_completer' ? 'p' : 's') + '" data-edit>🔒 ' + (v.statut === 'valide' ? 'Modifier' : 'Compléter') + '</button>'
             + '</div>'
-            + '<div class="tab"><table class="mini"><tr><th>Client</th><th>Code</th><th>Commande</th><th>Pal.</th><th>Transitaire</th><th>Traction</th><th>Départ</th><th>Ordre</th><th>Tournée</th><th>Gares</th></tr>'
+            + '<div class="tab"><table class="mini"><tr><th>Nom du client</th><th>Code client</th><th>N° de commande</th><th>Pal.</th><th>Livraison initiale</th>'
+            + '<th>Date de chargement</th><th>Date de plan</th><th>Jour de livraison</th><th>Transitaire</th><th>Traction</th><th>Voyage</th><th>RDV</th><th>Saisie STW</th><th>Remarque</th>'
+            + '<th>Tournée</th><th>Départ</th><th>Ordre</th><th>Gares</th></tr>'
             + ls.map(l => '<tr' + (l.retiree ? ' style="text-decoration:line-through;opacity:.6"' : '') + '><td>' + esc(l.client)
                 + (l.retiree ? ' <span class="flag">retiré du fichier</span>' : '') + (l.modifieeLe && !l.retiree ? ' <span class="flag">modifié</span>' : '') + '</td>'
-                + '<td>' + esc(l.code) + '</td><td>' + esc(l.commande) + '</td><td>' + esc(l.palettes) + '</td><td>' + esc(l.transitaire) + '</td><td>' + esc(l.traction) + '</td>'
-                + '<td>' + esc(l.heureDep || '—') + '</td><td>' + esc(l.ordre ?? '—') + '</td>'
+                + '<td>' + esc(l.code) + '</td><td>' + esc(l.commande) + '</td><td>' + esc(l.palettes) + '</td><td>' + esc(l.livInit) + '</td>'
+                + '<td>' + esc(versTexte(String(v.date), v.heure)) + '</td><td>' + esc(fr(v.datePlan || '')) + '</td><td>' + esc(l.jourLiv) + '</td>'
+                + '<td>' + esc(l.transitaire) + '</td><td>' + esc(l.traction) + '</td><td>' + esc(voy) + '</td>'
+                + '<td>' + (l.rdv ? 'OK' : '') + '</td><td>' + (l.saisieStw ? 'SAISIE' : '') + '</td><td>' + esc(l.observation) + '</td>'
                 + '<td>' + (saisie && !l.retiree ? '<input data-t="' + esc(l.cle) + '" inputmode="numeric" maxlength="6" placeholder="76.." value="' + esc(l.tournee) + '" style="width:70px">'
                     : esc(l.tournee || '—')) + '</td>'
+                + '<td>' + esc(l.heureDep || '—') + '</td><td>' + esc(l.ordre ?? '—') + '</td>'
                 + '<td>' + esc(garesTxt(l.tournee)) + (tgTexte(l.tournee) ? '<div class="note">📦 ' + esc(tgTexte(l.tournee)) + '</div>' : '') + '</td></tr>').join('')
-            + '<tr><td><b>Total palettes</b></td><td></td><td></td><td><b>' + tot + '</b></td><td colspan="6"></td></tr></table></div>'
+            + '<tr><td></td><td></td><td><b>TOTAL PALETTES</b></td><td><b>' + tot + '</b></td><td colspan="14"></td></tr></table></div>'
             + (saisie ? '<div class="barre" style="margin:10px 0 0"><span class="note">Tournée saisie = mail + notification à l\'exploitation, et remontée dans la synthèse de chargement.</span><span style="flex:1"></span>'
                 + '<button type="button" class="btn s" data-tsave hidden>💾 Enregistrer les tournées</button></div>' : '')
             + '</div>';
@@ -21867,7 +22032,7 @@ function expAnalyserFichier(rows, auj) {
         };
     }
 
-    // ---------- saisie du transport : compléter / modifier / créer ----------
+    // ---------- saisie du transport : grille du fichier EXPORT LE HAVRE + RUNGIS ----------
     function listes() {
         const tr = new Set(), tc = new Set();
         (D && D.voyages || []).forEach(v => v.lignes.forEach(l => { if (l.transitaire) tr.add(l.transitaire); if (l.traction) tc.add(l.traction); }));
@@ -21876,66 +22041,116 @@ function expAnalyserFichier(rows, auj) {
         $('#expListeTransitaires').innerHTML = [...tr].sort().map(x => '<option value="' + esc(x) + '">').join('');
         $('#expListeTractions').innerHTML = [...tc].sort().map(x => '<option value="' + esc(x) + '">').join('');
     }
-    const ligneEd = (l, seul) => '<tr data-cle="' + esc(l.cle || '') + '">'
-        + '<td><input data-f="client" value="' + esc(l.client || '') + '" style="width:150px"></td>'
-        + '<td><input data-f="code" value="' + esc(l.code || '') + '" style="width:80px"></td>'
-        + '<td><input data-f="commande" value="' + esc(l.commande || '') + '" style="width:110px"></td>'
-        + '<td><input data-f="palettes" inputmode="decimal" value="' + esc(l.palettes ?? '') + '" style="width:54px"></td>'
-        + '<td><input data-f="transitaire" list="expListeTransitaires" value="' + esc(l.transitaire || '') + '" style="width:150px"></td>'
-        + '<td><input data-f="traction" list="expListeTractions" value="' + esc(l.traction || '') + '" style="width:100px"></td>'
-        + '<td><input data-f="heureDep" type="time" value="' + esc(l.heureDep || '') + '" style="width:96px"></td>'
-        + '<td><input data-f="ordre" type="number" min="0" max="990" step="10" inputmode="numeric" value="' + esc(l.ordre ?? (seul ? 10 : '')) + '" style="width:64px"></td>'
-        + '<td><input data-f="tournee" inputmode="numeric" maxlength="6" placeholder="76.." value="' + esc(l.tournee || '') + '" style="width:70px"></td>'
-        + '<td><input data-f="livInit" value="' + esc(l.livInit || '') + '" placeholder="facultatif" style="width:100px"></td>'
-        + '<td><button type="button" class="btn s" data-suppr style="min-height:32px;padding:0 10px" aria-label="Retirer le client">✕</button></td></tr>';
+    // Champ date (+ heure) écrit comme dans le fichier ; texte de l'ancien fichier non reconnu = champ texte conservé
+    function champDate(f, texte, avecHeure) {
+        const d = lireTexte(texte);
+        if (!d) return '<input data-f="' + f + '" data-texte value="' + esc(texte) + '" class="exp-ancien" title="Texte repris de l\'ancien fichier" style="width:150px">';
+        return '<div class="exp-dh"><input data-f="' + f + '" type="date" value="' + esc(d.iso) + '" style="width:132px">'
+            + (avecHeure ? '<small>à</small><input data-f="' + f + 'H" type="time" value="' + esc(d.h) + '" style="width:92px">' : '') + '</div>';
+    }
+    // Colonnes A → M du fichier + colonne de remarques (N), puis les 3 colonnes du mail de l'exploitation.
+    // DATE DE CHARGEMENT, DATE DE PLAN et VOYAGE valent pour tout le camion : une cellule fusionnée, comme un bloc du fichier.
+    function ligneEd(l, i, n, v) {
+        const fus = i === 0 ? ' rowspan="' + n + '"' : null;
+        return '<tr data-cle="' + esc(l.cle || '') + '">'
+            + '<td class="exp-cli"><input data-f="client" value="' + esc(l.client || '') + '" style="width:150px"></td>'
+            + '<td class="exp-cli"><input data-f="code" value="' + esc(l.code || '') + '" style="width:80px"></td>'
+            + '<td class="exp-cli"><input data-f="commande" value="' + esc(l.commande || '') + '" style="width:150px"></td>'
+            + '<td class="exp-cli"><input data-f="palettes" inputmode="decimal" value="' + esc(l.palettes ?? '') + '" style="width:54px"></td>'
+            + '<td class="exp-liv">' + champDate('livInit', l.livInit, false) + '</td>'
+            + (fus ? '<td class="exp-voy"' + fus + '><div class="exp-dh"><input id="expEdDate" type="date" value="' + esc(v.date) + '" style="width:132px"><small>à</small>'
+                + '<input id="expEdHeure" type="time" value="' + esc(v.heure) + '" style="width:92px"></div></td>'
+                + '<td class="exp-voy"' + fus + '><input id="expEdPlan" type="date" value="' + esc(v.datePlan) + '" style="width:132px"></td>' : '')
+            + '<td>' + champDate('jourLiv', l.jourLiv, true) + '</td>'
+            + '<td><input data-f="transitaire" list="expListeTransitaires" value="' + esc(l.transitaire || '') + '" style="width:160px"></td>'
+            + '<td><input data-f="traction" list="expListeTractions" value="' + esc(l.traction || '') + '" style="width:100px"></td>'
+            + (fus ? '<td class="exp-voy"' + fus + '>' + (v.cree ? '<input id="expEdVoy" inputmode="numeric" maxlength="12" value="' + esc(v.voyage) + '" style="width:100px">'
+                : '<b>' + esc(/^SV/.test(v.voyage) ? 'sans n°' : v.voyage) + '</b>') + '</td>' : '')
+            + '<td class="exp-rdv"><label><input data-f="rdv" type="checkbox"' + (l.rdv ? ' checked' : '') + '> OK</label></td>'
+            + '<td class="exp-stw"><label><input data-f="saisieStw" type="checkbox"' + (l.saisieStw ? ' checked' : '') + '> SAISIE</label></td>'
+            + '<td><input data-f="observation" maxlength="200" value="' + esc(l.observation || '') + '" style="width:160px"></td>'
+            + '<td class="exp-mail"><input data-f="tournee" readonly tabindex="-1" value="' + esc(l.tournee || '') + '" style="width:70px;background:#f3f1fb"></td>'
+            + '<td class="exp-mail"><input data-f="heureDep" type="time" value="' + esc(l.heureDep || '') + '" style="width:92px"></td>'
+            + '<td class="exp-mail"><input data-f="ordre" type="number" min="0" max="990" step="10" inputmode="numeric" value="' + esc(l.ordre ?? (n === 1 ? 10 : '')) + '" style="width:64px"></td>'
+            + '<td><button type="button" class="btn s" data-suppr style="min-height:32px;padding:0 10px" aria-label="Retirer le client">✕</button></td></tr>';
+    }
+    // Lit la grille telle qu'elle est à l'écran (pour la redessiner après ajout / retrait d'un client, et pour l'envoi)
+    function lireGrille() {
+        const val = id => { const x = $(id); return x ? x.value.trim() : ''; };
+        const v = { date: val('#expEdDate'), heure: val('#expEdHeure'), datePlan: val('#expEdPlan'), voyage: val('#expEdVoy').replace(/\D/g, ''),
+            semi: val('#expEdSemi'), tracteur: val('#expEdTract') };
+        if (!$('#expEdVoy')) delete v.voyage; // voyage existant : n° non modifiable
+        const lignes = Array.from(document.querySelectorAll('#expEdLignes tr[data-cle]')).map(tr => {
+            const o = { cle: tr.dataset.cle }, q = f => tr.querySelector('[data-f="' + f + '"]');
+            ['client', 'code', 'commande', 'palettes', 'transitaire', 'traction', 'observation', 'tournee', 'heureDep', 'ordre'].forEach(f => o[f] = q(f).value.trim());
+            o.rdv = q('rdv').checked; o.saisieStw = q('saisieStw').checked;
+            ['livInit', 'jourLiv'].forEach(f => {
+                const c = q(f), h = q(f + 'H');
+                o[f] = c.hasAttribute('data-texte') ? c.value.trim() : versTexte(c.value, h ? h.value : '');
+            });
+            return o;
+        });
+        return { v, lignes };
+    }
     function rendreEdition() {
         listes();
         const v = edition.voyage ? (D.voyages || []).find(x => x.voyage === edition.voyage) : null;
-        const cree = !v;
         const ls = v ? v.lignes.filter(l => !l.retiree) : [{}];
         const ret = v ? v.lignes.filter(l => l.retiree) : [];
+        const tete = v ? { cree: false, voyage: v.voyage, date: String(v.date), heure: v.heure || '', datePlan: v.datePlan || '', semi: v.semi || '', tracteur: v.tracteur || '' }
+            : { cree: true, voyage: '', date: jour, heure: '', datePlan: jour, semi: '', tracteur: '' };
         $('#expAVenir').innerHTML = '';
         $('#expListe').innerHTML = '<div class="carte" style="border:2px solid var(--primary)">'
-            + '<h2>' + (cree ? 'Nouveau voyage export' : (v.statut === 'valide' ? 'Modifier' : 'Compléter') + ' le voyage ' + esc(/^SV/.test(v.voyage) ? '(sans n°)' : v.voyage)) + '</h2>'
-            + '<p class="note">Champs obligatoires : semi (immatriculation ou nom du transporteur), heure de départ et ordre de chargement de chaque client. L\'ordre va de 10 en 10, le client chargé en premier a l\'ordre le plus haut.</p>'
-            + '<div class="champs" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
-            + (cree ? '<div class="champ"><label>N° de voyage *</label><input id="expEdVoy" inputmode="numeric"></div>' : '')
-            + '<div class="champ"><label>Date de chargement *</label><input id="expEdDate" type="date" value="' + esc(v ? v.date : jour) + '"></div>'
-            + '<div class="champ"><label>Heure de chargement *</label><input id="expEdHeure" type="time" value="' + esc(v ? v.heure : '') + '"></div>'
-            + '<div class="champ"><label>Semi (immat ou transporteur) *</label><input id="expEdSemi" maxlength="40" value="' + esc(v ? v.semi : '') + '"></div>'
-            + '<div class="champ"><label>Tracteur</label><input id="expEdTract" maxlength="40" value="' + esc(v ? v.tracteur : '') + '"></div>'
-            + '</div>'
-            + '<div class="tab" style="margin-top:12px"><table class="mini" id="expEdLignes"><tr><th>Client *</th><th>Code</th><th>Commande</th><th>Pal. *</th><th>Transitaire</th><th>Traction</th><th>Départ *</th><th>Ordre *</th><th>Tournée</th><th>Livraison</th><th></th></tr>'
-            + ls.map(l => ligneEd(l, ls.length === 1)).join('') + '</table></div>'
-            + (ret.length ? '<p class="note" style="margin-top:8px">Retiré(s) du fichier, non repris : ' + ret.map(l => esc(l.client)).join(', ') + '</p>' : '')
-            + '<div class="barre" style="margin:12px 0 0"><button type="button" class="btn s" id="expEdAjout">＋ Client</button><span style="flex:1"></span>'
-            + '<span class="note" id="expEdTotal"></span>'
+            + '<h2>' + (tete.cree ? 'Nouveau voyage export' : (v.statut === 'valide' ? 'Modifier' : 'Compléter') + ' le voyage ' + esc(/^SV/.test(v.voyage) ? 'sans n°' : v.voyage)) + '</h2>'
+            + '<p class="note">Même grille que le fichier EXPORT LE HAVRE + RUNGIS. Les colonnes violettes servent au mail de l\'exploitation. Ordre de chargement de 10 en 10 : le client chargé en premier a l\'ordre le plus haut.</p>'
+            + '<div class="exp-tete"><div class="exp-camion">' + (v ? esc(v.camion) + '-CAMION' : 'NOUVEAU CAMION') + '</div>'
+            + '<div class="champ"><label>REMORQUE *</label><input id="expEdSemi" maxlength="40" value="' + esc(tete.semi) + '"></div>'
+            + '<div class="champ"><label>TRACTEUR</label><input id="expEdTract" maxlength="40" value="' + esc(tete.tracteur) + '"></div></div>'
+            + '<div class="tab"><table class="mini exp-grille" id="expEdLignes"></table></div>'
+            + (ret.length ? '<p class="note" style="margin-top:8px">Retiré(s) de l\'ancien fichier, non repris : ' + ret.map(l => esc(l.client)).join(', ') + '</p>' : '')
+            + '<div id="expEdPlanning"></div>'
+            + '<div class="barre" style="margin:12px 0 0"><button type="button" class="btn s" id="expEdAjout">＋ Client</button>'
+            + '<button type="button" class="btn s" id="expEdReprendre">📅 Reprendre du planning</button><span style="flex:1"></span>'
             + '<button type="button" class="btn s" id="expEdAnnuler">Annuler</button>'
             + '<button type="button" class="btn p" id="expEdOk">📨 Valider et prévenir l\'exploitation</button></div></div>';
-        const tab = $('#expEdLignes');
-        const total = () => { $('#expEdTotal').textContent = 'Total : ' + Array.from(tab.querySelectorAll('[data-f="palettes"]')).reduce((s, i) => s + (Number(i.value.replace(',', '.')) || 0), 0) + ' palettes'; };
-        const brancher = () => {
-            tab.querySelectorAll('[data-suppr]').forEach(b => b.onclick = () => { b.closest('tr').remove(); total(); });
-            tab.querySelectorAll('[data-f="palettes"]').forEach(i => i.oninput = total);
-            tab.querySelectorAll('[data-f="tournee"]').forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, ''); });
-        };
-        brancher(); total();
-        $('#expEdAjout').onclick = () => { tab.insertAdjacentHTML('beforeend', ligneEd({}, false)); brancher(); };
+        dessinerGrille(tete, ls);
+        $('#expEdAjout').onclick = () => { const g = lireGrille(); g.lignes.push({}); dessinerGrille(Object.assign(tete, g.v), g.lignes); };
+        $('#expEdReprendre').onclick = () => reprendrePlanning(tete); // [PLANNING]
         $('#expEdAnnuler').onclick = () => { edition = null; rendre(); };
-        $('#expEdOk').onclick = () => enregistrer(v, cree);
+        $('#expEdOk').onclick = () => enregistrer(v, tete.cree);
+    }
+    function dessinerGrille(tete, ls) {
+        const tab = $('#expEdLignes');
+        const th = (t, c) => '<th' + (c ? ' class="' + c + '"' : '') + '>' + t + '</th>';
+        tab.innerHTML = '<tr>' + th('NOM DU CLIENT *') + th('CODE CLIENT') + th('N° DE COMMANDE') + th('NBRE DE PALETTES *') + th('DATE LIVRAISON INITIALE')
+            + th('DATE DE CHARGEMENT *') + th('DATE DE PLAN') + th('JOUR DE LIVRAISON') + th('TRANSITAIRE') + th('TRACTION') + th('VOYAGE *')
+            + th('RDV') + th('SAISIE STW') + th('REMARQUE') + th('TOURNEE', 'exp-mail') + th('HEURE DE DEPART *', 'exp-mail') + th('ORDRE DE CHARGEMENT *', 'exp-mail') + th('') + '</tr>'
+            + ls.map((l, i) => ligneEd(l, i, ls.length, tete)).join('')
+            + '<tr class="exp-total"><td></td><td></td><td class="exp-tot">TOTAL PALETTES</td><td class="exp-tot" id="expEdTotal"></td><td colspan="14"></td></tr>';
+        const total = () => { $('#expEdTotal').textContent = Array.from(tab.querySelectorAll('[data-f="palettes"]')).reduce((s, i) => s + (Number(i.value.replace(',', '.')) || 0), 0); };
+        tab.querySelectorAll('[data-suppr]').forEach((b, i) => b.onclick = () => {
+            const g = lireGrille(); g.lignes.splice(i, 1);
+            if (!g.lignes.length) g.lignes.push({});
+            dessinerGrille(Object.assign(tete, g.v), g.lignes);
+        });
+        tab.querySelectorAll('[data-f="palettes"]').forEach(i => i.oninput = total);
+        tab.querySelectorAll('[data-f="tournee"]').forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, ''); });
+        // Date de plan : suit la date de chargement tant qu'on ne l'a pas changée à la main
+        const dch = $('#expEdDate'), dpl = $('#expEdPlan');
+        dch.onchange = () => { if (!dpl.value || dpl.dataset.suit !== 'non') dpl.value = dch.value; };
+        dpl.onchange = () => { dpl.dataset.suit = dpl.value && dpl.value !== dch.value ? 'non' : ''; };
+        if (tete.datePlan && tete.datePlan !== tete.date) dpl.dataset.suit = 'non';
+        total();
     }
     function enregistrer(v, cree) {
-        const tab = $('#expEdLignes');
-        const lignes = Array.from(tab.querySelectorAll('tr[data-cle]')).map(tr => {
-            const o = { cle: tr.dataset.cle };
-            tr.querySelectorAll('[data-f]').forEach(i => o[i.dataset.f] = i.value.trim());
-            return o;
-        }).filter(l => l.client || l.code || l.palettes);
+        const g = lireGrille();
+        const lignes = g.lignes.filter(l => l.client || l.code || l.palettes);
         if (!lignes.length) { err('Au moins un client.'); return; }
-        const voy = cree ? $('#expEdVoy').value.replace(/\D/g, '') : v.voyage;
+        const voy = cree ? g.v.voyage : v.voyage;
         if (cree && !/^\d{4,12}$/.test(voy)) { err('N° de voyage : 4 à 12 chiffres.'); return; }
-        if (!$('#expEdSemi').value.trim()) { err('Semi à renseigner (immatriculation ou transporteur).'); return; }
-        if (!/^\d{2}:\d{2}$/.test($('#expEdHeure').value)) { err('Heure de chargement manquante.'); return; }
+        if (!g.v.semi) { err('Remorque à renseigner.'); return; }
+        if (!g.v.date) { err('Date de chargement manquante.'); return; }
+        if (!/^\d{2}:\d{2}$/.test(g.v.heure)) { err('Heure de chargement manquante.'); return; }
         const manque = lignes.find(l => !l.client || !/^\d{2}:\d{2}$/.test(l.heureDep) || !/^\d{1,3}$/.test(l.ordre) || !/^\d{1,3}([.,]\d+)?$/.test(l.palettes));
         if (manque) { err('Client ' + (manque.client || '(sans nom)') + ' : nom, palettes, heure de départ et ordre obligatoires.'); return; }
         envois++; showLoading();
@@ -21943,96 +22158,254 @@ function expAnalyserFichier(rows, auj) {
             .withSuccessHandler(r => {
                 envois--; hideLoading();
                 if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Enregistrement impossible.'); return; }
-                ok(r.premiere ? 'Voyage validé : exploitation prévenue' : ((r.changements || []).length ? 'Modifications envoyées à l\'exploitation' : 'Aucun changement'));
-                edition = null; jour = String(r.voyage.date); charger(true);
+                ok(r.premiere ? 'Voyage validé : exploitation prévenue' : ((r.changements || []).length ? 'Modifications envoyées à l\'exploitation' : 'Enregistré (rien à signaler à l\'exploitation)'));
+                if (r.rdvMail) showToast('Mail RDV transitaire envoyé', 'success', 3000);
+                tous = null;
+                edition = null; jour = String(r.voyage.journee || r.voyage.date); charger(true);
             })
             .withFailureHandler(e => { envois--; hideLoading(); err('Enregistrement impossible : ' + e.message); })
-            .expEnregistrer(mdp, { voyage: voy, creer: cree, date: $('#expEdDate').value, heure: $('#expEdHeure').value,
-                semi: $('#expEdSemi').value.trim(), tracteur: $('#expEdTract').value.trim(), lignes: lignes });
+            .expEnregistrer(mdp, { voyage: voy, creer: cree, date: g.v.date, heure: g.v.heure, datePlan: g.v.datePlan,
+                semi: g.v.semi, tracteur: g.v.tracteur, lignes: lignes });
     }
-    $('#expNouveau').onclick = () => demanderMdp(() => { edition = { voyage: null }; rendreEdition(); });
+    $('#expNouveau').onclick = () => demanderMdp(() => { onglet('voy'); edition = { voyage: null }; rendreEdition(); });
 
     // ---------- navigation ----------
     $('#expPrec').onclick = () => { jour = isoPlus(jour || isoDe(new Date()), -1); edition = null; charger(false); };
     $('#expSuiv').onclick = () => { jour = isoPlus(jour || isoDe(new Date()), 1); edition = null; charger(false); };
     $('#expJour').onchange = () => { if ($('#expJour').value) { jour = $('#expJour').value; edition = null; charger(false); } };
 
-    // ---------- import du fichier ----------
-    $('#expFichier').onchange = async () => {
-        const f = $('#expFichier').files[0];
-        $('#expFichier').value = '';
-        if (!f) return;
-        showLoading('Lecture du fichier…');
-        try {
-            await beChargerLib(LIB);
-            const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellDates: false });
-            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null });
-            analyse = expAnalyserFichier(rows, isoDe(new Date()));
-            analyse.nom = f.name;
-            if (!analyse.voyages.length) { hideLoading(); err('Aucun voyage trouvé : en-tête « NOM DU CLIENT » absent ?'); return; }
-        } catch (e) { hideLoading(); err('Fichier illisible : ' + (e.message || e)); return; }
-        envoyerImport(true);
+    // ---------- [J+1] mail des chargements du prochain jour ouvré ----------
+    function prochainOuvre() { let j = isoPlus(isoDe(new Date()), 1); while ([0, 6].includes(new Date(j + 'T12:00:00').getDay())) j = isoPlus(j, 1); return j; }
+    $('#expMailJ1').onclick = () => demanderMdp(() => {
+        envois++; showLoading();
+        google.script.run
+            .withSuccessHandler(r => {
+                envois--; hideLoading();
+                if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Envoi impossible.'); return; }
+                ok('Mail envoyé : ' + r.camions + ' camion(s) du ' + jourFr(String(r.jour)) + ' · ' + r.palettes + ' pal.');
+            })
+            .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
+            .expMailJ1(mdp);
+    });
+
+    // ---------- [TOUS] tous les exports : une ligne par voyage ----------
+    let tous = null, tousCle = '';
+    function periode(p) {
+        const auj = isoDe(new Date());
+        if (p === 'avenir') { $('#expDu').value = auj; $('#expAu').value = isoPlus(auj, 60); }
+        else { $('#expDu').value = auj.slice(0, 8) + '01'; $('#expAu').value = isoPlus(moisPlusJ(auj.slice(0, 8) + '01'), -1); }
+    }
+    const moisPlusJ = m => { const d = new Date(m + 'T12:00:00'); d.setMonth(d.getMonth() + 1); return isoDe(d); };
+    document.querySelectorAll('#expP-hist [data-per]').forEach(b => b.onclick = () => { periode(b.dataset.per); tousCharger(true); });
+    $('#expDu').onchange = $('#expAu').onchange = () => tousCharger(true);
+    function resumeVoyage(v) {
+        const ls = v.lignes.filter(l => !l.retiree);
+        const uniq = a => Array.from(new Set(a.filter(Boolean)));
+        return { ls, pal: ls.reduce((s, l) => s + Number(l.palettes || 0), 0), transitaires: uniq(ls.map(l => l.transitaire)).join(', '),
+            rdv: ls.filter(l => l.rdv).length, tournees: uniq(ls.map(l => l.tournee)).join(', '), voy: /^SV/.test(v.voyage) ? 'sans n°' : v.voyage };
+    }
+    function tousCharger(force) {
+        const du = $('#expDu').value, au = $('#expAu').value;
+        if (!du || !au || au < du) { $('#expTousListe').innerHTML = ''; return; }
+        if (!force && tous && tousCle === du + au) return;
+        showLoading();
+        google.script.run
+            .withSuccessHandler(r => {
+                hideLoading();
+                if (!r || !r.success) { err((r && r.error) || 'Lecture impossible.'); return; }
+                tous = r.voyages || []; tousCle = du + au; tousRendre();
+            })
+            .withFailureHandler(e => { hideLoading(); err('Lecture impossible : ' + e.message); })
+            .expHistorique(du, au);
+    }
+    function tousRendre() {
+        const vs = tous || [];
+        const tot = vs.reduce((s, v) => s + resumeVoyage(v).pal, 0);
+        $('#expTousResume').textContent = vs.length + ' voyage(s) · ' + tot + ' pal.';
+        if (!vs.length) { $('#expTousListe').innerHTML = '<div class="carte"><p class="note" style="margin:0">Aucun export sur cette période.</p></div>'; return; }
+        let j0 = '';
+        $('#expTousListe').innerHTML = '<div class="carte"><div class="tab"><table class="mini"><tr><th>Chargement</th><th>Heure</th><th>Camion</th><th>Voyage</th><th>Remorque</th>'
+            + '<th>Clients</th><th>Pal.</th><th>Transitaires</th><th>RDV</th><th>Tournées</th><th>Statut</th></tr>'
+            + vs.map(v => {
+                const r = resumeVoyage(v), st = STATUTS[v.statut] || STATUTS.a_completer, d = String(v.date);
+                const sep = d !== j0 && j0; j0 = d;
+                return '<tr data-j="' + esc(String(v.journee || v.date)) + '" style="cursor:pointer' + (sep ? ';border-top:3px solid var(--line)' : '') + '">'
+                    + '<td><b>' + esc(jourFr(d)) + '</b></td><td>' + esc(v.heure || '?') + '</td><td>' + esc(v.camion) + '</td><td>' + esc(r.voy) + '</td>'
+                    + '<td>' + esc(v.semi || '—') + '</td><td>' + r.ls.length + '</td><td><b>' + r.pal + '</b></td><td>' + esc(r.transitaires) + '</td>'
+                    + '<td>' + (r.ls.length ? '<span class="st ' + (r.rdv === r.ls.length ? 'st-parti' : 'st-arr') + '">' + r.rdv + '/' + r.ls.length + '</span>' : '') + '</td>'
+                    + '<td>' + esc(r.tournees || '—') + '</td><td><span class="st ' + st[0] + '">' + (v.statut === 'a_completer' ? 'À compléter' : st[1]) + '</span></td></tr>';
+            }).join('') + '</table></div></div>';
+        $('#expTousListe').querySelectorAll('tr[data-j]').forEach(tr => tr.onclick = () => { jour = tr.dataset.j; edition = null; onglet('voy'); charger(false); });
+    }
+
+    // ---------- [TABLEAU EXPORT] mail du tableau (RDV confirmés de la période, trame du fichier) ----------
+    $('#expMailTableau').onclick = () => {
+        const du = $('#expDu').value, au = $('#expAu').value;
+        if (!du || !au || au < du) { err('Choisissez les dates (du… au…).'); return; }
+        demanderMdp(() => {
+            envois++; showLoading();
+            google.script.run
+                .withSuccessHandler(r => {
+                    envois--; hideLoading();
+                    if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Envoi impossible.'); return; }
+                    ok('Tableau envoyé : ' + r.voyages + ' voyage(s) · ' + r.palettes + ' pal.');
+                })
+                .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
+                .expMailTableau(mdp, du, au);
+        });
     };
-    function envoyerImport(simuler) {
+
+    // [APERÇU MAIL] destinataires de l'aperçu : ✕ retire une adresse pour cet envoi seulement
+    function apercuDest(z, dest) {
+        const ex = new Set();
+        const rendre = () => {
+            z.querySelector('.exp-dest').innerHTML = String(dest || '').split(',').map(a => a.trim()).filter(Boolean).map(a =>
+                '<span class="exp-dest-a" style="display:inline-flex;align-items:center;gap:4px;margin:2px 6px 2px 0;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:14px;'
+                + (ex.has(a) ? 'opacity:.45;text-decoration:line-through' : 'background:#fff') + '">' + esc(a)
+                + '<button type="button" class="btn s" data-a="' + esc(a) + '" style="min-height:0;padding:0 8px;line-height:22px" aria-label="' + (ex.has(a) ? 'Remettre ' : 'Retirer ') + esc(a) + '">' + (ex.has(a) ? '↺' : '✕') + '</button></span>').join('');
+            z.querySelectorAll('.exp-dest [data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a; ex.has(a) ? ex.delete(a) : ex.add(a); rendre(); });
+        };
+        rendre();
+        return () => Array.from(ex);
+    }
+    // ---------- [IMPORT XLS] import commun aux deux tuiles : lecture, compte rendu, validation ----------
+    // o = { zone, appel, mdp, lire(rows, wb) → { donnees, n, alertes }, kpis(r) → [[n, texte]], note, fini(r) }
+    const kpiH = (n, t) => '<div class="kpi"><b>' + esc(n) + '</b><span>' + esc(t) + '</span></div>';
+    async function importLire(f, o) {
+        showLoading('Lecture du fichier…');
+        let lu;
+        try {
+            await beChargerLib(GA_IMP_LIB);
+            const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellDates: false });
+            lu = o.lire(wb);
+        } catch (e) { hideLoading(); err('Fichier illisible : ' + (e.message || e)); return; }
+        if (!lu.n) { hideLoading(); err(o.vide); return; }
+        importEnvoyer(o, lu, f.name, true);
+    }
+    function importEnvoyer(o, lu, nom, simuler) {
         envois++; showLoading(simuler ? 'Comparaison avec l\'appli…' : 'Enregistrement…');
         google.script.run
             .withSuccessHandler(r => {
                 envois--; hideLoading();
-                if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Import impossible.'); return; }
-                if (simuler) { rendreRapport(r); return; }
-                analyse = null; $('#expRapport').innerHTML = '';
-                ok('Import enregistré : ' + r.nouvelles + ' nouvelle(s), ' + r.modifiees + ' modifiée(s)');
-                onglet('voy'); charger(true);
+                if (!r || !r.success) { if (/mot de passe|essais/i.test((r && r.error) || '')) o.oublier(); err((r && r.error) || 'Import impossible.'); return; }
+                if (!simuler) { $(o.zone).innerHTML = ''; o.fini(r); return; }
+                const al = lu.alertes || [];
+                $(o.zone).innerHTML = '<div class="carte"><h2>Import · ' + esc(nom) + '</h2>'
+                    + '<div class="kpis">' + o.kpis(r).map(k => kpiH(k[0], k[1])).join('') + '</div>'
+                    + '<p class="note">' + (lu.lignes ? '<b>' + lu.lignes + ' lignes lues dans le fichier.</b> ' : '') + o.note + '</p>'
+                    + (al.length ? '<p class="note"><b>À vérifier :</b> ' + al.slice(0, 8).map(a => esc(a.texte)).join(' · ') + (al.length > 8 ? '…' : '') + '</p>' : '')
+                    + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Annuler</button>'
+                    + '<button type="button" class="btn p" data-imp="oui"' + (o.rien(r) ? ' disabled' : '') + '>✅ Importer</button></div></div>';
+                $(o.zone).querySelector('[data-imp="non"]').onclick = () => { $(o.zone).innerHTML = ''; };
+                $(o.zone).querySelector('[data-imp="oui"]').onclick = () => importEnvoyer(o, lu, nom, false);
             })
             .withFailureHandler(e => { envois--; hideLoading(); err('Import impossible : ' + e.message); })
-            .expImporter(mdp, { voyages: analyse.voyages }, simuler);
+            [o.appel](o.mdp(), lu.donnees, simuler);
     }
-    function rendreRapport(r) {
-        const kpi = (n, t, c) => '<div class="kpi"' + (c ? ' style="border-color:' + c + '"' : '') + '><b>' + n + '</b><span>' + t + '</span></div>';
-        const det = r.details || [], al = analyse.alertes || [];
-        $('#expRapport').innerHTML = '<div class="carte"><h2>Résultat de la lecture · ' + esc(analyse.nom) + '</h2>'
-            + '<p class="note">' + analyse.nbLignes + ' lignes lues, ' + analyse.voyages.length + ' voyages.</p>'
-            + '<div class="kpis">' + kpi(r.connues, 'Déjà connues') + kpi(r.nouvelles, 'Nouvelles (à venir)', 'var(--green)')
-            + kpi(r.modifiees, 'Modifiées', 'var(--amber)') + kpi(r.retirees, 'Retirées du fichier', 'var(--red)') + kpi(r.historique || 0, 'Historique repris') + '</div>'
-            + (det.length || al.length ? '<div class="tab"><table class="mini"><tr><th>Voyage</th><th>Client</th><th>Constat</th></tr>'
-                + al.map(a => '<tr><td>' + esc(a.voyage) + '</td><td>' + esc(a.client) + '</td><td><span class="st st-arr">À confirmer</span> ' + esc(a.texte) + '</td></tr>').join('')
-                + det.map(d => '<tr><td>' + esc(d.voyage) + '</td><td>' + esc(d.client) + '</td><td><span class="st ' + (d.type === 'retiree' ? 'st-ret' : 'st-arr') + '">'
-                    + (d.type === 'retiree' ? 'Retirée' : 'Modification') + '</span> ' + esc(d.texte) + '</td></tr>').join('') + '</table></div>'
-                : '<p class="note">Aucune modification sur les voyages à venir.</p>')
-            + '<p class="note" style="margin-top:10px">Les voyages déjà validés qui changent préviennent l\'exploitation (mail + notification). Les lignes retirées du fichier restent visibles, barrées.</p>'
-            + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" id="expImpAnnuler">Annuler</button>'
-            + '<button type="button" class="btn p" id="expImpOk">✅ Valider l\'import</button></div></div>';
-        $('#expImpAnnuler').onclick = () => { analyse = null; $('#expRapport').innerHTML = ''; };
-        $('#expImpOk').onclick = () => envoyerImport(false);
-    }
+    // Voyages transport ← fichier « EXPORT LE HAVRE + RUNGIS »
+    const IMP_TR = {
+        zone: '#expRapport', appel: 'expTransportImporter', mdp: () => mdp, oublier: () => { mdp = ''; },
+        vide: 'Aucun voyage trouvé dans l\'onglet TABLEAU : en-tête « NOM DU CLIENT » absent ?',
+        lire: wb => {
+            // onglet « TABLEAU » seulement (Gaël 21/12) ; 1er onglet si le fichier n'en a pas
+            const voyages = [], alertes = [], vus = {}, auj = isoDe(new Date());
+            let lignes = 0;
+            [wb.SheetNames.find(x => x.trim().toUpperCase() === 'TABLEAU') || wb.SheetNames[0]].forEach(nom => {
+                const a = EXP_XLS.transport(XLSX.utils.sheet_to_json(wb.Sheets[nom], { header: 1, raw: true, defval: null }), auj);
+                lignes += a.voyages.reduce((t, v) => t + v.lignes.length, 0);
+                a.alertes.forEach(x => alertes.push(x));
+                a.voyages.forEach(v => {
+                    if (!vus[v.voyage]) { vus[v.voyage] = v; voyages.push(v); return; }
+                    const cles = new Set(vus[v.voyage].lignes.map(l => l.cle));
+                    v.lignes.forEach(l => { if (!cles.has(l.cle)) vus[v.voyage].lignes.push(l); });
+                });
+            });
+            return { donnees: { voyages: voyages }, n: voyages.length, alertes: alertes, lignes: lignes };
+        },
+        kpis: r => [[r.voyages, 'Nouveaux voyages'], [r.aVenir, 'À compléter'], [r.lignesAjoutees || 0, 'Lignes ajoutées aux voyages déjà là'], [r.deja, 'Voyages déjà dans l\'appli']],
+        rien: r => !r.voyages && !r.lignesAjoutees,
+        note: 'Rien de ce qui est déjà dans l\'appli n\'est modifié : seules les lignes absentes s\'ajoutent. Les voyages passés sont archivés, ceux à venir sont à compléter puis valider et peuvent partir dans un mail à la liste Exports. Les lignes se relient seules au planning.',
+        fini: r => {
+            ok('Import terminé : ' + r.voyages + ' voyage(s) ajouté(s)' + (r.lignesAjoutees ? ', ' + r.lignesAjoutees + ' ligne(s) ajoutée(s)' : '')); tous = null; charger(true); if (!$('#expP-hist').hidden) tousCharger(true);
+            const av = r.aEnvoyer || [];
+            if (!av.length) return;
+            // [IMPORT MAIL] envoi au choix, par bouton
+            $('#expRapport').innerHTML = '<div class="carte"><h2>Import terminé</h2><p class="note">' + av.length + ' voyage(s) à venir ajouté(s). Le mail les envoie à la liste Exports.</p>'
+                + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Fermer</button>'
+                + '<button type="button" class="btn p" data-imp="mail">✉️ Aperçu du mail</button></div></div>';
+            $('#expRapport').querySelector('[data-imp="non"]').onclick = () => { $('#expRapport').innerHTML = ''; };
+            let exclus = () => [];
+            const envoyer = () => {
+                envois++; showLoading('Envoi du mail…');
+                google.script.run
+                    .withSuccessHandler(m => {
+                        envois--; hideLoading();
+                        if (!m || !m.success) { refusMdp(m); err((m && m.error) || 'Envoi impossible.'); return; }
+                        $('#expRapport').innerHTML = ''; ok('Mail envoyé : ' + m.voyages + ' voyage(s)');
+                    })
+                    .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
+                    .expMailImport(mdp, av, false, exclus());
+            };
+            // aperçu avant envoi : objet, destinataires et mail tel qu'il partira
+            $('#expRapport').querySelector('[data-imp="mail"]').onclick = () => {
+                envois++; showLoading('Préparation de l\'aperçu…');
+                google.script.run
+                    .withSuccessHandler(m => {
+                        envois--; hideLoading();
+                        if (!m || !m.success) { refusMdp(m); err((m && m.error) || 'Aperçu impossible.'); return; }
+                        $('#expRapport').innerHTML = '<div class="carte"><h2>Aperçu du mail</h2>'
+                            + '<div class="note" style="margin:0 0 4px"><b>À :</b> <span class="exp-dest"></span></div>'
+                            + '<p class="note" style="margin:0 0 8px"><b>Objet :</b> ' + esc(m.sujet) + '</p>'
+                            + '<iframe class="exp-apercu" style="width:100%;height:420px;border:1px solid var(--line);border-radius:8px;background:#fff" sandbox></iframe>'
+                            + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Annuler</button>'
+                            + '<button type="button" class="btn p" data-imp="go">✉️ Envoyer</button></div></div>';
+                        $('#expRapport').querySelector('.exp-apercu').srcdoc = '<div style="margin:12px">' + m.html + '</div>';
+                        exclus = apercuDest($('#expRapport'), m.dest);
+                        $('#expRapport').querySelector('[data-imp="non"]').onclick = () => { $('#expRapport').innerHTML = ''; };
+                        $('#expRapport').querySelector('[data-imp="go"]').onclick = envoyer;
+                    })
+                    .withFailureHandler(e => { envois--; hideLoading(); err('Aperçu impossible : ' + e.message); })
+                    .expMailImport(mdp, av, true);
+            };
+        }
+    };
+    $('#expImporter').onclick = () => demanderMdp(() => $('#expFichier').click());
+    $('#expFichier').onchange = () => { const f = $('#expFichier').files[0]; $('#expFichier').value = ''; if (f) importLire(f, IMP_TR); };
 
-    // ---------- historique : export Excel ----------
+    // ---------- tous les exports : export Excel ----------
     $('#expExporter').onclick = () => {
         const du = $('#expDu').value, au = $('#expAu').value;
         if (!du || !au || au < du) { err('Choisissez les dates (du… au…).'); return; }
-        // [EXPORT XLS] moteur commun : format du fichier du transport, un bloc par voyage avec son total de palettes
+        // [EXPORT XLS] moteur commun : colonnes du fichier EXPORT LE HAVRE + RUNGIS dans le même ordre,
+        // puis celles du mail ; un bloc par voyage avec son total de palettes
         mcxLancer(async () => {
             const r = await mcxAppel('expHistorique', du, au);
             const ent = ['NOM DU CLIENT', 'CODE CLIENT', 'N° DE COMMANDE', 'NBRE DE PALETTES', 'DATE LIVRAISON INITIALE', 'DATE DE CHARGEMENT',
-                'JOUR DE LIVRAISON', 'TRANSITAIRE', 'TRACTION', 'VOYAGE', 'SEMI', 'TRACTEUR', 'HEURE DE DEPART', 'ORDRE DE CHARGEMENT', 'TOURNEE', 'STATUT'];
-            const lignes = [], parTransitaire = {};
+                'DATE DE PLAN', 'JOUR DE LIVRAISON', 'TRANSITAIRE', 'TRACTION', 'VOYAGE', 'RDV', 'SAISIE STW', 'REMARQUE',
+                'REMORQUE', 'TRACTEUR', 'HEURE DE DEPART', 'ORDRE DE CHARGEMENT', 'TOURNEE', 'STATUT'];
+            const lignes = [], parTransitaire = {}, resume = [];
             (r.voyages || []).forEach(v => {
                 const ls = v.lignes.filter(l => !l.retiree);
                 if (!ls.length) return;
                 ls.forEach(l => {
-                    lignes.push([l.client, l.code, l.commande, Number(l.palettes), l.livInit, fr(v.date) + (v.heure ? ' à ' + v.heure.replace(':', 'h') : ''),
-                        l.jourLiv, l.transitaire, l.traction, /^SV/.test(v.voyage) ? '' : v.voyage, v.semi, v.tracteur, l.heureDep, l.ordre ?? '', l.tournee,
-                        (STATUTS[v.statut] || [, ''])[1]]);
+                    lignes.push([l.client, l.code, l.commande, Number(l.palettes), l.livInit, versTexte(String(v.date), v.heure), fr(v.datePlan || ''),
+                        l.jourLiv, l.transitaire, l.traction, /^SV/.test(v.voyage) ? '' : v.voyage, l.rdv ? 'OK' : '', l.saisieStw ? 'SAISIE' : '', l.observation || '',
+                        v.semi, v.tracteur, l.heureDep, l.ordre ?? '', l.tournee, (STATUTS[v.statut] || [, ''])[1]]);
                     const k = l.transitaire || '(sans transitaire)', t = parTransitaire[k] = parTransitaire[k] || [k, new Set(), 0, 0];
                     t[1].add(v.voyage); t[2]++; t[3] += Number(l.palettes || 0);
                 });
                 lignes.push({ s: 'total', v: ['', '', 'TOTAL PALETTES', ls.reduce((s, l) => s + Number(l.palettes || 0), 0)] });
+                const rv = resumeVoyage(v);
+                resume.push([fr(String(v.date)), v.heure || '', v.camion, rv.voy, v.semi || '', rv.ls.length, rv.pal, rv.transitaires, rv.rdv + '/' + rv.ls.length, rv.tournees, (STATUTS[v.statut] || [, ''])[1]]);
             });
             return {
                 fichier: mcxNomFichier('Exports', du, au), titre: 'EXPORTS ' + du.slice(0, 4) + (au.slice(0, 4) !== du.slice(0, 4) ? '-' + au.slice(0, 4) : ''),
                 sousTitre: 'Le Havre + Rungis · ' + mcxPeriodeTexte(du, au),
                 feuilles: [
-                    { nom: 'EXPORTS', colonnes: ent.map((e, i) => ({ t: e, type: i === 3 ? 'nombre' : 'texte', l: i === 0 ? 26 : i === 2 ? 28 : 16, agg: false })), lignes: lignes },
+                    { nom: 'Voyages', colonnes: [{ t: 'Chargement', l: 12 }, { t: 'Heure', l: 8 }, { t: 'Camion', l: 8 }, { t: 'Voyage', l: 12 }, { t: 'Remorque', l: 12 },
+                        { t: 'Clients', type: 'nombre', l: 9 }, { t: 'Palettes', type: 'nombre', l: 10 }, { t: 'Transitaires', l: 30 }, { t: 'RDV', l: 8 }, { t: 'Tournées', l: 16 }, { t: 'Statut', l: 22 }],
+                      lignes: resume, total: true },
+                    { nom: 'EXPORTS', colonnes: ent.map((e, i) => ({ t: e, type: i === 3 ? 'nombre' : 'texte', l: i === 0 ? 26 : i === 2 || i === 13 ? 28 : 16, agg: false })), lignes: lignes },
                     { nom: 'Par transitaire', colonnes: [{ t: 'Transitaire', l: 26 }, { t: 'Voyages', type: 'nombre', l: 10 }, { t: 'Commandes', type: 'nombre', l: 11 }, { t: 'Palettes', type: 'nombre', l: 10 }],
                       lignes: Object.values(parTransitaire).map(t => [t[0], t[1].size, t[2], t[3]]).sort((a, b) => b[3] - a[3]), total: true }
                 ]
@@ -22040,15 +22413,348 @@ function expAnalyserFichier(rows, auj) {
         });
     };
 
+    // ---------- [PLANNING] planning du pilotage (remplace le fichier « Planning Export 2026 ») ----------
+    // Lecture : Supabase en direct (exp_planning) ; écritures : Apps Script (mot de passe « Pilotage », notification au transport).
+    const MOIS_FR = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
+    const moisDe = iso => String(iso).slice(0, 7) + '-01';
+    const moisPlus = (m, n) => { const d = new Date(m + 'T12:00:00'); d.setDate(1); d.setMonth(d.getMonth() + n); return isoDe(d); };
+    const finMois = m => isoPlus(moisPlus(m, 1), -1);
+    const moisTxt = m => MOIS_FR[Number(String(m).slice(5, 7)) - 1] + ' ' + String(m).slice(0, 4);
+    const nb = v => Number(String(v ?? '').replace(',', '.')) || 0;
+    // Colis saisis comme dans le fichier (« 45+46+70 ») : somme
+    const sommeColis = v => String(v || '').split('+').reduce((s, x) => s + (Number(x.trim()) || 0), 0);
+    const palCl = c => nb(c.palHetero) + nb(c.palHomo);
+    const colisCl = c => nb(c.colisHetero) + nb(c.colisHomo);
+    const palTr = c => (c.transport || []).reduce((s, t) => s + nb(t.palettes), 0);
+    const voyTxt = t => (/^SV/.test(t.voyage) ? 'sans n°' : t.voyage) + ' · ' + t.camion + '-CAMION' + (t.statut === 'valide' ? '' : ' · à compléter');
+
+    function planCharger(silencieux) {
+        if (P.chargement) return;
+        P.chargement = true;
+        if (!silencieux) showLoading();
+        $('#expPlanMois').textContent = moisTxt(P.mois);
+        google.script.run
+            .withSuccessHandler(r => {
+                P.chargement = false; if (!silencieux) hideLoading();
+                if (!r || !r.success) { if (!silencieux) err((r && r.error) || 'Lecture du planning impossible.'); return; }
+                P.dossiers = r.dossiers || [];
+                if (!P.edition) planRendre();
+            })
+            .withFailureHandler(e => { P.chargement = false; if (!silencieux) { hideLoading(); err('Lecture du planning impossible : ' + e.message); } })
+            .expPlanning(P.mois, finMois(P.mois));
+    }
+    function planRendre() {
+        $('#expPlanMois').textContent = moisTxt(P.mois);
+        $('#expPilVerrou').hidden = true;
+        const ds = P.dossiers || [];
+        const tot = ds.reduce((a, d) => { d.clients.forEach(c => { a.p += palCl(c); a.c += colisCl(c); }); return a; }, { p: 0, c: 0 });
+        $('#expPlanResume').textContent = ds.length + ' dossier(s) · ' + tot.p + ' pal. · ' + tot.c + ' colis';
+        if (!ds.length) { $('#expPlanListe').innerHTML = '<div class="carte"><p class="note" style="margin:0">Aucun dossier export pour ce mois.</p></div>'; return; }
+        const th = (t, c) => '<th' + (c ? ' class="' + c + '"' : '') + '>' + t + '</th>';
+        let h = '<div class="tab"><table class="mini exp-plan"><tr>' + th('CLIENTS') + th('DATE EXTRACTION') + th('DATE FIN DE PREP')
+            + th('DATE DE CHARGEMENT') + th('N° CLIENT') + th('TOURNÉE') + th('PAL. HÉTÉRO') + th('COLIS HÉTÉRO') + th('PAL. HOMO') + th('COLIS HOMO')
+            + th('TOTAL PALETTES') + th('TOTAL COLIS') + th('VOYAGE TRANSPORT', 'exp-mail') + th('PAL. TRANSPORT', 'exp-mail') + '</tr>';
+        ds.forEach(d => {
+            const cl = d.clients.length ? d.clients : [{ client: '', transport: [] }];
+            const n = cl.length, fus = ' rowspan="' + n + '"';
+            h += '<tr class="dos"><td colspan="14"><div class="barre" style="margin:0">'
+                + '<button type="button" class="btn s" data-dos="' + d.id + '" style="min-height:32px">🔒 Modifier</button>'
+                + '<span>' + (d.dateChg ? 'Chargement ' + esc(jourFr(String(d.dateChg))) : 'Chargement à fixer') + ' · ' + d.clients.length + ' client(s)</span>'
+                + (d.crossDock ? '<span class="st st-dispo">Cross dock</span>' : '')
+                + (d.source === 'import' ? '<span class="note">repris du fichier</span>' : '')
+                + '</div></td></tr>';
+            cl.forEach((c, i) => {
+                const pt = palTr(c), ecart = (c.transport || []).length && pt !== palCl(c);
+                h += '<tr><td>' + esc(c.client) + '</td>'
+                    + (i === 0 ? '<td' + fus + '>' + esc(d.crossDock && !d.dateExtraction ? 'CROSS DOCK' : fr(d.dateExtraction || '')) + '</td>' : '')
+                    + '<td>' + esc(fr(c.dateFinPrep || '')) + '</td>'
+                    + (i === 0 ? '<td' + fus + '>' + esc(fr(d.dateChg || '')) + '</td>' : '')
+                    + '<td>' + esc(c.nClient || '') + '</td><td><b>' + esc(c.tournee || '') + '</b></td>'
+                    + '<td class="num">' + esc(c.palHetero ?? '') + '</td><td class="num">' + esc(c.colisHetero ?? '') + '</td>'
+                    + '<td class="num">' + esc(c.palHomo ?? '') + '</td><td class="num">' + esc(c.colisHomo ?? '') + '</td>'
+                    + '<td class="num"><b>' + (c.client ? palCl(c) : '') + '</b></td><td class="num"><b>' + (c.client ? colisCl(c) : '') + '</b></td>'
+                    + '<td class="exp-mail">' + ((c.transport || []).map(t => esc(voyTxt(t))).join('<br>') || '<span class="note">—</span>') + '</td>'
+                    + '<td class="exp-mail num' + (ecart ? ' ecart' : '') + '"' + (ecart ? ' title="Planning : ' + palCl(c) + ' pal."' : '') + '>'
+                    + ((c.transport || []).length ? pt + (ecart ? ' ⚠' : '') : '') + '</td></tr>';
+            });
+            const s = k => d.clients.reduce((a, c) => a + nb(c[k]), 0);
+            h += '<tr class="exp-total"><td colspan="5"></td><td>TOTAL</td><td class="num">' + s('palHetero') + '</td><td class="num">' + s('colisHetero') + '</td>'
+                + '<td class="num">' + s('palHomo') + '</td><td class="num">' + s('colisHomo') + '</td><td class="num">' + (s('palHetero') + s('palHomo')) + '</td>'
+                + '<td class="num">' + (s('colisHetero') + s('colisHomo')) + '</td><td colspan="2"></td></tr>';
+        });
+        $('#expPlanListe').innerHTML = h + '</table></div>';
+        $('#expPlanListe').querySelectorAll('[data-dos]').forEach(b => b.onclick = () => demanderPil(() => planEditer(Number(b.dataset.dos))));
+    }
+
+    // Mot de passe Pilotage de la session (revérifié par le serveur à chaque envoi)
+    let apresPil = null;
+    function demanderPil(suite) {
+        if (P.mdp) { suite(); return; }
+        apresPil = suite;
+        $('#expPilVerrou').hidden = false; $('#expPilMdp').focus();
+    }
+    function deverrouillerPil() {
+        const v = $('#expPilMdp').value;
+        if (!v) { err('Saisissez le mot de passe Pilotage.'); return; }
+        showLoading();
+        google.script.run
+            .withSuccessHandler(r => {
+                hideLoading();
+                if (!r || !r.success) { err((r && r.error) || 'Mot de passe incorrect'); return; }
+                P.mdp = v; $('#expPilMdp').value = ''; $('#expPilVerrou').hidden = true;
+                const s = apresPil; apresPil = null; if (s) s();
+            })
+            .withFailureHandler(e => { hideLoading(); err('Vérification impossible : ' + e.message); })
+            .expPilotageVerifier(v);
+    }
+    $('#expPilOk').onclick = deverrouillerPil;
+    $('#expPilMdp').onkeydown = e => { if (e.key === 'Enter') deverrouillerPil(); };
+    $('#expPilAnnuler').onclick = () => { apresPil = null; $('#expPilVerrou').hidden = true; };
+    const refusPil = r => { if (r && /mot de passe|essais/i.test(r.error || '')) P.mdp = ''; };
+
+    // ---------- saisie d'un dossier (même colonnes que le fichier) ----------
+    function planEditer(id) {
+        const d = id ? (P.dossiers || []).find(x => x.id === id) : null;
+        if (id && !d) { err('Dossier introuvable : rechargez le planning.'); return; }
+        P.edition = { id: id || null, suppr: false };
+        const t = d || { mois: P.mois, dateExtraction: '', dateChg: '', crossDock: false, clients: [] };
+        const ok = (idc, v, lib) => '<label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="' + idc + '"' + (v ? ' checked' : '') + '> ' + lib + '</label>';
+        $('#expPlanListe').innerHTML = '<div class="carte" style="border:2px solid var(--primary)">'
+            + '<h2>' + (d ? 'Modifier le dossier' : 'Nouveau dossier export') + '</h2>'
+            + '<p class="note">Colis : le détail 45+46+70 est additionné tout seul.</p>'
+            + '<div class="barre" style="align-items:flex-end">'
+            + '<div class="champ"><label>MOIS DU PLANNING</label><input type="month" id="expDosMois" value="' + esc(String(t.mois).slice(0, 7)) + '"></div>'
+            + '<div class="champ"><label>DATE EXTRACTION</label><input type="date" id="expDosExt" value="' + esc(t.dateExtraction || '') + '"></div>'
+            + '<div class="champ"><label>DATE DE CHARGEMENT</label><input type="date" id="expDosChg" value="' + esc(t.dateChg || '') + '"></div>'
+            + ok('expDosCd', t.crossDock, 'Cross dock') + '</div>'
+            + '<div class="tab"><table class="mini exp-grille" id="expDosLignes"></table></div>'
+            + '<div class="barre" style="margin:12px 0 0"><button type="button" class="btn s" id="expDosAjout">＋ Client</button><span style="flex:1"></span>'
+            + (d ? '<button type="button" class="btn s" id="expDosSuppr" style="color:var(--red)">🗑 Supprimer le dossier</button>' : '')
+            + '<button type="button" class="btn s" id="expDosAnnuler">Annuler</button><button type="button" class="btn p" id="expDosOk">💾 Enregistrer</button></div></div>';
+        $('#expDosChg').onchange = () => { const v = $('#expDosChg').value; if (v && !d) $('#expDosMois').value = v.slice(0, 7); };
+        planGrille(t.clients.length ? t.clients : [{}]);
+        $('#expDosAjout').onclick = () => { const l = planLire(); l.push({}); planGrille(l); };
+        $('#expDosAnnuler').onclick = () => { P.edition = null; planRendre(); };
+        $('#expDosOk').onclick = planEnregistrer;
+        if (d) $('#expDosSuppr').onclick = () => {
+            if (!P.edition.suppr) { P.edition.suppr = true; $('#expDosSuppr').textContent = '🗑 Confirmer la suppression'; return; }
+            envois++; showLoading();
+            google.script.run
+                .withSuccessHandler(r => { envois--; hideLoading();
+                    if (!r || !r.success) { refusPil(r); err((r && r.error) || 'Suppression impossible.'); return; }
+                    ok('Dossier supprimé'); P.edition = null; planCharger(true); })
+                .withFailureHandler(e => { envois--; hideLoading(); err('Suppression impossible : ' + e.message); })
+                .expPlanningSupprimer(P.mdp, d.id);
+        };
+    }
+    function planGrille(cl) {
+        const th = t => '<th>' + t + '</th>';
+        const tab = $('#expDosLignes');
+        tab.innerHTML = '<tr>' + th('CLIENTS *') + th('N° CLIENT') + th('TOURNÉE') + th('DATE FIN DE PREP') + th('PAL. HÉTÉRO') + th('COLIS HÉTÉRO')
+            + th('PAL. HOMO') + th('COLIS HOMO') + th('TOTAL PAL.') + th('TOTAL COLIS') + th('') + '</tr>'
+            + cl.map(c => '<tr data-id="' + esc(c.id || '') + '">'
+                + '<td class="exp-cli"><input data-f="client" maxlength="80" value="' + esc(c.client || '') + '" style="width:220px"></td>'
+                + '<td><input data-f="nClient" maxlength="60" value="' + esc(c.nClient || '') + '" style="width:120px" placeholder="6402-10100"></td>'
+                + '<td><input data-f="tournee" inputmode="numeric" maxlength="6" value="' + esc(c.tournee || '') + '" style="width:70px" placeholder="76.."></td>'
+                + '<td><input data-f="dateFinPrep" type="date" value="' + esc(c.dateFinPrep || '') + '" style="width:132px"></td>'
+                + '<td><input data-f="palHetero" inputmode="decimal" value="' + esc(c.palHetero ?? '') + '" style="width:58px"></td>'
+                + '<td><input data-f="colisHetero" value="' + esc(c.colisHetero ?? '') + '" style="width:90px"></td>'
+                + '<td><input data-f="palHomo" inputmode="decimal" value="' + esc(c.palHomo ?? '') + '" style="width:58px"></td>'
+                + '<td><input data-f="colisHomo" value="' + esc(c.colisHomo ?? '') + '" style="width:90px"></td>'
+                + '<td data-tp style="text-align:right;font-weight:800"></td><td data-tc style="text-align:right;font-weight:800"></td>'
+                + '<td><button type="button" class="btn s" data-suppr style="min-height:32px;padding:0 10px" aria-label="Retirer le client">✕</button></td></tr>').join('')
+            + '<tr class="exp-total"><td colspan="4" style="text-align:right;font-weight:800">TOTAL</td><td colspan="4"></td><td class="exp-tot" id="expDosTp"></td><td class="exp-tot" id="expDosTc"></td><td></td></tr>';
+        const totaux = () => {
+            let tp = 0, tc = 0;
+            tab.querySelectorAll('tr[data-id]').forEach(tr => {
+                const v = f => tr.querySelector('[data-f="' + f + '"]').value;
+                const p = nb(v('palHetero')) + nb(v('palHomo')), c = sommeColis(v('colisHetero')) + sommeColis(v('colisHomo'));
+                tr.querySelector('[data-tp]').textContent = p; tr.querySelector('[data-tc]').textContent = c; tp += p; tc += c;
+            });
+            $('#expDosTp').textContent = tp; $('#expDosTc').textContent = tc;
+        };
+        tab.querySelectorAll('input').forEach(i => i.oninput = totaux);
+        tab.querySelectorAll('[data-f="tournee"]').forEach(i => i.oninput = () => { i.value = i.value.replace(/\D/g, ''); });
+        tab.querySelectorAll('[data-f^="colis"]').forEach(i => i.onblur = () => { if (/\+/.test(i.value)) { i.value = sommeColis(i.value); totaux(); } });
+        tab.querySelectorAll('[data-suppr]').forEach((b, i) => b.onclick = () => { const l = planLire(); l.splice(i, 1); planGrille(l.length ? l : [{}]); });
+        totaux();
+    }
+    function planLire() {
+        return Array.from(document.querySelectorAll('#expDosLignes tr[data-id]')).map(tr => {
+            const q = f => tr.querySelector('[data-f="' + f + '"]');
+            const o = { id: tr.dataset.id ? Number(tr.dataset.id) : null };
+            ['client', 'nClient', 'tournee', 'dateFinPrep', 'palHetero', 'palHomo'].forEach(f => o[f] = q(f).value.trim());
+            ['colisHetero', 'colisHomo'].forEach(f => { const v = q(f).value.trim(); o[f] = v === '' ? '' : String(sommeColis(v)); });
+            return o;
+        });
+    }
+    function planEnregistrer() {
+        const cl = planLire().filter(c => c.client || c.nClient || c.palHetero || c.palHomo || c.colisHetero || c.colisHomo);
+        const sans = cl.find(c => !c.client);
+        if (sans) { err('Nom du client manquant (N° ' + (sans.nClient || '?') + ').'); return; }
+        const m = $('#expDosMois').value;
+        if (!m) { err('Choisissez le mois du planning.'); return; }
+        const donnees = { id: P.edition.id, mois: m + '-01', dateExtraction: $('#expDosExt').value,
+            dateChg: $('#expDosChg').value, crossDock: $('#expDosCd').checked, clients: cl };
+        envois++; showLoading();
+        google.script.run
+            .withSuccessHandler(r => {
+                envois--; hideLoading();
+                if (!r || !r.success) { refusPil(r); err((r && r.error) || 'Enregistrement impossible.'); return; }
+                ok((r.nouveau ? 'Dossier créé, transport prévenu' : ((r.changements || []).length ? 'Dossier enregistré, transport prévenu' : 'Dossier enregistré'))
+                    + (r.tourneesReportees ? ' · tournée reportée sur ' + r.tourneesReportees + ' voyage(s), exploitation prévenue' : ''));
+                P.edition = null; P.mois = moisDe(String(r.dossier.mois)); planCharger(true);
+            })
+            .withFailureHandler(e => { envois--; hideLoading(); err('Enregistrement impossible : ' + e.message); })
+            .expPlanningEnregistrer(P.mdp, donnees);
+    }
+    $('#expPlanNouveau').onclick = () => demanderPil(() => planEditer(null));
+    // [MAIL PLANNING] nouveaux dossiers saisis : aperçu puis envoi (liste « Planning export »)
+    let planExclus = () => [];
+    function planMail(apercu) {
+        envois++; showLoading(apercu ? 'Préparation de l\'aperçu…' : 'Envoi du mail…');
+        google.script.run
+            .withSuccessHandler(m => {
+                envois--; hideLoading();
+                if (!m || !m.success) { if (/mot de passe|essais/i.test((m && m.error) || '')) P.mdp = ''; err((m && m.error) || 'Envoi impossible.'); return; }
+                const z = $('#expPlanRapport');
+                if (!apercu) { z.innerHTML = ''; ok('Mail envoyé : ' + m.dossiers + ' dossier(s)'); return; }
+                z.innerHTML = '<div class="carte"><h2>Aperçu du mail</h2>'
+                    + '<div class="note" style="margin:0 0 4px"><b>À :</b> <span class="exp-dest"></span></div>'
+                    + '<p class="note" style="margin:0 0 8px"><b>Objet :</b> ' + esc(m.sujet) + '</p>'
+                    + '<iframe class="exp-apercu" style="width:100%;height:420px;border:1px solid var(--line);border-radius:8px;background:#fff" sandbox></iframe>'
+                    + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Annuler</button>'
+                    + '<button type="button" class="btn p" data-imp="go">✉️ Envoyer</button></div></div>';
+                z.querySelector('.exp-apercu').srcdoc = '<div style="margin:12px">' + m.html + '</div>';
+                planExclus = apercuDest(z, m.dest);
+                z.querySelector('[data-imp="non"]').onclick = () => { z.innerHTML = ''; };
+                z.querySelector('[data-imp="go"]').onclick = () => planMail(false);
+            })
+            .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
+            .expMailPlanning(P.mdp, apercu, apercu ? [] : planExclus());
+    }
+    $('#expPlanMail').onclick = () => demanderPil(() => planMail(true));
+    $('#expPlanPrec').onclick = () => { P.mois = moisPlus(P.mois, -1); P.edition = null; planCharger(false); };
+    $('#expPlanSuiv').onclick = () => { P.mois = moisPlus(P.mois, 1); P.edition = null; planCharger(false); };
+
+    // ---------- côté transport : reprendre les clients d'un dossier du planning dans la grille du voyage ----------
+    function reprendrePlanning(tete) {
+        const dch = ($('#expEdDate') && $('#expEdDate').value) || tete.date || jour;
+        showLoading();
+        google.script.run
+            .withSuccessHandler(r => {
+                hideLoading();
+                if (!r || !r.success) { err((r && r.error) || 'Lecture du planning impossible.'); return; }
+                const deja = new Set(lireGrille().lignes.map(l => l.code).filter(Boolean));
+                const props = [];
+                (r.dossiers || []).forEach(d => d.clients.forEach(c => { if (!(c.transport || []).length && !deja.has(c.nClient)) props.push({ d, c }); }));
+                const zone = $('#expEdPlanning');
+                if (!props.length) { zone.innerHTML = '<p class="note" style="margin-top:8px">Aucun client du planning à reprendre autour du ' + esc(fr(dch)) + '.</p>'; return; }
+                zone.innerHTML = '<div class="carte" style="margin-top:10px;background:#eeecfb"><b>📅 Planning pilotage : chargements prévus autour du ' + esc(fr(dch)) + '</b>'
+                    + '<div class="tab"><table class="mini"><tr><th></th><th>Chargement prévu</th><th>Client</th><th>N° client → code client</th><th>Tournée</th><th>Palettes</th><th>Colis</th></tr>'
+                    + props.map((x, i) => '<tr><td><input type="checkbox" data-pi="' + i + '"' + (String(x.d.dateChg) === dch ? ' checked' : '') + '></td><td>' + esc(fr(String(x.d.dateChg)))
+                        + '</td><td>' + esc(x.c.client) + '</td><td>' + esc(x.c.nClient) + '</td><td>' + esc(x.c.tournee || '') + '</td><td>' + palCl(x.c) + '</td><td>' + colisCl(x.c) + '</td></tr>').join('')
+                    + '</table></div><div class="barre" style="margin:8px 0 0"><span style="flex:1"></span><button type="button" class="btn s" id="expEdPlanFermer">Fermer</button>'
+                    + '<button type="button" class="btn p" id="expEdPlanAjout">Ajouter les clients cochés</button></div></div>';
+                $('#expEdPlanFermer').onclick = () => { zone.innerHTML = ''; };
+                $('#expEdPlanAjout').onclick = () => {
+                    const pris = Array.from(zone.querySelectorAll('[data-pi]:checked')).map(i => props[Number(i.dataset.pi)]);
+                    if (!pris.length) { err('Cochez au moins un client.'); return; }
+                    const g = lireGrille();
+                    const lignes = g.lignes.filter(l => l.client || l.code || l.palettes);
+                    pris.forEach(x => lignes.push({ client: x.c.client, code: x.c.nClient, palettes: palCl(x.c), tournee: x.c.tournee || '' }));
+                    dessinerGrille(Object.assign(tete, g.v), lignes);
+                    zone.innerHTML = '';
+                    ok(pris.length + ' client(s) repris du planning : complétez heure de départ et ordre.');
+                };
+            })
+            .withFailureHandler(e => { hideLoading(); err('Lecture du planning impossible : ' + e.message); })
+            .expPlanning(isoPlus(dch, -3), isoPlus(dch, 3), 'chargement');
+    }
+
+    // ---------- export Excel du planning : TABLEAU (même trame que le fichier), Facturation, Cross dock ----------
+    // [IMPORT XLS] Planning pilotage ← fichier « Planning Export » (onglet TABLEAU)
+    const IMP_PL = {
+        zone: '#expPlanRapport', appel: 'expPlanningImporter', mdp: () => P.mdp, oublier: () => { P.mdp = ''; },
+        vide: 'Aucun dossier trouvé : onglet TABLEAU ou en-tête « CLIENTS » absent ?',
+        lire: wb => {
+            const nom = wb.SheetNames.find(n => n.trim().toUpperCase() === 'TABLEAU') || wb.SheetNames[0];
+            const a = EXP_XLS.planning(XLSX.utils.sheet_to_json(wb.Sheets[nom], { header: 1, raw: true, defval: null }), isoDe(new Date()));
+            return { donnees: { dossiers: a.dossiers }, n: a.dossiers.length, alertes: a.alertes };
+        },
+        kpis: r => [[r.nouveaux, 'Nouveaux dossiers'], [r.clients, 'Clients ajoutés'], [r.deja, 'Déjà dans l\'appli']],
+        rien: r => !r.nouveaux,
+        note: 'Rien de ce qui est déjà dans l\'appli n\'est modifié. Les dossiers se relient seuls aux voyages du transport par le N° client et la date de chargement.',
+        fini: r => { ok('Import terminé : ' + r.nouveaux + ' dossier(s) ajouté(s)'); planCharger(false); }
+    };
+    $('#expPlanImporter').onclick = () => demanderPil(() => $('#expPlanFichier').click());
+    $('#expPlanFichier').onchange = () => { const f = $('#expPlanFichier').files[0]; $('#expPlanFichier').value = ''; if (f) importLire(f, IMP_PL); };
+
+    $('#expPlanExporter').onclick = async () => {
+        const per = await mcxDemanderPeriode({ titre: 'Exporter le planning export', aide: 'Les dossiers des mois compris dans la période.', defaut: 'annee' });
+        if (!per) return;
+        mcxLancer(async () => {
+            const r = await mcxAppel('expPlanning', per.du, per.au);
+            const parMois = {};
+            (r.dossiers || []).forEach(d => (parMois[String(d.mois)] = parMois[String(d.mois)] || []).push(d));
+            const N = t => ({ t, type: 'nombre', l: 11 }), D = t => ({ t, type: 'date', l: 13 }), T = (t, l) => ({ t, l: l || 6 });
+            const colsTab = [{ t: 'CLIENTS', l: 38 }, D('DATE EXTRACTION'), D('DATE FIN DE PREP'), D('DATE DE CHARGEMENT'), { t: 'N° CLIENT', l: 18 }, { t: 'TOURNÉE', l: 10, agg: false },
+                N('Nombre de palettes Hétéro'), N('Nombre de colis Hétéro'), N('Nombre de palettes Homo'), N('Nombre de colis Homo'), N('TOTAL PALETTES'), N('TOTAL COLIS'),
+                { t: 'VOYAGE TRANSPORT', l: 26, agg: false }, N('PALETTES TRANSPORT')];
+            const colsFac = [D('Date chargmt'), { t: 'DESTINATION', l: 38 }, N("Nbre de colis à l'extraction"), T('Contrôle 100 %', 10), N('HÉTÉRO Palettes'), N('HÉTÉRO Colis'),
+                N('HOMOGÈNE Palettes'), N('HOMOGÈNE Colis'), N('Palettes chargées')];
+            const tabs = [], facs = [], cross = [];
+            Object.keys(parMois).sort().forEach(m => {
+                const lt = [], lf = [];
+                parMois[m].forEach(d => {
+                    const cl = d.clients.length ? d.clients : [{ client: '', transport: [] }];
+                    cl.forEach((c, i) => {
+                        const pt = palTr(c), deb = i === 0;
+                        lt.push([c.client, deb ? (d.dateExtraction || (d.crossDock ? 'CROSS DOCK' : '')) : '', c.dateFinPrep || '',
+                            deb ? d.dateChg || '' : '', c.nClient || '', c.tournee || '',
+                            c.client ? nb(c.palHetero) : '', c.client ? nb(c.colisHetero) : '', c.client ? nb(c.palHomo) : '', c.client ? nb(c.colisHomo) : '',
+                            c.client ? palCl(c) : '', c.client ? colisCl(c) : '', (c.transport || []).map(voyTxt).join(' / '), (c.transport || []).length ? pt : '']);
+                        if (c.client) lf.push([deb ? d.dateChg || '' : '', c.client, colisCl(c), '', nb(c.palHetero), nb(c.colisHetero), nb(c.palHomo), nb(c.colisHomo),
+                            (c.transport || []).length ? pt : palCl(c)]);
+                        if (c.client && d.crossDock) cross.push([c.client, c.nClient || '', nb(c.palHetero), nb(c.colisHetero), nb(c.palHomo), nb(c.colisHomo), palCl(c), colisCl(c), d.dateChg || '']);
+                    });
+                    const s = k => d.clients.reduce((a, c) => a + nb(c[k]), 0);
+                    lt.push({ s: 'total', v: ['', '', '', '', '', 'TOTAL', s('palHetero'), s('colisHetero'), s('palHomo'), s('colisHomo'),
+                        s('palHetero') + s('palHomo'), s('colisHetero') + s('colisHomo')] });
+                });
+                tabs.push({ titre: 'MOIS ' + moisTxt(m), colonnes: colsTab, lignes: lt, total: { libelle: 'Nombre total palettes/colis ' + moisTxt(m) } });
+                facs.push({ titre: 'FACTURATION ' + moisTxt(m), colonnes: colsFac, lignes: lf, total: true });
+            });
+            if (!tabs.length) { showToast('Aucun dossier sur la période.', 'info', 3000); return null; }
+            return {
+                fichier: mcxNomFichier('Planning_Export', per.du, per.au), titre: 'PLANNING EXPORT ' + per.du.slice(0, 4) + (per.au.slice(0, 4) !== per.du.slice(0, 4) ? '-' + per.au.slice(0, 4) : ''),
+                sousTitre: 'Planning pilotage · ' + mcxPeriodeTexte(per.du, per.au),
+                feuilles: [
+                    { nom: 'TABLEAU', tableaux: tabs },
+                    { nom: 'Facturation', tableaux: facs },
+                    { nom: 'CROSS DOCK', colonnes: [{ t: 'CLIENTS', l: 38 }, { t: 'N° CLIENT', l: 18 }, N('Nombre de palettes Hétéro'), N('Nombre de colis Hétéro'),
+                        N('Nombre de palettes Homo'), N('Nombre de colis Homo'), N('TOTAL PALETTES'), N('TOTAL COLIS'), D('DATE DE CHARGEMENT')], lignes: cross, total: true,
+                      vide: 'Aucun dossier cross dock sur la période.' }
+                ]
+            };
+        });
+    };
+
+    // [PLANNING] tuile « Planning pilotage » (bloc Export)
+    window.expPlanOuvrir = () => { P.edition = null; P.mois = moisDe(isoDe(new Date())); planCharger(false); };
+    window.expPlanRelire = () => { if (!P.edition) planCharger(true); };
+    window.expPlanOccupe = () => envois > 0 || P.chargement || !!P.edition;
+
     // ---------- API pour showForm / synchro ----------
     window.expOuvrir = () => {
         edition = null; jour = null; onglet('voy');
         const a = new Date().getFullYear();
-        if (!$('#expDu').value) { $('#expDu').value = a + '-01-01'; $('#expAu').value = isoDe(new Date()); }
+        if (!$('#expDu').value) periode('avenir');
+        $('#expMailJ1').textContent = '📨 Mail chargements ' + jourFr(prochainOuvre()).slice(0, 10);
         charger(false);
     };
     window.expRelire = () => charger(true);
-    window.expOccupe = () => envois > 0 || chargement || !!edition || !!analyse
+    window.expOccupe = () => envois > 0 || chargement || !!edition
         || Array.from(document.querySelectorAll('#expListe input[data-t]')).some(i => i.value !== i.defaultValue);
 })();
 
