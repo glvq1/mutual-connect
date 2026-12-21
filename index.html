@@ -15,7 +15,7 @@
 window.MC_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyjCA87T_pKRb3pY7-QEIyDqHXkQdGZiij_NDpRyqrmTGvV8TZ8X0DwSxAljQpePbjm/exec';
 // Modules passés sur Supabase (les autres restent sur Apps Script). Clé publique : lecture et fonctions contrôlées seulement.
 window.MC_SUPABASE = {"url": "https://osdasoqtozsdwknzebam.supabase.co", "cle": "sb_publishable_JwsLmgHt0DHeEYhXN0hfEg_EiGs3FOf", "site": "allonnes", "modules": {"gares": true, "remontees": true, "stockage": true, "colis": true, "entretien": true}};
-window.MC_MASQUES = {"formulaires": ["formChgBureau", "formChgSemaine", "formBorneChauffeur", "formChgAgent", "formExports", "formIndicateurs"], "notifs": ["chauffeurs", "exports"], "config": ["fichiers"], "fonctions": ["ordresChargement"]}; // écrans gardés en test (vide en test)
+window.MC_MASQUES = {"formulaires": ["formChgBureau", "formChgSemaine", "formBorneChauffeur", "formChgAgent", "formIndicateurs"], "notifs": ["chauffeurs"], "config": ["fichiers"], "fonctions": ["ordresChargement"]}; // écrans gardés en test (vide en test)
 // [MULTI-SITE] Site de l'appareil : lien d'installation « ?site=code » (gardé ensuite dans le navigateur ;
 // sans jeton d'accès valable, le serveur refuse et l'appli demande le mot de passe Admin du site),
 // sinon le site par défaut. Changé depuis Configuration (mcChangerSite), puis la page est rechargée.
