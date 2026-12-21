@@ -4364,7 +4364,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.5</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.6</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6088,11 +6088,11 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div id="cfgVueAccueil" class="cfg-vue">
                     <div class="cfg-site-actuel" id="cfgSiteActuel"></div>
                     <div class="cfg-blocs" id="cfgCategories">
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('site')"><span class="cfg-bloc-ico c-site">🏭</span><span><b>Site</b><small>Sites, modules, règles, listes de choix, plan des gares</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('site')"><span class="cfg-bloc-ico c-site">🏭</span><span><b>Site</b><small>Sites, modules, règles, listes de choix, plan des gares, contacts</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('mails')"><span class="cfg-bloc-ico c-envoi">📨</span><span><b>Formulaires et mails</b><small>Formulaires, destinataires, envoi des mails</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('acces')"><span class="cfg-bloc-ico c-util">👥</span><span><b>Utilisateurs et accès</b><small>Utilisateurs, mots de passe, droits des codes</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('terrain')"><span class="cfg-bloc-ico c-cont">🧹</span><span><b>Équipes terrain</b><small>Entretien, casiers casques, contacts, fichiers des briefs</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('suivi')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Suivi</b><small>Santé de l'appli, journal des modifications</small></span><span class="cfg-badge" id="cfgBadgeSuivi"></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('materiel')"><span class="cfg-bloc-ico c-cont">🧹</span><span><b>Matériel et entretien</b><small>Entretien des locaux, casiers casques</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('suivi')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Suivi</b><small>Santé de l'appli, journal, fichiers des briefs</small></span><span class="cfg-badge" id="cfgBadgeSuivi"></span></button>
                     </div>
                     <div class="cfg-cat" data-cat="site" style="display:none;">
                     <div class="cfg-blocs">
@@ -6102,6 +6102,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('listesChoix')"><span class="cfg-bloc-ico c-regle">🗂️</span><span><b>Listes de choix</b><small>Engins, filmeuses, imprimantes, niveaux, raisons…</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('garesDispo')"><span class="cfg-bloc-ico c-mod">🅿️</span><span><b>Plan des gares</b><small>Rangées, portes rouges, chambres, cases, saturation</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('gares')"><span class="cfg-bloc-ico c-gare">🅿️</span><span><b>Capacités des gares</b><small>Places, caissons, motifs de blocage</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('contacts')"><span class="cfg-bloc-ico c-cont">📞</span><span><b>Contacts dépannage</b><small>Xerox, PC Mutual, CRF</small></span></button>
                     </div>
                     </div>
                     <div class="cfg-cat" data-cat="mails" style="display:none;">
@@ -6118,18 +6119,17 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('droits')"><span class="cfg-bloc-ico c-mdp">🛡️</span><span><b>Droits des codes</b><small>Ce que chaque code permet de faire</small></span></button>
                     </div>
                     </div>
-                    <div class="cfg-cat" data-cat="terrain" style="display:none;">
+                    <div class="cfg-cat" data-cat="materiel" style="display:none;">
                     <div class="cfg-blocs">
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('entretien')"><span class="cfg-bloc-ico c-util">🧹</span><span><b>Entretien</b><small>Tâches des agents, fréquences, rappels de pause</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('casiers')"><span class="cfg-bloc-ico c-cont">🎧</span><span><b>Casiers casques</b><small>Armoires, équipes, nombre de casiers, demandes</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('contacts')"><span class="cfg-bloc-ico c-cont">📞</span><span><b>Contacts dépannage</b><small>Xerox, PC Mutual, CRF</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('fichiers')"><span class="cfg-bloc-ico c-fich">📂</span><span><b>Fichiers des briefs</b><small>Chemins des fichiers Excel lus pour les indicateurs</small></span></button>
                     </div>
                     </div>
                     <div class="cfg-cat" data-cat="suivi" style="display:none;">
                     <div class="cfg-blocs">
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('sante')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Santé de l'appli</b><small>Stockage, mails, archivage, maintenance</small></span><span class="cfg-badge" id="cfgBadgeSante"></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('journal')"><span class="cfg-bloc-ico c-jour">📋</span><span><b>Journal des modifications</b><small>Date et détail de chaque changement</small></span><span class="cfg-badge" id="cfgBadgeJournal"></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('fichiers')"><span class="cfg-bloc-ico c-fich">📂</span><span><b>Fichiers des briefs</b><small>Chemins des fichiers Excel lus pour les indicateurs</small></span></button>
                     </div>
                     </div>
                     <button class="btn-reset cfg-quitter" onclick="cfgVerrouiller()">🔒 Quitter la configuration</button>
@@ -11477,8 +11477,8 @@ let cfgSuperAdmin = false;  // [MULTI-SITE] session ouverte avec le mot de passe
 let cfgVue = 'accueil';
 // Catégories de l'accueil Configuration : '' = liste des catégories
 let cfgCat = '';
-const CFG_CATS = {site: { titre: 'Site', icone: '🏭' }, mails: { titre: 'Formulaires et mails', icone: '📨' }, acces: { titre: 'Utilisateurs et accès', icone: '👥' }, terrain: { titre: 'Équipes terrain', icone: '🧹' }, suivi: { titre: 'Suivi', icone: '🩺' }};
-const CFG_VUE_CAT = {sites: 'site', modules: 'site', regles: 'site', listesChoix: 'site', garesDispo: 'site', gares: 'site', forms: 'mails', mails: 'mails', envoi: 'mails', util: 'acces', mdp: 'acces', droits: 'acces', entretien: 'terrain', casiers: 'terrain', contacts: 'terrain', fichiers: 'terrain', sante: 'suivi', journal: 'suivi'};
+const CFG_CATS = {site: { titre: 'Site', icone: '🏭' }, mails: { titre: 'Formulaires et mails', icone: '📨' }, acces: { titre: 'Utilisateurs et accès', icone: '👥' }, materiel: { titre: 'Matériel et entretien', icone: '🧹' }, suivi: { titre: 'Suivi', icone: '🩺' }};
+const CFG_VUE_CAT = {sites: 'site', modules: 'site', regles: 'site', listesChoix: 'site', garesDispo: 'site', gares: 'site', contacts: 'site', forms: 'mails', mails: 'mails', envoi: 'mails', util: 'acces', mdp: 'acces', droits: 'acces', entretien: 'materiel', casiers: 'materiel', sante: 'suivi', journal: 'suivi', fichiers: 'suivi'};
 function cfgOuvrirCat(c) { cfgCat = CFG_CATS[c] ? c : ''; cfgOuvrirVue('accueil'); }
 function cfgBadgeSuivi_() {
     const sa = document.getElementById('cfgBadgeSante'), jo = document.getElementById('cfgBadgeJournal'), b = document.getElementById('cfgBadgeSuivi');
