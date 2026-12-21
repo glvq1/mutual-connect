@@ -4110,7 +4110,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="modal-body">
                 <div class="site-choix-liste" id="siteChoix"></div>
                 <div id="siteMdpZone" style="display:none; margin-top:14px;">
-                    <label class="field-label" for="siteMdp" id="siteMdpTitre">Mot de passe Admin du site</label>
+                    <label class="field-label" for="siteMdp" id="siteMdpTitre">Mot de passe du site</label>
                     <input type="password" id="siteMdp" class="op-input" autocomplete="off" onkeydown="if(event.key==='Enter')mcValiderSite()">
                     <button class="btn-submit" onclick="mcValiderSite()">📍 Ouvrir ce site</button>
                 </div>
@@ -4363,7 +4363,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.3</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.4</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6077,7 +6077,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div id="cfgRatt" class="cfg-carte cfg-ratt" style="display:none;">
                     <div class="cfg-aide">Code du site (donné par l'administrateur) et mot de passe Admin de ce site. L'appli redémarre ensuite sur ce site.</div>
                     <input type="text" id="cfgRattCode" class="op-input" placeholder="Code du site (ex. site2)" autocomplete="off" autocapitalize="none" spellcheck="false">
-                    <input type="password" id="cfgRattMdp" class="op-input" placeholder="Mot de passe Admin du site" autocomplete="off" onkeydown="if(event.key==='Enter')cfgRattacher()">
+                    <input type="password" id="cfgRattMdp" class="op-input" placeholder="Mot de passe du site" autocomplete="off" onkeydown="if(event.key==='Enter')cfgRattacher()">
                     <button class="btn-submit" onclick="cfgRattacher()">📍 Rattacher cet appareil</button>
                 </div>
             </div>
@@ -12192,7 +12192,7 @@ function mcChargerConfigSite() {
 // ===== [MULTI-SITE] Changement de site en deux gestes (bouton 📍 de l'en-tête) =====
 // [ACCÈS SITES] Chaque site s'ouvre avec un jeton signé par le serveur (coquille : mcJetons) :
 //   • site d'origine de l'appareil : prolongé à chaque démarrage ;
-//   • autre site : 8 h après le mot de passe, puis le mot de passe Admin du site est redemandé.
+//   • autre site : 8 h après le mot de passe, puis un mot de passe du site est redemandé (n'importe lequel).
 // Le serveur (Apps Script et base) refuse tout appel sans jeton valable : ACCES_SITE → mcAccesSiteRefuse.
 function mcJetonsSites_() { return typeof window.mcJetons === 'function' ? window.mcJetons() : {}; }
 function mcAccesSite_(id) { return typeof window.mcJetonValide === 'function' ? window.mcJetonValide(id) : null; }
@@ -12237,8 +12237,8 @@ function mcOuvrirSites() {
     document.getElementById('siteChoix').innerHTML = liste.map(s => {
         const ici = s.id === mcSiteAppareil(), j = mcAccesSite_(s.id);
         const etat = ici && !verrou ? 'Site actuel'
-            : ici ? 'Accès terminé : mot de passe Admin du site'
-            : !j ? 'Mot de passe Admin du site'
+            : ici ? 'Accès terminé : mot de passe du site'
+            : !j ? 'Mot de passe du site'
             : j.type === 'a' ? 'Accès direct · site de cet appareil'
             : 'Accès direct · encore ' + mcDureeRestante_(j.expire - Date.now());
         return '<button type="button" class="site-choix' + (ici && !verrou ? ' ici' : '') + '" data-id="' + dbEsc(s.id) + '"' + (ici && !verrou ? ' disabled' : '') + '>'
@@ -12261,7 +12261,7 @@ function mcChoisirSite(id) {
     const ici = id === mcSiteAppareil();
     if (!ici && mcAccesSite_(id)) { mcFermerSites(); mcChangerSiteAppareil(id, s.nom); return; }
     mcSiteVise = s;
-    document.getElementById('siteMdpTitre').textContent = 'Mot de passe Admin de « ' + s.nom + ' »';
+    document.getElementById('siteMdpTitre').textContent = 'Mot de passe de « ' + s.nom + ' »';
     document.getElementById('siteMdpZone').style.display = '';
     document.getElementById('siteMdp').focus();
 }
@@ -18311,7 +18311,7 @@ function saisieEnCours(selector) {
 
 var pollingEnCours = false;
 function rafraichirRemontees() {
-    if (pollingEnCours || document.hidden) return;
+    if (pollingEnCours || document.hidden || mcSiteVerrou) return; // [ACCÈS SITES] accès expiré : plus d'appels jusqu'au mot de passe
     pollingEnCours = true;
     var activeSection = document.querySelector('.form-section.active');
     var activeId = activeSection ? activeSection.id : null;
@@ -18324,6 +18324,7 @@ function rafraichirRemontees() {
                 resolve();
             })
             .withFailureHandler(function() {
+                if (mcSiteVerrou) { resolve(); return; } // [ACCÈS SITES] refus d'accès : pas les 13 appels de secours
                 FORM_NUMBERS.forEach(function(i) { invalidateCache(i); });
                 Promise.all(FORM_NUMBERS.map(function(i) { return getCachedRecords(i); })).then(resolve, resolve);
             })
