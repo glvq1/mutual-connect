@@ -22184,7 +22184,7 @@ const EXP_XLS = (() => {
             + '<div class="barre" style="margin:12px 0 0"><button type="button" class="btn s" id="expEdAjout">＋ Client</button>'
             + '<button type="button" class="btn s" id="expEdReprendre">📅 Reprendre du planning</button><span style="flex:1"></span>'
             + '<button type="button" class="btn s" id="expEdAnnuler">Annuler</button>'
-            + '<button type="button" class="btn p" id="expEdOk">📨 Valider et prévenir l\'exploitation</button></div></div>';
+            + '<button type="button" class="btn p" id="expEdOk">✅ Valider</button></div></div>';
         dessinerGrille(tete, ls);
         $('#expEdAjout').onclick = () => { const g = lireGrille(); g.lignes.push({}); dessinerGrille(Object.assign(tete, g.v), g.lignes); };
         $('#expEdReprendre').onclick = () => reprendrePlanning(tete); // [PLANNING]
