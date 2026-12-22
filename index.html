@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.17</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.18</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -22254,17 +22254,36 @@ const EXP_XLS = (() => {
 
     // ---------- [J+1] mail des chargements du prochain jour ouvré ----------
     function prochainOuvre() { let j = isoPlus(isoDe(new Date()), 1); while ([0, 6].includes(new Date(j + 'T12:00:00').getDay())) j = isoPlus(j, 1); return j; }
-    $('#expMailJ1').onclick = () => demanderMdp(() => {
-        envois++; showLoading();
-        google.script.run
-            .withSuccessHandler(r => {
-                envois--; hideLoading();
-                if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Envoi impossible.'); return; }
-                ok('Mail envoyé : ' + r.camions + ' camion(s) du ' + jourFr(String(r.jour)) + ' · ' + r.palettes + ' pal.');
-            })
-            .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
-            .expMailJ1(mdp);
-    });
+    // [APERÇU] (Gaël 22/12) aperçu modifiable avant envoi, comme le mail de l'import : appel(apercu, exclus, edition) = fonction serveur
+    function mailAvecApercu(appel, okTxt) {
+        const z = $('#expRapport');
+        let exclusM = () => [], editionM = () => null;
+        const lancer = apercu => {
+            envois++; showLoading(apercu ? 'Préparation de l\'aperçu…' : 'Envoi du mail…');
+            appel(google.script.run
+                .withSuccessHandler(m => {
+                    envois--; hideLoading();
+                    if (!m || !m.success) { refusMdp(m); err((m && m.error) || (apercu ? 'Aperçu impossible.' : 'Envoi impossible.')); return; }
+                    if (!apercu) { z.innerHTML = ''; ok(okTxt(m)); return; }
+                    z.innerHTML = '<div class="carte"><h2>Aperçu du mail</h2>'
+                        + '<div class="note" style="margin:0 0 4px"><b>À :</b> <span class="exp-dest"></span></div>'
+                        + '<div class="note" style="margin:0 0 8px;display:flex;gap:8px;align-items:center"><b>Objet :</b> <input type="text" class="op-input exp-sujet" maxlength="200" style="flex:1;min-height:40px"></div>'
+                        + '<p class="note" style="margin:0 0 4px">✏️ Le mail se modifie directement ci-dessous.</p><iframe class="exp-apercu" style="width:100%;height:460px;border:2px solid var(--line);border-radius:8px;background:#fff" sandbox="allow-same-origin"></iframe>'
+                        + '<div class="barre" style="margin:10px 0 0;justify-content:flex-end"><button type="button" class="btn s" data-imp="non">Annuler</button>'
+                        + '<button type="button" class="btn p" data-imp="go">✉️ Envoyer</button></div></div>';
+                    editionM = apercuEdit(z, m);
+                    exclusM = apercuDest(z, m.dest);
+                    z.querySelector('[data-imp="non"]').onclick = () => { z.innerHTML = ''; };
+                    z.querySelector('[data-imp="go"]').onclick = () => lancer(false);
+                    z.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                })
+                .withFailureHandler(e => { envois--; hideLoading(); err((apercu ? 'Aperçu impossible : ' : 'Envoi impossible : ') + e.message); }),
+                apercu, apercu ? [] : exclusM(), apercu ? null : editionM());
+        };
+        lancer(true);
+    }
+    $('#expMailJ1').onclick = () => demanderMdp(() => mailAvecApercu((run, ap, ex, ed) => run.expMailJ1(mdp, ap, ex, ed),
+        r => 'Mail envoyé : ' + r.camions + ' camion(s) du ' + jourFr(String(r.jour)) + ' · ' + r.palettes + ' pal.'));
 
     // ---------- [TOUS] tous les exports : une ligne par voyage ----------
     let tous = null, tousCle = '';
@@ -22320,17 +22339,8 @@ const EXP_XLS = (() => {
     $('#expMailTableau').onclick = () => {
         const du = $('#expDu').value, au = $('#expAu').value;
         if (!du || !au || au < du) { err('Choisissez les dates (du… au…).'); return; }
-        demanderMdp(() => {
-            envois++; showLoading();
-            google.script.run
-                .withSuccessHandler(r => {
-                    envois--; hideLoading();
-                    if (!r || !r.success) { refusMdp(r); err((r && r.error) || 'Envoi impossible.'); return; }
-                    ok('Tableau envoyé : ' + r.voyages + ' voyage(s) · ' + r.palettes + ' pal.');
-                })
-                .withFailureHandler(e => { envois--; hideLoading(); err('Envoi impossible : ' + e.message); })
-                .expMailTableau(mdp, du, au);
-        });
+        demanderMdp(() => mailAvecApercu((run, ap, ex, ed) => run.expMailTableau(mdp, du, au, ap, ex, ed),
+            r => 'Tableau envoyé : ' + r.voyages + ' voyage(s) · ' + r.palettes + ' pal.'));
     };
 
     // [APERÇU MAIL] aperçu modifiable (Gaël 21/12) : objet + corps écrits directement ; renvoie () => { sujet, html }
