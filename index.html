@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.18</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.19</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -7977,7 +7977,7 @@ const VR_LISTES = {
     taille: ['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
     motif: ['Déchirure', 'Fermeture cassée', 'Usure', 'Mauvaise taille', 'Autre']
 };
-const vrSansIcone = v => String(v || '').replace(/^\S+\s/, ''); // « 🧥 Veste » → « Veste »
+const vrSansIcone = v => String(v || '').replace(/^[^\p{L}\p{N}]+\s/u, ''); // « 🧥 Veste » → « Veste »
 let vrCle = null, vrEnCours = false;
 function initVetRep() {
     buildNomSelector('nomGroup_formVetRep', 'formVetRep');
@@ -8023,7 +8023,7 @@ function vrEnvoyer() {
             if (!r || !r.success) { showError('Erreur : ' + ((r && r.error) || 'envoi impossible')); return; }
             showSuccess('VetRep');
             vrReset();
-            setTimeout(backToMenu, 2000);
+            retourMenuApres_('formVetRep');
         })
         .withFailureHandler(err => { hideLoading(); vrEnCours = false; showError('Connexion impossible : ' + err.message); })
         .demanderReparationVetement(nom, demande, vrCle);
@@ -8107,7 +8107,7 @@ function qhseEnvoyer() {
             if (!r || !r.success) { showError('Erreur : ' + ((r && r.error) || 'envoi impossible')); return; }
             showSuccess('Qhse');
             qhseReset();
-            setTimeout(backToMenu, 2000);
+            retourMenuApres_('formQhse');
         })
         .withFailureHandler(e => { hideLoading(); qhseEnCours = false; showError('Connexion impossible : ' + e.message); })
         .envoyerRemonteeQhse(nom, { categorie: qhseCategorie, dateHeure: dateHeure, prevenus: prevenus,
@@ -8296,7 +8296,7 @@ function epiAjouter() { if (epiPrendre()) epiRendre(); }
 function epiEnvoyer() {
     if (epiEnCours) return;
     const nom = getSelectedValue('nom_formVetEpi');
-    const equipe = getSelectedValue('epiEquipe').replace(/^\S+\s/, ''); // « 🌅 Matin » → « Matin »
+    const equipe = vrSansIcone(getSelectedValue('epiEquipe')); // « 🌅 Matin » → « Matin »
     if (!requireFields([[nom, 'Choisissez votre nom dans la liste.'], [equipe, 'Veuillez choisir votre équipe.']])) return;
     if (epiSel.article && !epiPrendre()) return; // article choisi mais pas encore ajouté
     if (!epiPanier.length) { showError('Ajoutez au moins un article.'); return; }
@@ -8309,7 +8309,7 @@ function epiEnvoyer() {
             if (!r || !r.success) { showError('Erreur : ' + ((r && r.error) || 'envoi impossible')); epiRendre(); return; }
             showSuccess('VetEpi');
             epiSel = {}; epiPanier = []; epiCle = null;
-            setTimeout(backToMenu, 2000);
+            retourMenuApres_('formVetEpi');
         })
         .withFailureHandler(err => { hideLoading(); epiEnCours = false; showError('Connexion impossible : ' + err.message); })
         .demanderEpi(nom, epiPanier, epiCle, equipe);
@@ -8409,8 +8409,8 @@ function resetLocaux(fid) {
     if (fid === 'formChambre') {
         clearGroup('allee_formChambre');
         document.getElementById('numpad_empl_formChambre')._reset();
-        const seul = document.querySelector('[data-group="prob_formChambre"]');
-        if (seul) selectSingle(seul, 'prob_formChambre'); // un seul choix : présélectionné
+        const choix = document.querySelectorAll('[data-group="prob_formChambre"]');
+        if (choix.length === 1) selectSingle(choix[0], 'prob_formChambre'); // un seul choix : présélectionné
     }
     if (fid === 'formVestiaire') document.getElementById('numpad_casier_formVestiaire')._reset();
     if (fid === 'formDivers') document.getElementById('lieu_formDivers').value = '';
@@ -8525,7 +8525,6 @@ function submitFormDemande() {
     // [MODIF] Anti-doublon
     if (submitFormDemande._isSubmitting) return;
     submitFormDemande._isSubmitting = true;
-    setTimeout(() => { submitFormDemande._isSubmitting = false; }, 4000);
 
     const nom = document.getElementById('demande_nom').value.trim();
     const type = getSelectedValue('demandeType');
@@ -8536,15 +8535,38 @@ function submitFormDemande() {
         [description, 'Veuillez décrire votre demande.']
     ])) { submitFormDemande._isSubmitting = false; return; }
     const { date, time } = getNow();
+    showLoading();
     google.script.run
-        .withSuccessHandler(r => console.log('Mail demande :', JSON.stringify(r)))
-        .withFailureHandler(e => console.warn('Erreur mail demande :', e.message))
+        .withSuccessHandler(r => {
+            hideLoading(); submitFormDemande._isSubmitting = false;
+            if (!r || !r.success) { showError('Demande non envoyée : ' + ((r && r.error) || 'erreur inconnue')); return; } // texte gardé
+            resetFormDemande();
+            const ok = document.getElementById('successDemande');
+            ok.classList.add('show');
+            setTimeout(() => ok.classList.remove('show'), 2500);
+            retourMenuApres_('formDemande');
+        })
+        .withFailureHandler(e => { hideLoading(); submitFormDemande._isSubmitting = false; showError('Demande non envoyée : ' + (e && e.message || e)); })
         .sendDemandeEmail({ 'Nom': nom, 'Type': type, 'Description': description, 'Date': date, 'Heure': time });
-    document.getElementById('successDemande').classList.add('show');
-    setTimeout(() => { resetFormDemande(); backToMenu(); }, 2500);
 }
 
 // ===== TOURNÉES =====
+// [LECTURE] Tableau enregistré en entier (tournées gerbées, zone anomalie) : une lecture échouée ne doit jamais
+// l'afficher vide, sinon « Sauvegarder » effacerait tout. Synchro : l'écran garde son contenu et on relit plus tard.
+const tableauLu = {};
+function lectureEchouee_(formId, silencieux) {
+    if (silencieux && tableauLu[formId]) {
+        setTimeout(() => { if (!syAttente) syAttente = formId; syEssayer(); }, 10000);
+        return;
+    }
+    tableauLu[formId] = false;
+    showError('Lecture impossible : vérifiez la connexion, puis rouvrez l\'écran.');
+}
+function refuserSiNonLu_(formId) {
+    if (tableauLu[formId]) return false;
+    showError('Tableau non chargé : rouvrez l\'écran avant d\'enregistrer.');
+    return true;
+}
 function loadTourneesData(silencieux) {
     if (cache.tournees !== null) return Promise.resolve(cache.tournees);
     return new Promise(resolve => {
@@ -8562,7 +8584,7 @@ function loadTourneesData(silencieux) {
                 cache.tournees.rows_quai = cache.tournees.rows_quai.map(tgQuaiNormal);
                 resolve(cache.tournees);
             })
-            .withFailureHandler(() => { if (!silencieux) hideLoading(); cache.tournees = { rows: [], rows_quai: [], lastUpdate: null }; resolve(cache.tournees); })
+            .withFailureHandler(() => { if (!silencieux) hideLoading(); cache.tournees = null; resolve(null); }) // jamais de tableau vide trompeur
             .loadData('tourneesData');
     });
 }
@@ -8609,6 +8631,7 @@ function tgChips(tournees) {
 }
 
 async function saveTourneesData() {
+    if (refuserSiNonLu_('form1')) return;
     const rowsAllee = document.querySelectorAll('#tourneesTableBody tr');
     const dataAllee = [];
     rowsAllee.forEach(row => {
@@ -8696,12 +8719,12 @@ function createTourneeRow(data, isNewRow) {
     coteOpts.forEach(o => { cv += `<option value="${o}" ${data.cote===o?'selected':''}>${o}</option>`; });
     cv += '</select>';
     row.innerHTML = `
-        <td><input type="number" value="${data.allee}" ${d} style="width:60px"></td>
+        <td><input type="number" value="${dbEsc(data.allee)}" ${d} style="width:60px"></td>
         <td>${nv}</td><td>${cv}</td>
-        <td><input type="number" value="${data.gare}" ${d} style="width:60px"></td>
-        <td><input type="text" value="${data.totalPlaces}" style="width:70px"></td>
-        <td><input type="text" value="${data.tourneeMise}" style="width:90px"></td>
-        <td><input type="text" value="${data.nombreSupports}" style="width:70px"></td>
+        <td><input type="number" value="${dbEsc(data.gare)}" ${d} style="width:60px"></td>
+        <td><input type="text" value="${dbEsc(data.totalPlaces)}" style="width:70px"></td>
+        <td><input type="text" value="${dbEsc(data.tourneeMise)}" style="width:90px"></td>
+        <td><input type="text" value="${dbEsc(data.nombreSupports)}" style="width:70px"></td>
         <td>
             <button class="btn-clear-row" onclick="clearTourneeRow(this)">🧹</button>
             <button class="btn-delete" onclick="deleteTourneeRow(this)">🗑️</button>
@@ -8714,8 +8737,8 @@ function createQuaiRow(data, isNewRow) {
     const d = !isNewRow && data.quai !== '' ? 'disabled' : '';
     row.innerHTML = `
         <td><input type="number" value="${data.quai}" ${d} style="width:70px"></td>
-        <td><input type="text" value="${data.tourneeMise}" style="width:90px"></td>
-        <td><input type="text" value="${data.nombreSupports}" style="width:70px"></td>
+        <td><input type="text" value="${dbEsc(data.tourneeMise)}" style="width:90px"></td>
+        <td><input type="text" value="${dbEsc(data.nombreSupports)}" style="width:70px"></td>
         <td>
             <button class="btn-clear-row" onclick="clearQuaiRow(this)">🧹</button>
             <button class="btn-delete" onclick="deleteQuaiRow(this)">🗑️</button>
@@ -8727,6 +8750,8 @@ async function renderTourneesTable(silencieux) {
     const tbody = document.getElementById('tourneesTableBody');
     const tbodyQuai = document.getElementById('quaiTableBody');
     const payload = await loadTourneesData(silencieux);
+    if (!payload) { lectureEchouee_('form1', silencieux); return; }
+    tableauLu.form1 = true;
     // [SYNCHRO] vidé après la lecture : le tableau ne disparaît pas pendant le chargement (pas de saut de page)
     tbody.innerHTML = '';
     tbodyQuai.innerHTML = '';
@@ -8757,7 +8782,6 @@ function clearQuaiRow(btn) {
     const cells = btn.closest('tr').querySelectorAll('td');
     cells[1].querySelector('input').value = '';
     cells[2].querySelector('input').value = '';
-    cells[3].querySelector('input').value = '';
 }
 function deleteTourneeRow(btn) {
     const row = btn.closest('tr');
@@ -8793,12 +8817,13 @@ function loadAnomalieData(silencieux) {
                 if (!cache.anomalie.rows) cache.anomalie = { rows: [], lastUpdate: null };
                 resolve(cache.anomalie);
             })
-            .withFailureHandler(() => { if (!silencieux) hideLoading(); cache.anomalie = { rows: [], lastUpdate: null }; resolve(cache.anomalie); })
+            .withFailureHandler(() => { if (!silencieux) hideLoading(); cache.anomalie = null; resolve(null); }) // jamais de tableau vide trompeur
             .loadData('anomalieData');
     });
 }
 
 async function saveAnomalieData() {
+    if (refuserSiNonLu_('formAnomalie')) return;
     const rows = document.querySelectorAll('#anomalieTableBody tr');
     const data = [];
     rows.forEach(row => {
@@ -8897,13 +8922,13 @@ function createAnomalieRow(data) {
     const needsTournee = RAISONS_TOURNEE.includes(raison);
     const needsAdresse = RAISONS_ADRESSE.includes(raison);
     row.innerHTML = `
-        <td><input type="text" value="${data.allee||''}" style="width:60px"></td>
-        <td><input type="text" value="${data.emplacement||''}" style="width:80px"></td>
+        <td><input type="text" value="${dbEsc(data.allee||'')}" style="width:60px"></td>
+        <td><input type="text" value="${dbEsc(data.emplacement||'')}" style="width:80px"></td>
         <td>${niveauOpts}</td><td>${raisonOpts}</td>
-        <td class="anomalie-ifls-cell" style="opacity:${needsIFLS?'1':'0.3'}"><input type="text" value="${data.ifls||''}" placeholder="IFLS" style="width:80px" ${needsIFLS?'':'disabled'}></td>
-        <td class="anomalie-tournee-cell" style="opacity:${needsTournee?'1':'0.3'}"><input type="text" value="${data.numTournee||''}" placeholder="N° tournée" style="width:90px" ${needsTournee?'':'disabled'}></td>
-        <td class="anomalie-support-cell" style="opacity:${needsTournee?'1':'0.3'}"><input type="text" value="${data.numSupport||''}" placeholder="N° support" style="width:90px" ${needsTournee?'':'disabled'}></td>
-        <td class="anomalie-adresse-cell" style="opacity:${needsAdresse?'1':'0.3'}"><input type="text" value="${data.adresse||''}" placeholder="Adresse" style="width:100px" ${needsAdresse?'':'disabled'}></td>
+        <td class="anomalie-ifls-cell" style="opacity:${needsIFLS?'1':'0.3'}"><input type="text" value="${dbEsc(data.ifls||'')}" placeholder="IFLS" style="width:80px" ${needsIFLS?'':'disabled'}></td>
+        <td class="anomalie-tournee-cell" style="opacity:${needsTournee?'1':'0.3'}"><input type="text" value="${dbEsc(data.numTournee||'')}" placeholder="N° tournée" style="width:90px" ${needsTournee?'':'disabled'}></td>
+        <td class="anomalie-support-cell" style="opacity:${needsTournee?'1':'0.3'}"><input type="text" value="${dbEsc(data.numSupport||'')}" placeholder="N° support" style="width:90px" ${needsTournee?'':'disabled'}></td>
+        <td class="anomalie-adresse-cell" style="opacity:${needsAdresse?'1':'0.3'}"><input type="text" value="${dbEsc(data.adresse||'')}" placeholder="Adresse" style="width:100px" ${needsAdresse?'':'disabled'}></td>
         <td><button type="button" class="btn-recond" onclick="basculerRecond(this)" title="Palette à reconditionner" aria-pressed="false">🔁</button><input type="hidden" class="recond-val" value=""></td>
         <td>
             <button class="btn-clear-row" onclick="clearAnomalieRow(this)">🧹</button>
@@ -8918,6 +8943,8 @@ function createAnomalieRow(data) {
 async function renderAnomalieTable(silencieux) {
     const tbody = document.getElementById('anomalieTableBody');
     const payload = await loadAnomalieData(silencieux);
+    if (!payload) { lectureEchouee_('formAnomalie', silencieux); return; }
+    tableauLu.formAnomalie = true;
     tbody.innerHTML = ''; // [SYNCHRO] vidé après la lecture (pas de saut de page)
     const lu = document.getElementById('anomalieLastUpdate');
     if (lu) lu.textContent = payload.lastUpdate ? '🕒 Dernière mise à jour : ' + payload.lastUpdate : '';
@@ -8947,8 +8974,8 @@ function deleteAnomalieRow(btn) {
 function createTransfertPickingRow(data) {
     const row = document.createElement('tr');
     row.innerHTML = `
-        <td><input type="text" value="${(data && data.ancien) || ''}" placeholder="Ancien picking" style="width:120px"></td>
-        <td><input type="text" value="${(data && data.nouveau) || ''}" placeholder="Nouveau picking" style="width:120px"></td>
+        <td><input type="text" value="${dbEsc((data && data.ancien) || '')}" placeholder="Ancien picking" style="width:120px"></td>
+        <td><input type="text" value="${dbEsc((data && data.nouveau) || '')}" placeholder="Nouveau picking" style="width:120px"></td>
         <td><button class="btn-delete" onclick="deleteTransfertPickingRow(this)">🗑️</button></td>`;
     return row;
 }
@@ -8967,12 +8994,15 @@ function resetTransfertPickingTable() {
 }
 function envoyerTransfertsPicking() {
     const rows = [];
+    let incomplet = null;
     document.querySelectorAll('#transfertPickingTableBody tr').forEach(row => {
         const inputs = row.querySelectorAll('input');
         const ancien = inputs[0].value.trim();
         const nouveau = inputs[1].value.trim();
         if (ancien && nouveau) rows.push({ ancien, nouveau });
+        else if ((ancien || nouveau) && !incomplet) incomplet = ancien ? inputs[1] : inputs[0];
     });
+    if (incomplet) { showError('Une ligne est incomplète : indiquez l\'ancien et le nouveau picking.'); incomplet.focus(); return; }
     if (rows.length === 0) { showError('Renseignez au moins un transfert complet.'); return; }
     showLoading();
     google.script.run
@@ -8980,7 +9010,7 @@ function envoyerTransfertsPicking() {
             hideLoading();
             if (result && result.success) {
                 showSuccess('TransfertPicking');
-                document.getElementById('transfertPickingTableBody').innerHTML = '';
+                resetTransfertPickingTable();
             } else showError('Erreur lors de l\'envoi.');
         })
         .withFailureHandler(err => { hideLoading(); showError('Erreur : ' + err); })
@@ -11365,6 +11395,7 @@ function backToAccueil() {
 }
 
 function showForm(formId) {
+    clearTimeout(retourMenuMinuteur);
     if (mcFormMasque(formId)) { showToast('Écran pas encore disponible.', 'info'); return; } // [ENV]
     if (window.chgQuitter) chgQuitter(); // [CHARGEMENT] synthèse en cours enregistrée avant de changer d'écran
     bcFermer(); // [BORNE CHAUFFEUR]
@@ -11448,6 +11479,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tuile && bcEstTest()) tuile.style.display = '';
 });
 
+// Retour au menu 2 s après un envoi, sauf si l'écran a été quitté ou si une nouvelle saisie a commencé
+let retourMenuMinuteur = null; // annulé par showForm : écran rouvert entre-temps
+function retourMenuApres_(formId) {
+    const sec = document.getElementById(formId);
+    let touche = false;
+    const noter = () => { touche = true; };
+    ['click', 'input'].forEach(e => sec.addEventListener(e, noter));
+    clearTimeout(retourMenuMinuteur);
+    retourMenuMinuteur = setTimeout(() => {
+        ['click', 'input'].forEach(e => sec.removeEventListener(e, noter));
+        if (!touche && sec.classList.contains('active')) backToMenu();
+    }, 2000);
+}
 function backToMenu() {
     if (window.chgQuitter) chgQuitter(); // [CHARGEMENT]
     bcFermer(); // [BORNE CHAUFFEUR]
@@ -12697,8 +12741,13 @@ function fpChargerTableau() {
         fpAfficherTableau();
     }).withFailureHandler(err => showError('Connexion impossible : ' + (err && err.message || err))).fpSaisies(f.id, null, null, fpCode_());
 }
-function fpAfficherTableau() {
+// garder = true : la case en cours de saisie garde son texte et le curseur (une autre case vient d'être enregistrée)
+function fpAfficherTableau(garder) {
     const f = fpCourant, box = document.getElementById('fpTableau');
+    const a = document.activeElement;
+    const enCours = garder && a && box.contains(a) && a.matches('.fp-cel-in, #fpt_auteur')
+        ? { sel: a.id ? '#fpt_auteur' : '.fp-cel-in[data-l="' + a.dataset.l + '"][data-c="' + a.dataset.c + '"]', v: a.value, d: a.selectionStart, f: a.selectionEnd } : null;
+    if (enCours) a.onchange = a.onblur = null; // le remplacement de la page déclencherait un enregistrement à moitié tapé
     const garde = (document.getElementById('fpt_auteur') || {}).value || '';
     let h = '<div class="form-group"><label class="field-label" for="fpt_auteur">Votre nom <span class="required">*</span></label>'
         + '<input type="text" class="op-input" id="fpt_auteur" list="fpPersonnes" autocomplete="off" maxlength="80" placeholder="Commencez à taper votre nom…" value="' + dbEsc(garde) + '"></div>'
@@ -12714,7 +12763,19 @@ function fpAfficherTableau() {
         }).join('') + '</tr>').join('') + '</table></div>';
     box.innerHTML = h;
     box.querySelectorAll('.fp-cel').forEach(b => { b.onclick = () => fpEcrireCase_(Number(b.dataset.l), Number(b.dataset.c), b.classList.contains('x') ? '' : '✓'); });
-    box.querySelectorAll('.fp-cel-in').forEach(i => { i.onchange = () => fpEcrireCase_(Number(i.dataset.l), Number(i.dataset.c), i.value.trim()); });
+    const ecrire = i => fpEcrireCase_(Number(i.dataset.l), Number(i.dataset.c), i.value.trim());
+    box.querySelectorAll('.fp-cel-in').forEach(i => { i.onchange = () => ecrire(i); });
+    const champ = enCours && box.querySelector(enCours.sel);
+    if (champ) {
+        champ.value = enCours.v; champ.focus();
+        try { champ.setSelectionRange(enCours.d, enCours.f); } catch (e) {}
+        // valeur remise par le code : le navigateur ne signale plus le changement, on enregistre en quittant la case
+        if (champ.id !== 'fpt_auteur') {
+            const avant = (fpCells[champ.dataset.l + '|' + champ.dataset.c] || {}).v || '';
+            champ.onchange = null;
+            champ.onblur = () => { if (document.contains(champ) && champ.value.trim() !== avant) { champ.onblur = null; ecrire(champ); } };
+        }
+    }
 }
 function fpEcrireCase_(l, c, valeur) {
     const auteur = document.getElementById('fpt_auteur').value.trim();
@@ -12724,8 +12785,8 @@ function fpEcrireCase_(l, c, valeur) {
         if (!res || !res.success) { showError((res && res.error) || 'Enregistrement impossible.'); fpAfficherTableau(); return; }
         if (fpCourant !== f) return;
         fpCells = res.cells || {};
-        fpAfficherTableau();
-    }).withFailureHandler(err => { showError('Connexion impossible : ' + (err && err.message || err)); fpAfficherTableau(); })
+        fpAfficherTableau(true);
+    }).withFailureHandler(err => { showError('Connexion impossible : ' + (err && err.message || err)); fpAfficherTableau(true); })
       .fpCellule(f.id, fpPeriode, l, c, valeur, auteur, fpCode_());
 }
 
@@ -14422,7 +14483,7 @@ function submitRollsIso() {
                         document.getElementById('successRollsIsoText').textContent += ' Mail envoyé.';
                         showToast('Tournée ' + tournee + ' enregistrée et envoyée par mail', 'success');
                     } else {
-                        showToast('Tournée enregistrée, mais le mail n\'est pas parti. Renvoyez la journée depuis « Historique et envoi ».', 'error', 8000);
+                        showToast('Tournée enregistrée, mais le mail n\'est pas parti. Prévenez l\'exploitation.', 'error', 8000);
                     }
                     window.scrollTo(0, 0);
                 })
@@ -16047,6 +16108,8 @@ function mcxDemanderPeriode(opts) {
         };
         document.querySelectorAll('#mcxPeriodes .filter-tab').forEach(b => { b.onclick = () => poser(b.dataset.p); });
         du.oninput = au.oninput = () => document.querySelectorAll('#mcxPeriodes .filter-tab').forEach(b => b.classList.remove('active'));
+        const nj = new Date(), jourAnnee = Math.round((new Date(nj.getFullYear(), nj.getMonth(), nj.getDate(), 12) - new Date(nj.getFullYear(), 0, 1, 12)) / 86400000) + 1;
+        document.querySelector('#mcxPeriodes [data-p="annee"]').style.display = opts.maxJours && jourAnnee > opts.maxJours ? 'none' : ''; // raccourci refusé ensuite : masqué
         poser(opts.defaut || 'mois');
         const fin = res => { m.classList.remove('show'); document.getElementById('mcxOk').onclick = document.getElementById('mcxAnnuler').onclick = null; resolve(res); };
         document.getElementById('mcxAnnuler').onclick = () => fin(null);
@@ -16151,6 +16214,7 @@ async function bnnExporter() {
 function anoExporter() {
     mcxLancer(async () => {
         const d = await loadAnomalieData(true);
+        if (!d) throw new Error('Lecture impossible, vérifiez la connexion.');
         const rows = (d && d.rows) || [];
         return {
             fichier: mcxNomFichier('Zone_anomalie'), titre: 'Zone anomalie', sousTitre: d && d.lastUpdate ? 'État enregistré le ' + d.lastUpdate : 'État enregistré',
@@ -16715,7 +16779,7 @@ function triggerPhotoInput2() {
 function handlePhotoSelected2(input) {
     const file = input.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { showError('La photo dépasse 5 Mo. Veuillez en choisir une plus légère.'); input.value = ''; return; }
+    input.value = '';
     const slot = photoFiles2.indexOf(null);
     if (slot === -1) return;
     photoFiles2[slot] = file;
@@ -16769,11 +16833,18 @@ function resetPhotos2() {
     zone.classList.remove('disabled');
 }
 
-function readFileAsBase64(file) {
-    return new Promise(function(resolve) {
-        const r = new FileReader();
-        r.onload = function(e) { resolve(e.target.result.split(',')[1]); };
-        r.readAsDataURL(file);
+// Photo réduite avant l'envoi (une photo de téléphone dépasse souvent 5 Mo) puis déposée ; renvoie les identifiants
+function deposerPhotos2_(fichiers, base, cle) {
+    return Promise.all(fichiers.map(function(f) { return beLvCompresser(f); })).then(function(images) {
+        const photos = images.map(function(im, i) {
+            return { base64: im.data.split(',')[1], mimeType: 'image/jpeg', nomFichier: base + (images.length > 1 ? '_' + (i + 1) : '') + '.jpg' };
+        });
+        return new Promise(function(resolve, reject) {
+            google.script.run
+                .withSuccessHandler(function(r) { if (r && r.success && r.ids) resolve(r.ids); else reject(new Error((r && r.error) || 'photo refusée')); })
+                .withFailureHandler(reject)
+                .televerserPhotos(photos, cle);
+        });
     });
 }
 
@@ -16807,23 +16878,23 @@ function submitForm2() {
         const pad = function(v) { return String(v).padStart(2, '0'); };
         const n = new Date();
         const base = 'equipement_' + n.getFullYear() + pad(n.getMonth()+1) + pad(n.getDate()) + '_' + pad(n.getHours()) + pad(n.getMinutes());
-        Promise.all(activePhotos.map(function(f) { return readFileAsBase64(f); })).then(function(base64List) {
-            const photos = activePhotos.map(function(f, i) {
-                return {
-                    base64: base64List[i],
-                    mimeType: f.type || 'image/jpeg',
-                    nomFichier: base + (activePhotos.length > 1 ? '_' + (i + 1) : '') + '.jpg'
-                };
-            });
+        let photoPerdue = false;
+        deposerPhotos2_(activePhotos, base, cleEnvoiRemontees(2, [recordData])).then(function(ids) {
+            recordData['Photos'] = ids;
+        }).catch(function(err) { // la remontée part quand même, sans photo
+            photoPerdue = true;
+            console.warn('Photo non jointe :', err && err.message || err);
+        }).then(function() {
             google.script.run
-                .withSuccessHandler(function() {})
                 .withFailureHandler(function(err) { console.warn('Erreur envoi mail :', err.message); })
-                .sendEquipementEmailAvecPhoto(recordData, photos);
+                .sendEquipementEmail(recordData);
             return saveRecord(2, recordData);
         }).then(function(ok) {
             hideLoading();
             finEnvoi(submitForm2);
-            if (ok) { showSuccess(2); resetForm2(); } // formulaire vidé seulement après confirmation
+            if (!ok) return;
+            showSuccess(2); resetForm2(); // formulaire vidé seulement après confirmation
+            if (photoPerdue) showToast('Remontée envoyée, mais sans la photo.', 'error', 7000);
         });
     } else {
         google.script.run
