@@ -4114,7 +4114,10 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div class="site-choix-liste" id="siteChoix"></div>
                 <div id="siteMdpZone" style="display:none; margin-top:14px;">
                     <label class="field-label" for="siteMdp" id="siteMdpTitre">Mot de passe du site</label>
-                    <input type="password" id="siteMdp" class="op-input" autocomplete="off" onkeydown="if(event.key==='Enter')mcValiderSite()">
+                    <div style="display:flex; gap:8px; align-items:stretch; margin-bottom:14px;">
+                        <input type="password" id="siteMdp" class="op-input" style="flex:1; min-width:0; min-height:48px; margin:0;" autocomplete="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter')mcValiderSite()">
+                        <button type="button" class="btn-reset" id="siteMdpVoir" style="flex:none; width:auto; min-height:0; margin:0; padding:0 16px;" onclick="mcVoirMdpSite()">👁️ Afficher</button>
+                    </div>
                     <button class="btn-submit" onclick="mcValiderSite()">📍 Ouvrir ce site</button>
                 </div>
             </div>
@@ -4366,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.10</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.11</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -12291,6 +12294,7 @@ function mcOuvrirSites() {
     document.getElementById('siteModalTitre').textContent = verrou ? 'Accès au site expiré' : 'Changer de site';
     document.getElementById('siteMdpZone').style.display = 'none';
     document.getElementById('siteMdp').value = '';
+    mcVoirMdpSite(false);
     const liste = mcSitesConnus.length ? mcSitesConnus : [{ id: mcSiteAppareil(), nom: mcSiteAppareil() }];
     document.getElementById('siteChoix').innerHTML = liste.map(s => {
         const ici = s.id === mcSiteAppareil(), j = mcAccesSite_(s.id);
@@ -12322,6 +12326,13 @@ function mcChoisirSite(id) {
     document.getElementById('siteMdpTitre').textContent = 'Mot de passe de « ' + s.nom + ' »';
     document.getElementById('siteMdpZone').style.display = '';
     document.getElementById('siteMdp').focus();
+}
+// Mot de passe du site en clair ou masqué (sans paramètre : bascule)
+function mcVoirMdpSite(voir) {
+    const c = document.getElementById('siteMdp');
+    const v = voir === undefined ? c.type === 'password' : voir;
+    c.type = v ? 'text' : 'password';
+    document.getElementById('siteMdpVoir').textContent = v ? '🙈 Masquer' : '👁️ Afficher';
 }
 function mcValiderSite() {
     if (!mcSiteVise) return;
