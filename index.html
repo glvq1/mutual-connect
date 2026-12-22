@@ -15,7 +15,7 @@
 window.MC_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyjCA87T_pKRb3pY7-QEIyDqHXkQdGZiij_NDpRyqrmTGvV8TZ8X0DwSxAljQpePbjm/exec';
 // Modules passés sur Supabase (les autres restent sur Apps Script). Clé publique : lecture et fonctions contrôlées seulement.
 window.MC_SUPABASE = {"url": "https://osdasoqtozsdwknzebam.supabase.co", "cle": "sb_publishable_JwsLmgHt0DHeEYhXN0hfEg_EiGs3FOf", "site": "allonnes", "modules": {"gares": true, "remontees": true, "stockage": true, "colis": true, "entretien": true}};
-window.MC_MASQUES = {"formulaires": ["formChgBureau", "formChgSemaine", "formBorneChauffeur", "formChgAgent", "formIndicateurs"], "notifs": ["chauffeurs"], "config": ["fichiers"], "fonctions": ["ordresChargement"]}; // écrans gardés en test (vide en test)
+window.MC_MASQUES = {"formulaires": ["formChgBureau", "formChgSemaine", "formBorneChauffeur", "formChgAgent", "formIndicateurs", "formStandOp"], "notifs": ["chauffeurs"], "config": ["fichiers"], "fonctions": ["ordresChargement"]}; // écrans gardés en test (vide en test)
 // [MULTI-SITE] Site de l'appareil : lien d'installation « ?site=code » (gardé ensuite dans le navigateur ;
 // sans jeton d'accès valable, le serveur refuse et l'appli demande le mot de passe Admin du site),
 // sinon le site par défaut. Changé depuis Configuration (mcChangerSite), puis la page est rechargée.
@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.16</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.17</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
