@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.11</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.12</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -22537,13 +22537,17 @@ const EXP_XLS = (() => {
             .withFailureHandler(e => { P.chargement = false; if (!silencieux) { hideLoading(); err('Lecture du planning impossible : ' + e.message); } })
             .expPlanning(P.mois, finMois(P.mois));
     }
+    // [SANS CLIENT] dossiers avec seulement des dates : masqués à l'écran et dans l'export Excel (Gaël 22/12), bouton pour les revoir
+    const planAvecClient = d => (d.clients || []).some(c => String(c.client || '').trim());
     function planRendre() {
         $('#expPlanMois').textContent = moisTxt(P.mois);
         $('#expPilVerrou').hidden = true;
-        const ds = P.dossiers || [];
+        const tous = P.dossiers || [], ds = P.vides ? tous : tous.filter(planAvecClient), nVides = tous.filter(d => !planAvecClient(d)).length;
         const tot = ds.reduce((a, d) => { d.clients.forEach(c => { a.p += palCl(c); a.c += colisCl(c); }); return a; }, { p: 0, c: 0 });
         $('#expPlanResume').textContent = ds.length + ' dossier(s) · ' + tot.p + ' pal. · ' + tot.c + ' colis';
-        if (!ds.length) { $('#expPlanListe').innerHTML = '<div class="carte"><p class="note" style="margin:0">Aucun dossier export pour ce mois.</p></div>'; return; }
+        const btVides = nVides ? '<div class="barre"><button type="button" class="btn s" id="expPlanVides" style="min-height:32px">' + (P.vides ? 'Masquer' : 'Afficher') + ' les dossiers sans client · ' + nVides + '</button></div>' : '';
+        const lierVides = () => { if (nVides) $('#expPlanVides').onclick = () => { P.vides = !P.vides; planRendre(); }; };
+        if (!ds.length) { $('#expPlanListe').innerHTML = btVides + '<div class="carte"><p class="note" style="margin:0">Aucun dossier export pour ce mois.</p></div>'; lierVides(); return; }
         const th = (t, c) => '<th' + (c ? ' class="' + c + '"' : '') + '>' + t + '</th>';
         let h = '<div class="tab"><table class="mini exp-plan"><tr>' + th('CLIENTS') + th('DATE EXTRACTION') + th('DATE FIN DE PREP')
             + th('DATE DE CHARGEMENT') + th('N° CLIENT') + th('TOURNÉE') + th('PAL. HÉTÉRO') + th('COLIS HÉTÉRO') + th('PAL. HOMO') + th('COLIS HOMO')
@@ -22576,7 +22580,8 @@ const EXP_XLS = (() => {
                 + '<td class="num">' + s('palHomo') + '</td><td class="num">' + s('colisHomo') + '</td><td class="num">' + (s('palHetero') + s('palHomo')) + '</td>'
                 + '<td class="num">' + (s('colisHetero') + s('colisHomo')) + '</td><td colspan="2"></td></tr>';
         });
-        $('#expPlanListe').innerHTML = h + '</table></div>';
+        $('#expPlanListe').innerHTML = btVides + h + '</table></div>';
+        lierVides();
         $('#expPlanListe').querySelectorAll('[data-dos]').forEach(b => b.onclick = () => demanderPil(() => planEditer(Number(b.dataset.dos))));
     }
 
@@ -22695,7 +22700,7 @@ const EXP_XLS = (() => {
                 if (!r || !r.success) { refusPil(r); err((r && r.error) || 'Enregistrement impossible.'); return; }
                 ok((r.nouveau ? 'Dossier créé, transport prévenu' : ((r.changements || []).length ? 'Dossier enregistré, transport prévenu' : 'Dossier enregistré'))
                     + (r.tourneesReportees ? ' · tournée reportée sur ' + r.tourneesReportees + ' voyage(s)' : ''));
-                P.edition = null; P.mois = moisDe(String(r.dossier.dateChg || r.dossier.mois)); planCharger(true);
+                P.edition = null; P.mois = moisDe(String(r.dossier.dateChg || r.dossier.mois)); if (!cl.length) P.vides = true; planCharger(true);
             })
             .withFailureHandler(e => { envois--; hideLoading(); err('Enregistrement impossible : ' + e.message); })
             .expPlanningEnregistrer(P.mdp, donnees);
@@ -22789,7 +22794,7 @@ const EXP_XLS = (() => {
         mcxLancer(async () => {
             const r = await mcxAppel('expPlanning', per.du, per.au);
             const parMois = {};
-            (r.dossiers || []).forEach(d => { const k = d.dateChg ? String(d.dateChg).slice(0, 8) + '01' : String(d.mois); (parMois[k] = parMois[k] || []).push(d); });   // mois de chargement
+            (r.dossiers || []).filter(planAvecClient).forEach(d => { const k = d.dateChg ? String(d.dateChg).slice(0, 8) + '01' : String(d.mois); (parMois[k] = parMois[k] || []).push(d); });   // mois de chargement
             const N = t => ({ t, type: 'nombre', l: 11 }), D = t => ({ t, type: 'date', l: 13 }), T = (t, l) => ({ t, l: l || 6 });
             const colsTab = [{ t: 'CLIENTS', l: 38 }, D('DATE EXTRACTION'), D('DATE FIN DE PREP'), D('DATE DE CHARGEMENT'), { t: 'N° CLIENT', l: 18 }, { t: 'TOURNÉE', l: 10, agg: false },
                 N('Nombre de palettes Hétéro'), N('Nombre de colis Hétéro'), N('Nombre de palettes Homo'), N('Nombre de colis Homo'), N('TOTAL PALETTES'), N('TOTAL COLIS'),
@@ -22834,7 +22839,7 @@ const EXP_XLS = (() => {
     };
 
     // [PLANNING] tuile « Planning pilotage » (bloc Export)
-    window.expPlanOuvrir = () => { P.edition = null; P.mois = moisDe(isoDe(new Date())); planCharger(false); };
+    window.expPlanOuvrir = () => { P.edition = null; P.vides = false; P.mois = moisDe(isoDe(new Date())); planCharger(false); };
     window.expPlanRelire = () => { if (!P.edition) planCharger(true); };
     window.expPlanOccupe = () => envois > 0 || P.chargement || !!P.edition;
 
