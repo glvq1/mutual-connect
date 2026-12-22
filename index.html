@@ -1055,7 +1055,6 @@ label.field-label {
 .cfg-carte { background: #fff; border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; }
 .cfg-ed-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
 .cfg-ed-titre { font-size: 18px; font-weight: 700; color: var(--dark); }
-.cfg-lien { font-size: 14px; font-weight: 700; color: var(--secondary); text-decoration: none; padding: 12px 0; }
 .cfg-aide { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
 .cfg-barre { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
 .cfg-barre .op-input { flex: 1 1 220px; }
@@ -2970,7 +2969,6 @@ html.mc-sombre .cfg-tab th { background: #3a3326; color: #e8d6a8; }
 html.mc-sombre .cfg-tab td, html.mc-sombre .cfg-liste div { border-top-color: #363636; }
 html.mc-sombre .cfg-in:focus { background: #1d1a17; }
 html.mc-sombre .cfg-in option { background: #26231f; color: #e6e6e6; }
-html.mc-sombre .cfg-lien { color: var(--primary); }
 html.mc-sombre .cfg-pastille-ok { background: #1c3328; color: #7fd0a8; }
 html.mc-sombre .cfg-pastille-w { background: #3a2f1a; color: #e7b25e; }
 html.mc-sombre .cfg-liste .cfg-alerte { color: #f0937e; }
@@ -4371,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.14</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.15</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -6154,7 +6152,6 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="form-group cfg-carte" id="cfgEditeur" style="display:none;">
                         <div class="cfg-ed-tete">
                             <span class="cfg-ed-titre" id="cfgEdTitre"></span>
-                            <a class="cfg-lien" id="cfgLienSheets" href="#" target="_blank" rel="noopener">Ouvrir dans Sheets ↗</a>
                         </div>
                         <div class="cfg-aide" id="cfgEdAide"></div>
                         <!-- [NAVIGATION] tuiles par catégorie (destinataires des mails, contacts) -->
@@ -6168,7 +6165,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <div class="cfg-legende"><span class="cfg-pas cfg-pas-modif">modifiée</span><span class="cfg-pas cfg-pas-nouv">ajoutée</span><span class="cfg-pas cfg-pas-suppr">supprimée à l'enregistrement</span></div>
                         <div class="cfg-actions">
                             <button type="button" class="btn-reset" onclick="cfgRecharger()">↩️ Annuler les changements</button>
-                            <button type="button" class="btn-submit" onclick="cfgEnregistrer()">💾 Enregistrer dans Sheets</button>
+                            <button type="button" class="btn-submit" onclick="cfgEnregistrer()">💾 Enregistrer</button>
                         </div>
                     </div>
                 </div>
@@ -6731,7 +6728,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="xls-barre"><button type="button" class="btn-xls" onclick="vetExporter()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button></div>
             <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
-                <div class="info-box-text">Demandes faites par les opérateurs sur la borne, et demandes veste / cotte faites dans l'appli. Le statut et le commentaire sont visibles par l'opérateur dans « Mes demandes ». Données : onglet « Demandes vêtements » du classeur Paramètres.</div>
+                <div class="info-box-text">Demandes faites par les opérateurs sur la borne, et demandes veste / cotte faites dans l'appli. Le statut et le commentaire sont visibles par l'opérateur dans « Mes demandes ».</div>
             </div>
             <div class="vet-kpis">
                 <div class="vet-kpi"><b id="vetKDemandee">0</b>Demandées</div>
@@ -11474,7 +11471,6 @@ let CFG_INACTIVITE = 600000; // [MULTI-SITE] règle du site (config_inactivite_m
 let cfgMdpSession = '';
 let cfgMinuteur = null;
 let cfgTable = null;        // { id, table, lignes, empreinte } chargée dans l'éditeur
-let cfgUrl = '';
 let cfgMdpCible = '';
 let cfgTuilesToutes = [];   // [{ id, bloc, titre, icone, desc }]
 let cfgJournalDonnees = [];
@@ -11634,7 +11630,6 @@ function cfgChargerAccueil(silencieux) {
         if (!res || !res.success) { cfgRefus_(res); return; }
         document.getElementById('cfgVerrou').style.display = 'none';
         document.getElementById('cfgContenu').style.display = '';
-        cfgUrl = res.url || '';
         cfgTuilesToutes = res.tuiles || [];
         cfgAfficherMdp(res.motsDePasse || []);
         cfgAfficherSante(res.sante);
@@ -11729,7 +11724,6 @@ function cfgAfficherTable() {
     document.getElementById('cfgEditeur').style.display = '';
     document.getElementById('cfgEdTitre').textContent = t.titre + ' (' + cfgTable.lignes.length + ')';
     document.getElementById('cfgEdAide').textContent = t.aide || '';
-    document.getElementById('cfgLienSheets').href = cfgUrl || '#';
     document.getElementById('cfgBtnAjout').style.display = t.fixe ? 'none' : '';
     document.getElementById('cfgFiltre').value = '';
     const tab = document.getElementById('cfgTab');
@@ -11856,7 +11850,7 @@ async function cfgEnregistrer() {
     const c = cfgChangements_();
     if (!c.maj.length && !c.ajouts.length && !c.suppr.length) { showInfo('Aucun changement à enregistrer.'); return; }
     if (c.suppr.length) {
-        const ok = await askConfirm(c.suppr.length + ' ligne(s) seront supprimées du classeur. Continuer ?', { title: 'Supprimer des lignes' });
+        const ok = await askConfirm(c.suppr.length + ' ligne(s) seront supprimées. Continuer ?', { title: 'Supprimer des lignes' });
         if (!ok) return;
     }
     const id = cfgTable.id;
