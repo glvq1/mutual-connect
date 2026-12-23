@@ -3884,6 +3884,7 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
 #bcCadre:fullscreen iframe{height:100vh}
 .sc label.btn input{display:none}
 .sc .carte{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+#chgParties:empty{display:none}
 .sc .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
 .sc .kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 .sc .kpi b{display:block;font-size:24px}
@@ -4372,7 +4373,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.0</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.1</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -5144,6 +5145,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 </div>
                 <div id="chgRapport"></div>
                 <div class="kpis" id="chgKpis"></div>
+                <div class="barre" id="chgParties"></div>
                 <div class="grille2">
                     <div class="tab"><table id="chgTVoy"></table></div>
                     <div class="carte panneau" id="chgPanneau"></div>
@@ -21022,6 +21024,9 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     // Un seul groupe (tout le voyage livré ensemble) : pas d'ordre affiché
     const heure = v => v.prevue.slice(11);
+    // [PRÉVU] jour affiché quand le chargement n'est pas prévu le jour de la journée (veille au soir, après minuit)
+    const jourPrevu = v => v.prevue.slice(0, 10) !== (v.journee || S.journee) ? dateFr(v.prevue).slice(0, 5) : '';
+    const ordrePrevu = (a, b) => a.prevue.localeCompare(b.prevue) || nomT(a).localeCompare(nomT(b), 'fr', { numeric: true });
     const dateFr = iso => iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '';
     const transp = v => { const t = String(v.plan.transporteur || ''); if (t.startsWith('STEF')) return 'STEF';
         return { MUT: 'MUTUAL', BES: 'BESNIER', SOF: 'SOFRILOG', PER: 'PERRENOT', FIR: 'FIRST', BER: 'BERTO' }[t.slice(0, 3)] || 'CARREFOUR'; };
@@ -21075,6 +21080,12 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         if (v.saisie.arrivee) return 'arr';
         return 'plan';
     }
+    // [PARTIES] synthèse validée seulement (règle de Gaël, 23/12) : les gares sont parfois libérées pendant le chargement
+    const estPartie = v => !!v.valideLe;
+    let voirParties = false;
+    const boutonParties = n => n ? '<button type="button" class="btn s" data-parties aria-pressed="' + voirParties + '">' + (voirParties ? '🙈 Masquer' : '👁️ Afficher')
+        + (n > 1 ? ' les ' + n + ' tournées parties' : ' la tournée partie') + '</button>' : '';
+    function brancherParties(zone) { const b = zone.querySelector('[data-parties]'); if (b) b.onclick = () => { voirParties = !voirParties; rendreTout(); }; }
     const statutTxt = v => ({ nc: 'Non chargé', plan: 'Planifié', arr: 'Chauffeur arrivé', dispo: 'Disponible', chg: 'En chargement', parti: 'Expédié' })[statut(v)];
     const statutHtml = v => '<span class="st st-' + statut(v) + '">' + statutTxt(v) + '</span>';
     const masqueFRC = x => { const d = String(x || '').replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; };
@@ -21116,7 +21127,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         (r.voyages || []).forEach(v => { v.saisie = v.saisie || {}; v.mag = v.mag || {}; v.restes = v.restes || []; vs[v.voyage] = v; });
         S = { journee: r.journee, journees: r.journees || [], voyages: vs,
               // voyages sans tournée masqués partout, sauf leurs RAL / RAQ (bilan) : ils apparaissent dès que la tournée est connue
-              ordre: (r.voyages || []).filter(v => toutesT(v).length).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
+              ordre: (r.voyages || []).filter(v => toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
               gares: r.gares || {}, portes: r.portes || {}, bilanEnvoye: r.bilanEnvoye, recu: r.recu, fichier: r.fichier || '' };
         if (selV && !S.ordre.includes(selV)) selV = null;
         rendreTout();
@@ -21160,12 +21171,17 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     function renderTable() {
         const t = $('#chgTVoy');
+        $('#chgParties').innerHTML = '';
         if (!S.ordre.length && S.tous.length) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Aucun voyage avec tournée pour cette journée.</td></tr>'; return; }
         if (!S.ordre.length) { t.innerHTML = '<tr><td style="padding:30px;text-align:center;color:var(--muted)">Aucun plan reçu pour l\'instant. Il arrive tout seul à l\'enregistrement du fichier Excel de l\'Expédition.</td></tr>'; return; }
+        const nParties = S.ordre.filter(k => estPartie(S.voyages[k])).length;
+        const visibles = S.ordre.filter(k => voirParties || !estPartie(S.voyages[k]));
+        $('#chgParties').innerHTML = boutonParties(nParties); brancherParties($('#chgParties'));
+        if (!visibles.length) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Toutes les tournées sont parties.</td></tr>'; return; }
         t.innerHTML = '<tr><th>Tournée</th><th>Prévu</th><th>Transporteur</th><th>Gares</th><th>Arrivée</th><th>Nb sup.</th><th>Quai</th><th>Statut</th><th></th></tr>' +
-            S.ordre.map(k => {
+            visibles.map(k => {
                 const v = S.voyages[k], c = calc(v);
-                return '<tr class="clic ' + (selV === k ? 'actif' : '') + '" data-v="' + k + '"><td class="mono"><b>' + esc(nomT(v)) + '</b><br><span class="note">' + (voyProv(v) ? 'n° voyage ?' : k) + '</span></td><td>' + heure(v) + '</td><td>' + esc(transp(v)) + '</td>'
+                return '<tr class="clic ' + (selV === k ? 'actif' : '') + '" data-v="' + k + '"><td class="mono"><b>' + esc(nomT(v)) + '</b><br><span class="note">' + (voyProv(v) ? 'n° voyage ?' : k) + '</span></td><td>' + (jourPrevu(v) ? '<span class="note">' + jourPrevu(v) + '</span><br>' : '') + heure(v) + '</td><td>' + esc(transp(v)) + '</td>'
                     + '<td>' + (garesChips(v) || '<span class="note">pas garée</span>') + '</td>'
                     + '<td>' + esc(v.saisie.arrivee || '') + (v.saisie.borne === 'oui' ? ' <span title="Annoncé à la borne chauffeur">📟</span>' : '') + (c.retardCamion ? ' <span class="st st-ret">retard</span>' : '') + (v.saisie.arrivee && !v.saisie.quai && statut(v) !== 'parti' ? ' <span class="st st-arr">quai ?</span>' : '') + '</td><td>' + esc(nbSup(v)) + '</td><td>' + esc(v.saisie.quai || '') + '</td><td>' + statutHtml(v) + '</td>'
                     + '<td>' + (v.controle10 ? '<span class="st st-dispo">10 %</span> ' : '') + (frcExpire(v.saisie.frc) ? '<span class="flag">FRC expiré</span> ' : '') + (v.modifie ? '<span class="flag">modifié</span> ' : '') + (v.absent ? '<span class="flag">hors dernier plan</span>' : '') + (v.horsPlan ? '<span class="flag">hors plan</span>' : '') + '</td></tr>';
@@ -21482,7 +21498,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     function tuile(v, mode) {
         const s = v.saisie, n = nbSup(v);
-        const info = '<b class="n">Tournée ' + esc(nomT(v)) + '</b><span>' + esc(transp(v)) + ' · prévu ' + heure(v) + ' · ' + v.plan.lignes.length + ' mag.</span>'
+        const info = '<b class="n">Tournée ' + esc(nomT(v)) + '</b><span>' + esc(transp(v)) + ' · prévu ' + (jourPrevu(v) ? jourPrevu(v) + ' ' : '') + heure(v) + ' · ' + v.plan.lignes.length + ' mag.</span>'
             + '<span>' + garesChips(v) + (s.quai ? ' Quai ' + esc(s.quai) + ' · ' : ' ') + (n !== '' ? esc(n) + ' supports' : '') + '</span>';
         if (mode === 'moi') return '<button type="button" class="tuile moi" data-ouvre="' + v.voyage + '">' + info + '<span class="st st-chg">Reprendre ▶</span></button>';
         if (mode === 'dispo') return '<button type="button" class="tuile" data-prend="' + v.voyage + '">' + info + '<span class="st st-dispo">Prendre ce voyage</span></button>';
