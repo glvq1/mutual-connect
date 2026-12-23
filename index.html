@@ -4370,6 +4370,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             </div>
             <div class="modal-footer">
                 <button class="btn-modal btn-modal-cancel" id="confirmModalCancel">Annuler</button>
+                <button class="btn-modal btn-modal-ok" id="confirmModalAutre" style="display:none"></button>
                 <button class="btn-modal btn-modal-confirm" id="confirmModalOk">Confirmer</button>
             </div>
         </div>
@@ -4380,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.2</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.3</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -7211,6 +7212,10 @@ function askConfirm(message, options) {
         const cancelBtn = document.getElementById('confirmModalCancel');
         okBtn.textContent = options.okLabel || 'Confirmer';
         cancelBtn.textContent = options.cancelLabel || 'Annuler';
+        // autreLabel : 2e réponse positive (renvoie 'autre')
+        const autreBtn = document.getElementById('confirmModalAutre');
+        autreBtn.style.display = options.autreLabel ? '' : 'none';
+        autreBtn.textContent = options.autreLabel || '';
         const danger = options.danger !== false;
         okBtn.classList.toggle('btn-modal-confirm', danger);
         okBtn.classList.toggle('btn-modal-ok', !danger);
@@ -7219,10 +7224,12 @@ function askConfirm(message, options) {
             modal.classList.remove('show');
             okBtn.onclick = null;
             cancelBtn.onclick = null;
+            autreBtn.onclick = null;
             resolve(result);
         }
         okBtn.onclick = () => cleanup(true);
         cancelBtn.onclick = () => cleanup(false);
+        autreBtn.onclick = () => cleanup('autre');
         modal.classList.add('show');
     });
 }
@@ -19486,9 +19493,12 @@ function gaHorsPlanVerifier(tournees, date) {
         .withSuccessHandler(async r => {
             if (!r || !r.success || !r.actif || !Array.isArray(r.inconnues)) return;
             for (const t of r.inconnues) {
-                const oui = await askConfirm('La tournée ' + t + ' n\'est pas dans le plan de chargement. Créer une nouvelle synthèse de chargement pour la tournée ' + t
-                    + ' ? Les autres renseignements (n° de voyage, transporteur, magasins…) seront complétés par l\'expédition.',
-                    { title: '⚠️ Tournée inconnue au plan', okLabel: 'Créer la synthèse', cancelLabel: 'Non', danger: false });
+                const dem = new Date(date + 'T12:00:00'); dem.setDate(dem.getDate() + 1);
+                const demain = dem.getFullYear() + '-' + String(dem.getMonth() + 1).padStart(2, '0') + '-' + String(dem.getDate()).padStart(2, '0');
+                const jj = d => d.slice(8) + '/' + d.slice(5, 7);
+                const oui = await askConfirm('La tournée ' + t + ' n\'est pas dans le plan de chargement. Pour quelle journée créer sa synthèse ?'
+                    + ' Si elle arrive ensuite dans le plan, la synthèse se complète toute seule.',
+                    { title: '⚠️ Tournée inconnue au plan', okLabel: 'Demain ' + jj(demain), autreLabel: 'Aujourd\'hui ' + jj(date), cancelLabel: 'Non', danger: false });
                 if (!oui) {
                     refus[date + '|' + t] = 1;
                     try { localStorage.setItem('chgHpRefus', JSON.stringify(refus)); } catch (e) {}
@@ -19501,7 +19511,7 @@ function gaHorsPlanVerifier(tournees, date) {
                         if (typeof window.chgRelire === 'function') window.chgRelire();
                     })
                     .withFailureHandler(e => showError('Synthèse non créée : ' + e.message))
-                    .chgHorsPlan({ op: 'creer', tournee: t, date: date });
+                    .chgHorsPlan({ op: 'creer', tournee: t, date: oui === 'autre' ? date : demain });
             }
         })
         .withFailureHandler(() => {}) // module Chargement absent : rien à proposer
@@ -21258,7 +21268,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const js = [...new Set([v.journee].concat(S.journees || []).filter(Boolean).map(String))].sort().reverse();
         const dis = verrou ? ' disabled' : '';
         return '<div class="carte" style="margin-top:12px;border:2px solid var(--amber)"><h2 style="margin-top:0">Synthèse hors plan</h2>'
-            + '<p class="note" style="margin-top:-6px">Créée hors plan de chargement (plan des gares ou création manuelle) avec le n° de tournée seul. À compléter par l\'expédition.</p>'
+            + '<p class="note" style="margin-top:-6px">Créée hors plan de chargement (plan des gares ou création manuelle) avec le n° de tournée seul. Se complète toute seule si la tournée arrive dans le plan, sinon à compléter par l\'expédition.</p>'
             + '<div class="champs">'
             + '<div class="champ"><label>N° de voyage</label><input id="chgHpVoy" inputmode="numeric" placeholder="à saisir" value="' + esc(numV(v)) + '"' + dis + '></div>'
             + '<div class="champ"><label>Transporteur</label><input id="chgHpTr" value="' + esc(v.plan.transporteur || '') + '"' + dis + '></div>'
@@ -21307,26 +21317,36 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const p2 = n => String(n).padStart(2, '0'), d0 = new Date();
         const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
         const auj = iso(d0), dem = iso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1));
-        const js = [...new Set([auj, dem, S.journee].concat(S.journees || []).filter(Boolean).map(String))].sort().reverse();
-        const defJ = S.journee ? String(S.journee) : auj;
+        const autres = [...new Set([S.journee].concat(S.journees || []).filter(Boolean).map(String))].filter(j => j !== auj && j !== dem).sort().reverse();
+        let jour = ''; // à choisir : une synthèse du lendemain datée du jour par défaut passait inaperçue
         const p = $('#chgPanneau');
         p.innerHTML = '<h2 style="margin-top:0">Créer une synthèse</h2>'
-            + '<p class="note" style="margin-top:-6px">Pour un voyage absent du plan de chargement. Transporteur, heure, magasins et n° de voyage se complètent ensuite dans la synthèse.</p>'
+            + '<p class="note" style="margin-top:-6px">Pour un voyage absent du plan de chargement. Si la tournée arrive ensuite dans le plan, la synthèse se complète toute seule.</p>'
             + '<div class="champs">'
             + '<div class="champ"><label>N° de tournée</label><div class="ligne-maint"><input id="chgMnT" inputmode="numeric" maxlength="6" placeholder="ex. 5090"><button type="button" id="chgMnX">EXPORT</button></div></div>'
-            + '<div class="champ"><label>Journée</label><select id="chgMnJ">' + js.map(j => '<option value="' + esc(j) + '"' + (j === defJ ? ' selected' : '') + '>' + dateFr(j) + '</option>').join('') + '</select></div>'
+            + '<div class="champ"><label>Journée</label><div class="choix" id="chgMnJ"><button type="button" data-j="' + auj + '" aria-pressed="false">Aujourd\'hui ' + dateFr(auj).slice(0, 5) + '</button>'
+            + '<button type="button" data-j="' + dem + '" aria-pressed="false">Demain ' + dateFr(dem).slice(0, 5) + '</button>'
+            + (autres.length ? '<button type="button" data-j="" aria-pressed="false">Autre</button>' : '') + '</div>'
+            + '<select id="chgMnJA" style="margin-top:8px" hidden>' + autres.map(j => '<option value="' + esc(j) + '">' + dateFr(j) + '</option>').join('') + '</select></div>'
             + '</div>'
             + '<div class="barre" style="margin-top:10px"><button type="button" class="btn s" id="chgMnAnnul">Annuler</button><button type="button" class="btn p" id="chgMnOk">Créer la synthèse</button></div>';
         const champT = $('#chgMnT');
         champT.addEventListener('input', () => { const x = champT.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); // chiffres, ou « EXPORT »
             champT.value = x && 'EXPORT'.startsWith(x) ? x : x.replace(/\D/g, '').slice(0, 6); });
         $('#chgMnX').onclick = () => { champT.value = 'EXPORT'; };
+        p.querySelectorAll('#chgMnJ button').forEach(b => b.onclick = () => {
+            p.querySelectorAll('#chgMnJ button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            $('#chgMnJA').hidden = b.dataset.j !== '';
+            jour = b.dataset.j || $('#chgMnJA').value;
+        });
+        $('#chgMnJA').onchange = e => { jour = e.target.value; };
         champT.focus();
         $('#chgMnAnnul').onclick = () => renderPanneau();
         $('#chgMnOk').onclick = () => {
-            const t = champT.value.trim(), j = $('#chgMnJ').value;
+            const t = champT.value.trim(), j = jour;
             const exp = t === 'EXPORT'; // plusieurs tournées dans le voyage : une nouvelle synthèse à chaque fois
             if (!exp && !/^\d{1,6}$/.test(t)) { err('N° de tournée ou EXPORT à saisir.'); return; }
+            if (!j) { err('Journée à choisir.'); return; }
             showLoading();
             const appel = google.script.run
                 .withSuccessHandler(r => {
