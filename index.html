@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.20</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.21</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -10671,8 +10671,13 @@ function iemTotaux_() {
         if (v === '' || isNaN(Number(v))) return;
         const p = k.split('|');
         const x = tot[p[0]] = tot[p[0]] || { n: 0, c: 0 };
-        if (p[2] === 'n') x.n += Number(v);
-        if (p[2] === 'c') x.c += Number(v);
+        let e = p[2];
+        if (p[1] === 'p') { // pièce des rolls : seules les socles comptent dans le total (Gaël 23/12)
+            const t = (iemEtat.catalogue || []).find(c => c.id === p[0]);
+            e = t && (t.pieces || []).some(r => r[0] === p[2] && r[2]) ? p[3] : '';
+        }
+        if (e === 'n') x.n += Number(v);
+        if (e === 'c') x.c += Number(v);
     });
     document.querySelectorAll('#iemTypes [data-tot]').forEach(e => {
         const x = tot[e.dataset.tot];
@@ -10755,6 +10760,7 @@ function iemExporterExcel() {
                     const kn = t.id + '|p|' + x[0] + '|n', kc = t.id + '|p|' + x[0] + '|c';
                     if (!(kn in v) && !(kc in v)) return;
                     vu = true;
+                    if (x[2]) { sn += Number(v[kn]) || 0; sc += Number(v[kc]) || 0; } // socles dans le total (Gaël 23/12)
                     pieces.push([inv.date, t.libelle, x[1], kn in v ? v[kn] : '', kc in v ? v[kc] : '', inv.nom]);
                 });
                 (t.extras || []).forEach(x => {
