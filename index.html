@@ -91,7 +91,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier',
                  entPause: 'ent_pause', entReprendre: 'ent_reprendre', entCatalogue: 'ent_catalogue', entAutre: 'ent_autre' }, // [ENTRETIEN GESTION]
     // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
-    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares', chgHorsPlan: 'chg_hors_plan', chgCreerExport: 'chg_creer_export', chgRestesHistorique: 'chg_restes_historique' },
+    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares', chgHorsPlan: 'chg_hors_plan', chgCreerExport: 'chg_creer_export', chgRestesHistorique: 'chg_restes_historique', chgCamions: 'chg_camions' },
     // [EXPORTS] lecture directe ; import, saisie et tournées : Apps Script (mot de passe Transport, mail + notification)
     exports: { expLire: 'exp_lire', expHistorique: 'exp_historique', expGares: 'exp_gares', expPlanning: 'exp_planning', expPlanningReste: 'exp_planning_reste' },
     // [INDICATEURS] chiffres des briefs lus dans les fichiers Excel par le navigateur du poste
@@ -258,7 +258,9 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
   var SYNCHROS = { gares: ['gares'], remontees: [], stockage: ['tournees', 'anomalie', 'nettoyage', 'pointages'], colis: ['colis'], entretien: ['entretien'], chargement: ['chargement'], exports: ['exports'], indicateurs: ['indicateurs'] };
   // Action directe : remontées → relecture immédiate (sinon toutes les 15 s)
   var ACTIONS = {
-    remontees: function () { if (typeof window.rafraichirRemontees === 'function') { try { window.rafraichirRemontees(); } catch (e) {} } }
+    remontees: function () { if (typeof window.rafraichirRemontees === 'function') { try { window.rafraichirRemontees(); } catch (e) {} } },
+    // [CAMIONS] plan des gares ouvert : camions arrivés / en chargement relus, sans relire tout le plan
+    chargement: function () { if (typeof window.gaCamionsSignal === 'function') { try { window.gaCamionsSignal(); } catch (e) {} } }
   };
   var modulesTempsReel = Object.keys(TABLES).filter(function (m) { return SB && SB.modules && SB.modules[m]; });
   if (!modulesTempsReel.length) return;
@@ -3985,6 +3987,11 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
 .sc .a4 .box{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:3px;vertical-align:-1px;text-align:center;line-height:9px;font-size:10px;font-weight:700}
 .sc .a4 img.s{height:46px;display:block}
 .sc .a4 .vide{color:#bbb}
+/* [CASES] tableau de la synthèse modifiable au clavier : le champ remplit toute la case */
+.sc .a4 td.sy-case{padding:0;height:22px;background:#fffbe9;cursor:text}
+.sc .a4 td.sy-case input{display:block;width:100%;height:100%;min-height:22px;min-width:0;border:0;border-radius:0;background:transparent;padding:0 4px;font:700 11px Arial,Helvetica,sans-serif;color:#003a8c;text-align:center}
+.sc .a4 td.sy-case input:focus{outline:2px solid var(--primary);outline-offset:-2px;background:#fff}
+.sc .a4 td.sy-case.ko{background:var(--red-bg)}
 .sc .legende{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin:6px 0}
 .sc .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px}
 .sc .modal>div{background:var(--bg);border-radius:18px;padding:16px;max-width:900px;width:100%}
@@ -4373,7 +4380,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.1</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.2</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21125,6 +21132,9 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         });
         const vs = {};
         (r.voyages || []).forEach(v => { v.saisie = v.saisie || {}; v.mag = v.mag || {}; v.restes = v.restes || []; vs[v.voyage] = v; });
+        // [CASES] plan modifié pendant la saisie : les valeurs par magasin ont été replacées par la base
+        const codes = v => v.plan.lignes.map(l => l.code).join('|'), ouvert = T.voyage && brouillon && avant[T.voyage] && vs[T.voyage];
+        if (ouvert && codes(avant[T.voyage]) !== codes(ouvert)) brouillon.mag = JSON.parse(JSON.stringify((ouvert.agentData || {}).mag || {}));
         S = { journee: r.journee, journees: r.journees || [], voyages: vs,
               // voyages sans tournée masqués partout, sauf leurs RAL / RAQ (bilan) : ils apparaissent dès que la tournée est connue
               ordre: (r.voyages || []).filter(v => toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
@@ -21134,17 +21144,17 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         syMemoriser(document.getElementById('formChgAgent').classList.contains('active') ? 'formChgAgent' : 'formChgBureau');
     }
     // Écriture d'une partie d'un voyage ; la réponse remplace le voyage (les autres tablettes suivent par le temps réel)
-    function maj(voyage, op, donnees, apres) {
+    function maj(voyage, op, donnees, apres, echec) {
         envois++;
         google.script.run
             .withSuccessHandler(r => {
                 envois--;
-                if (!r || !r.success) { err((r && r.error) || 'Enregistrement impossible.'); chgCharger(true); return; }
+                if (!r || !r.success) { err((r && r.error) || 'Enregistrement impossible.'); if (echec) echec(); chgCharger(true); return; }
                 const v = r.voyage; v.saisie = v.saisie || {}; v.mag = v.mag || {}; v.restes = v.restes || [];
                 S.voyages[v.voyage] = v;
                 if (apres) apres(v); else rendreTout();
             })
-            .withFailureHandler(e => { envois--; err('Enregistrement impossible : ' + e.message); })
+            .withFailureHandler(e => { envois--; err('Enregistrement impossible : ' + e.message); if (echec) echec(); })
             .chgMaj(Object.assign({ voyage: voyage, op: op }, donnees || {}));
     }
 
@@ -21217,7 +21227,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<h2 style="margin-top:14px">Restes déclarés (RAL / RAQ)</h2>' + listeRestesHtml(v, true)
             + '<div class="champs" style="margin-top:12px"><div class="champ"><label>Camion non chargé</label><select id="chgNc"><option value="">Non</option><option value="1"' + (v.nonCharge ? ' selected' : '') + '>Oui</option></select></div>'
             + '<div class="champ"><label>Raison</label><input id="chgNcR" value="' + esc((v.nonCharge && v.nonCharge.raison) || '') + '"' + (v.nonCharge ? '' : ' disabled') + '></div></div>'
-            + '<div class="barre" style="margin-top:12px"><button class="btn p" id="chgApercu">📄 Aperçu / imprimer la synthèse</button>'
+            + '<div class="barre" style="margin-top:12px"><button class="btn p" id="chgApercu">📄 Remplir / imprimer la synthèse</button>'
             + (v.agent && !v.valideLe ? '<button class="btn d" id="chgRetirer">Retirer à l\'agent</button>' : '') + '</div>';
         brancherFRC(p);
         p.querySelectorAll('input[data-k]').forEach(i => {
@@ -21425,12 +21435,22 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // ---------- Synthèse A4 (OMP.003.D03 V19) ----------
     const val = x => (x === undefined || x === null || x === '') ? '' : '<span class="v">' + esc(x) + '</span>';
     const box = on => '<span class="box">' + (on ? 'X' : '') + '</span>';
-    function syntheseHtml(v) {
+    // [CASES] valeur d'une case du tableau : saisie de l'agent (tablette), sinon du bureau
+    const CASES = ['gares', 'supT', 'charger', 'reste', 'chep', 'demi', 'autres'];
+    const CASES_AGENT = ['gares', 'chep', 'demi', 'autres']; // aussi saisies dans le formulaire de la tablette
+    const plein = x => x !== undefined && x !== null && x !== '';
+    const magAgent = (v, i, k) => CASES_AGENT.includes(k) ? ((agentData(v).mag || {})[i] || {})[k] : undefined;
+    const magVal = (v, i, k) => { const x = magAgent(v, i, k); return plein(x) ? x : ((v.mag[i] || {})[k] ?? ''); };
+    const resteDeclare = (v, code) => { const rs = restesMag(v, code), q = rs.filter(r => r.type === 'RAQ').length, nL = rs.length - q;
+        return [q ? q : '', nL ? nL + ' RAL' : ''].filter(Boolean).join(' + '); };
+    // Modifiable tant que la synthèse n'est pas expédiée. Restes déclarés : comptés tout seuls. Valeur d'un agent : à lui seul.
+    const surTablette = v => T.voyage === v.voyage && !!brouillon && moiAgent(v.agent) && $('#formChgAgent').classList.contains('active');
+    const caseLibre = (v, i, k) => !v.valideLe && !(k === 'reste' && resteDeclare(v, v.plan.lignes[i].code)) && (surTablette(v) || !plein(magAgent(v, i, k)));
+    function syntheseHtml(v, saisie) {
         const s = v.saisie, a = agentData(v), c = calc(v), L = labels(v);
-        const rows = v.plan.lignes.map((l, i) => { const m = v.mag[i] || {}, am = (a.mag || {})[i] || {};
-            const rs = restesMag(v, l.code), q = rs.filter(r => r.type === 'RAQ').length, nL = rs.length - q;
-            return '<tr' + sepGrp(L, i) + '><td>' + esc(L[i]) + '</td><td>' + esc(l.code) + '</td><td colspan="3">' + esc(l.nom) + (tMagTxt(v, l) ? ' (T ' + esc(tMagTxt(v, l)) + ')' : '') + '</td><td>' + val(am.gares || m.gares || '') + '</td><td>' + val(m.supT) + '</td><td>' + val(m.charger) + '</td><td>'
-                + val([q ? q : '', nL ? nL + ' RAL' : ''].filter(Boolean).join(' + ')) + '</td><td>' + val(am.chep) + '</td><td>' + val(am.demi) + '</td><td>' + val(am.autres) + '</td></tr>'; });
+        const rows = v.plan.lignes.map((l, i) => '<tr' + sepGrp(L, i) + '><td>' + esc(L[i]) + '</td><td>' + esc(l.code) + '</td><td colspan="3">' + esc(l.nom) + (tMagTxt(v, l) ? ' (T ' + esc(tMagTxt(v, l)) + ')' : '') + '</td>'
+            + CASES.map(k => { const x = (k === 'reste' && resteDeclare(v, l.code)) || magVal(v, i, k);
+                return saisie && caseLibre(v, i, k) ? '<td class="sy-case"><input size="1" data-sy="' + i + '" data-syk="' + k + '" maxlength="40" autocomplete="off"' + (['gares', 'autres'].includes(k) ? '' : ' inputmode="numeric"') + ' value="' + esc(x) + '"></td>' : '<td style="text-align:center">' + val(x) + '</td>'; }).join('') + '</tr>');
         while (rows.length < 28) rows.push('<tr><td></td><td></td><td colspan="3"></td>' + '<td></td>'.repeat(7) + '</tr>');
         const emb = EMB.map(e => '<tr><td colspan="2">' + e[0] + ' - ' + e[1] + '</td><td style="width:40px">' + val((a.emb || {})[e[0]]) + '</td></tr>').join('');
         const ouinon = x => box(x === 'OUI') + ' OUI &nbsp; ' + box(x === 'NON') + ' NON';
@@ -21443,7 +21463,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<tr><td>N° quai</td><td>' + val(s.quai) + '</td><td>Nbr total de supports</td><td>' + val(nbSup(v)) + '</td><td>Plomb</td><td>' + val(s.plomb) + '</td></tr>'
             + '<tr><td>Gares de la tournée</td><td colspan="5">' + val(garesTxt(v)) + ' <i style="font-size:9px">(plan des gares, à titre indicatif)</i></td></tr>'
             + (gerbTxt(v) ? '<tr><td>Tournée gerbée</td><td colspan="5">' + esc(gerbTxt(v)) + '</td></tr>' : '') + '</table>'
-            + '<table style="margin-top:4px"><tr><th style="width:62px">Dédié</th><th style="width:48px">Code client</th><th colspan="3">Nom client</th><th>Gares</th><th>Nb sup. par tournée</th><th>Nb sup. à charger</th><th>Reste à quai</th><th>Pal. CHEP</th><th>Pal. ½ CHEP</th><th>Autres</th></tr>' + rows.join('') + '</table>'
+            + '<table class="sy-tab" style="margin-top:4px"><tr><th style="width:62px">Dédié</th><th style="width:48px">Code client</th><th colspan="3">Nom client</th><th style="width:80px">Gares</th><th>Nb sup. par tournée</th><th>Nb sup. à charger</th><th>Reste à quai</th><th>Pal. CHEP</th><th>Pal. ½ CHEP</th><th>Autres</th></tr>' + rows.join('') + '</table>'
             + '<table style="margin-top:4px"><tr><th colspan="3" style="text-align:left">Traçabilité du chargement</th><th colspan="2">Total supports chargés par emballages : ' + val(c.totSup || '') + '</th></tr>'
             + '<tr><td style="width:34%;vertical-align:top"><b>TEMPÉRATURE</b><br>T°c du groupe au chargement : ' + val(a.tGroupe) + '<br><i style="font-size:9px">Conforme si &lt; −18 °C</i><br>T°c de la paroi : ' + val(a.tParoi) + '<br><i style="font-size:9px">Conforme si &lt; −10 °C</i><br><br>Propreté semi : ' + ouinon(a.proprete) + '<br>Présence de nuisibles : ' + ouinon(a.nuisibles) + '</td>'
             + '<td style="width:30%;vertical-align:top" colspan="2"><b>HORAIRES</b><br>Heure d\'arrivée : ' + val(s.arrivee) + '<br>Heure de mise à quai : ' + val(a.quai) + '<br>Fin du chargement : ' + val(a.fin) + '<br>Départ : ' + val(a.depart) + '<br><br>Présence chauffeur :<br>' + box(a.chauffeur === 'OUI') + ' OUI ' + box(a.chauffeur === 'NON') + ' NON ' + box(a.chauffeur === 'CAISSE') + ' CAISSE À QUAI<br>Remise des docs au chauffeur : ' + ouinon(a.docs) + '</td>'
@@ -21453,14 +21473,47 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<td colspan="2" style="vertical-align:top">Nom et signature du chauffeur :<br>' + val(a.nomChauffeur) + (a.sigChauffeur ? '<img class="s" src="' + a.sigChauffeur + '">' : '') + '</td>'
             + '<td colspan="2" style="vertical-align:top">Dérogation si température groupe ou paroi hors seuils, infos + nom et prénom du donneur d\'ordre :<br>' + val(a.derog) + '</td></tr></table></div>';
     }
-    function ouvrirSynthese(v) {
-        $('#chgModalC').innerHTML = '<div class="barre"><h2 style="margin:0">Synthèse, tournée ' + esc(nomT(v)) + '</h2><span style="flex:1"></span>'
+    function ouvrirSynthese(v0) {
+        const id = v0.voyage, v = S.voyages[id] || v0;
+        $('#chgModalC').innerHTML = '<div class="barre"><h2 style="margin:0">Synthèse, tournée ' + esc(nomT(v)) + '</h2><span class="note" id="chgSyEtat" role="status"></span><span style="flex:1"></span>'
             + '<button type="button" class="btn p" id="chgPrint">🖨️ Imprimer</button><button type="button" class="btn s" id="chgFermer">Fermer</button></div>'
-            + '<p class="note">Valeurs en bleu = préremplies par l\'appli. Champs vides = à compléter (tablette, ou à la main si imprimée avant).</p>'
-            + '<div class="a4-wrap">' + syntheseHtml(v) + '</div>';
+            + '<p class="note">' + (v.valideLe ? 'Synthèse expédiée : verrouillée.' : 'Cliquez sur une case jaune pour écrire. Entrée ou flèches pour changer de ligne, Tab pour la case suivante.') + '</p>'
+            + '<div class="a4-wrap">' + syntheseHtml(v, true) + '</div>';
         modal(true);
-        $('#chgFermer').onclick = () => modal(false);
-        $('#chgPrint').onclick = () => imprimer(v);
+        brancherCases(id);
+        $('#chgFermer').onclick = fermerSynthese;
+        // la dernière case saisie part au serveur avant l'impression
+        $('#chgPrint').onclick = () => { finCase(); const suite = () => envois > 0 ? setTimeout(suite, 100) : imprimer(S.voyages[id] || v); suite(); };
+    }
+    const finCase = () => { const x = document.activeElement; if (x && x.dataset && x.dataset.sy !== undefined) x.blur(); };
+    function fermerSynthese() { finCase(); modal(false); rendreTout(); }
+    // [CASES] enregistré à la sortie de la case (Entrée, Tab, flèches ou clic ailleurs), avec le voyage
+    function brancherCases(id) {
+        const Z = $('#chgModalC'), etat = t => { const e = $('#chgSyEtat'); if (e) e.textContent = t; };
+        Z.querySelectorAll('.sy-case').forEach(td => td.onclick = () => td.firstChild.focus());
+        Z.querySelectorAll('input[data-sy]').forEach(x => {
+            const i = x.dataset.sy, k = x.dataset.syk;
+            x.onfocus = () => x.select();
+            x.onkeydown = e => {
+                const pas = e.key === 'Enter' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+                if (!pas) return;
+                e.preventDefault();
+                const col = [...Z.querySelectorAll('input[data-syk="' + k + '"]')], n = col[col.indexOf(x) + pas];
+                if (n) n.focus(); else x.blur();
+            };
+            x.onchange = () => {
+                const v = S.voyages[id], t = x.value = ['chep', 'demi'].includes(k) ? x.value.replace(/\D/g, '') : x.value.trim(); // chiffres seuls, comme sur la tablette
+                if (CASES_AGENT.includes(k) && surTablette(v)) {
+                    brouillon.mag = brouillon.mag || {};
+                    (brouillon.mag[i] = brouillon.mag[i] || {})[k] = t;
+                    brouillonModifie(); etat('Enregistré');
+                    if (t || !plein((v.mag[i] || {})[k])) return; // case vidée : la valeur du bureau est retirée aussi
+                }
+                etat('Enregistrement…');
+                const fini = bon => { x.parentNode.classList.toggle('ko', !bon); etat(bon ? 'Enregistré' : 'Case en rouge non enregistrée'); };
+                maj(id, 'mag', { i: +i, champs: { [k]: t } }, () => fini(true), () => fini(false));
+            };
+        });
     }
     function imprimer(v) {
         const zone = document.getElementById('chgImpression');
@@ -21545,7 +21598,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const pasAMoi = !moiAgent(v.agent);
         $('#chgTBody').innerHTML = (pasAMoi ? '<div class="alerte r">Ce voyage a été retiré ou pris par ' + esc(v.agent || 'personne') + ' : ta saisie n\'est plus enregistrée.</div>' : '')
             + '<div class="barre"><button type="button" class="btn s" id="chgFRetour">◀ Mes voyages</button><span style="flex:1"></span>'
-            + '<button type="button" class="btn s" id="chgFApercu">📄 Aperçu synthèse</button><button type="button" class="btn s" id="chgFRendre">Rendre le voyage</button></div>'
+            + '<button type="button" class="btn s" id="chgFApercu">📄 Remplir la synthèse</button><button type="button" class="btn s" id="chgFRendre">Rendre le voyage</button></div>'
             + '<div class="etape"><div class="etape-t"><span class="etape-n">1</span>En-tête <small>prérempli par le plan, le plan des gares et le bureau</small></div>'
             + '<div class="champs c4">'
             + '<div class="champ"><label>Tournée / voyage</label><input disabled value="' + esc(nomT(v)) + ' / ' + esc(numV(v) || 'hors plan') + '"></div>'
@@ -21584,7 +21637,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + v.plan.lignes.map((l, i) => { const m = a.mag[i] || {}, mb = v.mag[i] || {}, rs = restesMag(v, l.code), q = rs.filter(r => r.type === 'RAQ').length, nL = rs.length - q;
                 return '<tr' + sepGrp(L, i) + '><td class="ordre">' + (i + 1) + '</td><td>' + labHtml(L[i]) + '</td><td class="mono">' + esc(l.code) + '</td><td>' + esc(l.nom) + tMag(v, l) + '</td><td>' + esc(l.liv.slice(11)) + '</td><td><input class="mono" data-mg="' + i + '" data-mgk="gares" value="' + esc(m.gares || mb.gares || '') + '" placeholder="' + esc(garesTxt(v)) + '" style="width:86px"></td><td>' + esc(mb.supT || '') + '</td><td><b>' + esc(mb.charger || '') + '</b></td>'
                     + '<td><button type="button" class="btn ' + (rs.length ? 'd' : 's') + '" data-reste="' + esc(l.code) + '" style="min-height:44px;padding:0 10px;font-size:14px">' + (rs.length ? [q ? q + ' RAQ' : '', nL ? nL + ' RAL' : ''].filter(Boolean).join(' · ') + ' ✎' : '＋') + '</button></td>'
-                    + ['chep', 'demi', 'autres'].map(k => '<td><input data-mg="' + i + '" data-mgk="' + k + '" type="number" min="0" inputmode="numeric" value="' + esc(m[k] ?? '') + '"></td>').join('') + '</tr>'; }).join('')
+                    + ['chep', 'demi', 'autres'].map(k => '<td><input data-mg="' + i + '" data-mgk="' + k + '" type="' + (k === 'autres' ? 'text' : 'number') + '" min="0" inputmode="numeric" value="' + esc(plein(m[k]) ? m[k] : (mb[k] ?? '')) + '"></td>').join('') + '</tr>'; }).join('')
             + '</table></div><div style="margin-top:10px">' + ((v.restes || []).length ? listeRestesHtml(v, false) : '') + '</div></div>'
 
             + '<div class="etape"><div class="etape-t"><span class="etape-n">4</span>Horaires <small>un appui = heure actuelle ; appui long pour corriger</small></div>'
@@ -21937,7 +21990,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     $('#chgFichier').onchange = e => { const f = e.target.files[0]; e.target.value = ''; deposerFichier(f); };
     $('#chgBilanAjout').onclick = declarerResteBureau;
     $('#chgBilanMail').onclick = envoyerBilan;
-    $('#chgModal').onclick = e => { if (e.target.id === 'chgModal') modal(false); };
+    $('#chgModal').onclick = e => { if (e.target.id === 'chgModal') { if ($('#chgSyEtat')) fermerSynthese(); else modal(false); } };
     document.addEventListener('visibilitychange', () => { if (document.hidden) enregistrerBrouillon(); });
 
 
