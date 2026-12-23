@@ -91,7 +91,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     entretien: { entTableau: 'ent_tableau', entSuivi: 'ent_suivi', entDebuter: 'ent_debuter', entTerminer: 'ent_terminer', entAnnuler: 'ent_annuler', entNonFait: 'ent_non_fait', entIdentifier: 'ent_identifier',
                  entPause: 'ent_pause', entReprendre: 'ent_reprendre', entCatalogue: 'ent_catalogue', entAutre: 'ent_autre' }, // [ENTRETIEN GESTION]
     // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
-    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares', chgHorsPlan: 'chg_hors_plan' },
+    chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares', chgHorsPlan: 'chg_hors_plan', chgCreerExport: 'chg_creer_export', chgRestesHistorique: 'chg_restes_historique' },
     // [EXPORTS] lecture directe ; import, saisie et tournées : Apps Script (mot de passe Transport, mail + notification)
     exports: { expLire: 'exp_lire', expHistorique: 'exp_historique', expGares: 'exp_gares', expPlanning: 'exp_planning' },
     // [INDICATEURS] chiffres des briefs lus dans les fichiers Excel par le navigateur du poste
@@ -4137,22 +4137,22 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="db-mod m-tech" role="button" tabindex="0" onclick="choisirSignaler('menuTechnique')">
                         <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.07 10.81A5 5 0 0 1 17.62 3.97L15 6.59l2.41 2.41 2.62-2.62A5 5 0 0 1 13.19 12.93L5.86 20.26a1.5 1.5 0 0 1-2.12-2.12z"/></svg></span></span>
                         <span class="db-mod-t">Technique</span>
-                        <span class="db-mod-d">Équipement, engin, porte, filmeuse, imprimante</span>
+                        <span class="db-mod-d">Un engin ou un équipement en panne</span>
                     </div>
                     <div class="db-mod m-borne" role="button" tabindex="0" onclick="choisirSignaler('menuLocaux')">
                         <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 6.5h6"/><path d="M9 10.5h6"/><path d="M9 14.5h3"/><circle cx="12" cy="18.5" r=".6"/></svg></span></span>
                         <span class="db-mod-t">Locaux</span>
-                        <span class="db-mod-d">Salle de pause, toilettes, vestiaires, chambre</span>
+                        <span class="db-mod-d">Un problème dans les locaux</span>
                     </div>
                     <div class="db-mod m-qual" role="button" tabindex="0" onclick="choisirSignaler('menuQhse')">
                         <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></svg></span></span>
                         <span class="db-mod-t">QHSE</span>
-                        <span class="db-mod-d">Qualité, hygiène, sécurité, environnement</span>
+                        <span class="db-mod-d">Une anomalie ou une idée d'amélioration</span>
                     </div>
                     <div class="db-mod m-gv" role="button" tabindex="0" onclick="choisirSignaler('menuGV')">
                         <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></svg></span></span>
                         <span class="db-mod-t">GV</span>
-                        <span class="db-mod-d">Zone anomalie, picking à reconditionner</span>
+                        <span class="db-mod-d">Un problème de stock ou de picking</span>
                     </div>
                 </div>
             </div>
@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.19</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.20</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4451,17 +4451,17 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <div class="db-mod m-gv" role="button" tabindex="0" onclick="showBloc('menuGV')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5"/><path d="M12 12v9"/></svg></span><span class="db-badge zero" id="dbBadgeGV">0</span></span>
                             <span class="db-mod-t">GV</span>
-                            <span class="db-mod-d">Transmission d'informations GV</span>
+                            <span class="db-mod-d">Suivi du stock et des pickings</span>
                         </div>
                         <div class="db-mod m-tech" role="button" tabindex="0" onclick="showBloc('menuTechnique')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.07 10.81A5 5 0 0 1 17.62 3.97L15 6.59l2.41 2.41 2.62-2.62A5 5 0 0 1 13.19 12.93L5.86 20.26a1.5 1.5 0 0 1-2.12-2.12z"/></svg></span><span class="db-badge zero" id="dbBadgeTech">0</span></span>
                             <span class="db-mod-t">Technique</span>
-                            <span class="db-mod-d">Gestion des anomalies technique</span>
+                            <span class="db-mod-d">Signaler une panne ou une casse</span>
                         </div>
                         <div class="db-mod m-borne" role="button" tabindex="0" onclick="showBloc('menuLocaux')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 6.5h6"/><path d="M9 10.5h6"/><path d="M9 14.5h3"/><circle cx="12" cy="18.5" r=".6"/></svg></span><span class="db-badge zero" id="dbBadgeLocaux">0</span></span>
                             <span class="db-mod-t">Locaux</span>
-                            <span class="db-mod-d" id="dbLocauxDesc">Gestion des locaux</span>
+                            <span class="db-mod-d" id="dbLocauxDesc">Signaler un problème dans les locaux</span>
                         </div>
                         <!-- [ENTRETIEN] tâches des agents d'entretien (horodatage début / fin, suivi) -->
                         <div class="db-mod m-ent" role="button" tabindex="0" onclick="showBloc('menuEntretien')">
@@ -4472,7 +4472,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <div class="db-mod m-qual" role="button" tabindex="0" onclick="showBloc('menuQhse')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/></svg></span><span class="db-badge zero" id="dbBadgeQhse">0</span></span>
                             <span class="db-mod-t">QHSE</span>
-                            <span class="db-mod-d">Qualité, hygiène, sécurité, environnement</span>
+                            <span class="db-mod-d">Signaler une anomalie ou une idée</span>
                         </div>
                         <div class="db-mod m-expe" role="button" tabindex="0" onclick="showBloc('menuExpedition')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11z"/><path d="M13.5 9.5h4l3 3.5v3.5h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></span></span>
@@ -4483,13 +4483,13 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                         <div class="db-mod m-exp" role="button" tabindex="0" onclick="showBloc('menuExport')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z"/></svg></span></span>
                             <span class="db-mod-t">Export</span>
-                            <span class="db-mod-d">Planning pilotage et voyages transport</span>
+                            <span class="db-mod-d">Suivi des départs à l'export</span>
                         </div>
                         <!-- [CONFIG] « Opérateurs borne » déplacé dans Configuration (engrenage de l'en-tête) -->
                         <div class="db-mod m-vet" role="button" tabindex="0" onclick="showBloc('menuVetements')">
                             <span class="db-mod-top"><span class="db-mod-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5 4 6l-1.5 4.5 3 1.2V20.5h13V11.7l3-1.2L20 6l-4.5-2.5"/><path d="M8.5 3.5c.6 1.6 1.9 2.5 3.5 2.5s2.9-.9 3.5-2.5"/></svg></span><span class="db-badge zero" id="dbBadgeVet">0</span></span>
                             <span class="db-mod-t">Vêtements et EPI</span>
-                            <span class="db-mod-d">Suivi des demandes</span>
+                            <span class="db-mod-d">Équipement du personnel</span>
                         </div>
                         <!-- [RH] module RH (accidents du travail), appli principale uniquement -->
                         <div class="db-mod m-qual" role="button" tabindex="0" onclick="showBloc('menuRh')">
@@ -4733,35 +4733,35 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">📦</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Tournées gerbées</div>
-                        <div class="menu-card-description">Renseigner et consulter les tournées mises en allées</div>
+                        <div class="menu-card-description">Ranger et retrouver une tournée</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('form3')">
                     <div class="menu-card-icon">🧹</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Allée/picking sale</div>
-                        <div class="menu-card-description">Signaler une allée nécessitant un nettoyage</div>
+                        <div class="menu-card-description">Signaler une allée à nettoyer</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formNettoyage')">
                     <div class="menu-card-icon">🧽</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Organisation du nettoyage</div>
-                        <div class="menu-card-description">Gérer et suivre les tâches de nettoyage quotidiennes</div>
+                        <div class="menu-card-description">Suivre le nettoyage du jour</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formGares')">
                     <div class="menu-card-icon">🚉</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Plan des gares</div>
-                        <div class="menu-card-description">Attribuer les gares aux tournées, bloquer pour flux / réception / conso / don</div>
+                        <div class="menu-card-description">Attribuer une gare à chaque tournée</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formBennes')">
                     <div class="menu-card-icon">🗑️</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Bennes</div>
-                        <div class="menu-card-description">Commander la rotation d'une benne ou d'un compacteur (PDF envoyé par mail)</div>
+                        <div class="menu-card-description">Commander une rotation de benne</div>
                     </div>
                 </div>
                 <!-- [INDICATEURS] chiffres des briefs lus dans les fichiers Excel du lecteur M: -->
@@ -4784,28 +4784,28 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">🚨</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Zone anomalie</div>
-                        <div class="menu-card-description">Emplacements en zone anomalie, palettes à reconditionner</div>
+                        <div class="menu-card-description">Suivre les palettes en anomalie</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('form5')">
                     <div class="menu-card-icon">📋</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Picking à reconditionner</div>
-                        <div class="menu-card-description">Gérer les colis à reconditionner</div>
+                        <div class="menu-card-description">Suivre les colis à reconditionner</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formTransfertPicking')">
                     <div class="menu-card-icon">🔀</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Transfert de picking</div>
-                        <div class="menu-card-description">Déclarer un transfert d'ancien vers nouveau picking</div>
+                        <div class="menu-card-description">Déclarer un changement de picking</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formColisFragiles')">
                     <div class="menu-card-icon">🥚</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Colis fragiles</div>
-                        <div class="menu-card-description">Répertoire des produits fragiles et consignes de manipulation</div>
+                        <div class="menu-card-description">Savoir comment manipuler un produit fragile</div>
                     </div>
                 </div>
             </div>
@@ -4820,14 +4820,14 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">⚠️</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Équipements</div>
-                        <div class="menu-card-description">Signaler des équipements endommagés</div>
+                        <div class="menu-card-description">Signaler un équipement endommagé</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('form6')">
                     <div class="menu-card-icon">🖨️</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Imprimantes</div>
-                        <div class="menu-card-description">Signaler une panne d'imprimante (chambre ou bureaux)</div>
+                        <div class="menu-card-description">Signaler une panne d'imprimante</div>
                     </div>
                 </div>
                 <!-- [MATÉRIEL] PC, réseau, scans, terminaux piétons, thermomètres -->
@@ -4835,7 +4835,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">💻</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Matériel</div>
-                        <div class="menu-card-description">PC, réseau internet, scans, terminaux piétons, thermomètres</div>
+                        <div class="menu-card-description">Signaler une panne de matériel informatique</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('form4')">
@@ -4849,7 +4849,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">🚜</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Engins</div>
-                        <div class="menu-card-description">Cocher les engins en panne (caristes, réception/expé, prépa, location, gerbeurs, nacelle)</div>
+                        <div class="menu-card-description">Signaler un engin en panne</div>
                     </div>
                 </div>
                 <!-- [NOUVEAU] Portes -->
@@ -4857,7 +4857,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">🚪</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Portes</div>
-                        <div class="menu-card-description">Signaler une panne ou un défaut sur une porte (sas, accès quais, portes de quai)</div>
+                        <div class="menu-card-description">Signaler une porte en panne</div>
                     </div>
                 </div>
                 <!-- [NOUVEAU] Autres -->
@@ -4865,7 +4865,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">📝</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Autres</div>
-                        <div class="menu-card-description">Signaler un problème ponctuel sans formulaire dédié</div>
+                        <div class="menu-card-description">Signaler un autre problème technique</div>
                     </div>
                 </div>
                 <!-- [TÉLÉPHONIE] à venir -->
@@ -4887,11 +4887,11 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="menu-grid">
                 <div class="menu-card" onclick="showForm('formEntretien')">
                     <div class="menu-card-icon">🧹</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Tâches</div><div class="menu-card-description">Tâches des agents d'entretien : début, fin, suivi</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Tâches</div><div class="menu-card-description">Suivre le travail des agents d'entretien</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formInvEmb')">
                     <div class="menu-card-icon">📦</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Inventaire emballages</div><div class="menu-card-description">Palettes, rolls et ISO par lieu : normales et cassées</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Inventaire emballages</div><div class="menu-card-description">Compter les emballages du site</div></div>
                 </div>
             </div>
         </div>
@@ -4902,27 +4902,27 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="menu-grid">
                 <div class="menu-card" onclick="showForm('formPause')">
                     <div class="menu-card-icon">☕</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Salle de pause</div><div class="menu-card-description">Nettoyage micro-ondes, frigo, salle ; pannes</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Salle de pause</div><div class="menu-card-description">Signaler un problème en salle de pause</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formChambre')">
                     <div class="menu-card-icon">❄️</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Chambre</div><div class="menu-card-description">Plaque de glace, flaque au sol, givre sur une porte</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Chambre</div><div class="menu-card-description">Signaler un danger ou du givre en chambre</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formToilettes')">
                     <div class="menu-card-icon">🚻</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Toilettes</div><div class="menu-card-description">Hommes / Femmes / Chauffeurs : nettoyage, bouchée, consommables</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Toilettes</div><div class="menu-card-description">Signaler un problème dans les toilettes</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formVestiaire')">
                     <div class="menu-card-icon">🔐</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Vestiaire</div><div class="menu-card-description">Hommes / Femmes / accueil chauffeurs : douches, casier, chauffage</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Vestiaire</div><div class="menu-card-description">Signaler un problème au vestiaire</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formDivers')">
                     <div class="menu-card-icon">✏️</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Autre</div><div class="menu-card-description">Un problème dans les locaux, décrit librement</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Autre</div><div class="menu-card-description">Signaler un problème ailleurs dans les locaux</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formRemontees'); ouvrirRemonteesLocaux()">
                     <div class="menu-card-icon">📊</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Remontées locaux</div><div class="menu-card-description">Consulter et traiter (bureaux + borne), doublons compris</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Remontées locaux</div><div class="menu-card-description">Traiter les problèmes signalés</div></div>
                 </div>
             </div>
         </div>
@@ -5094,28 +5094,28 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">❄️</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Saisie palettes isothermes</div>
-                        <div class="menu-card-description">Renseigner les palettes iso parties, par tournée et par client</div>
+                        <div class="menu-card-description">Déclarer les palettes iso parties</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formRollsIsoHisto')">
                     <div class="menu-card-icon">📅</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Historique palettes iso</div>
-                        <div class="menu-card-description">Consulter et corriger une journée : le mail corrigé part automatiquement</div>
+                        <div class="menu-card-description">Consulter ou corriger une journée</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formBonEmballage')">
                     <div class="menu-card-icon">📝</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Bon d'emballages</div>
-                        <div class="menu-card-description">Remplir le bon au stylet et l'enregistrer en PDF</div>
+                        <div class="menu-card-description">Remplir et signer un bon</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formBonsHisto')">
                     <div class="menu-card-icon">🗂️</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Historique des bons</div>
-                        <div class="menu-card-description">Retrouver un bon d'emballages et ouvrir son PDF, sans accès au Drive</div>
+                        <div class="menu-card-description">Retrouver un bon déjà rempli</div>
                     </div>
                 </div>
             </div>
@@ -6093,48 +6093,48 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <div id="cfgVueAccueil" class="cfg-vue">
                     <div class="cfg-site-actuel" id="cfgSiteActuel"></div>
                     <div class="cfg-blocs" id="cfgCategories">
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('site')"><span class="cfg-bloc-ico c-site">🏭</span><span><b>Site</b><small>Sites, modules, règles, listes de choix, plan des gares, contacts, fichiers des briefs</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('mails')"><span class="cfg-bloc-ico c-envoi">📨</span><span><b>Formulaires et mails</b><small>Formulaires, destinataires, envoi des mails</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('acces')"><span class="cfg-bloc-ico c-util">👥</span><span><b>Utilisateurs et accès</b><small>Utilisateurs, mots de passe, droits des codes</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('materiel')"><span class="cfg-bloc-ico c-cont">🧹</span><span><b>Matériel et entretien</b><small>Entretien des locaux, casiers casques</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('suivi')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Suivi</b><small>Santé de l'appli, journal des modifications</small></span><span class="cfg-badge" id="cfgBadgeSuivi"></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('site')"><span class="cfg-bloc-ico c-site">🏭</span><span><b>Site</b><small>Adapter l'appli au site</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('mails')"><span class="cfg-bloc-ico c-envoi">📨</span><span><b>Formulaires et mails</b><small>Régler les saisies et les envois</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('acces')"><span class="cfg-bloc-ico c-util">👥</span><span><b>Utilisateurs et accès</b><small>Gérer qui peut faire quoi</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('materiel')"><span class="cfg-bloc-ico c-cont">🧹</span><span><b>Matériel et entretien</b><small>Régler le suivi du matériel</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirCat('suivi')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Suivi</b><small>Vérifier que tout fonctionne</small></span><span class="cfg-badge" id="cfgBadgeSuivi"></span></button>
                     </div>
                     <div class="cfg-cat" data-cat="site" style="display:none;">
                     <div class="cfg-blocs">
                         <button type="button" class="cfg-bloc" id="cfgBlocSites" style="display:none;" onclick="cfgOuvrirVue('sites')"><span class="cfg-bloc-ico c-site">🏭</span><span><b>Sites</b><small>Créer et gérer les sites</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('modules')"><span class="cfg-bloc-ico c-mod">🧩</span><span><b>Modules du site</b><small>Activer, renommer, ordonner blocs et modules</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('regles')"><span class="cfg-bloc-ico c-regle">📐</span><span><b>Règles</b><small>Relances, pastilles, délais du site</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('listesChoix')"><span class="cfg-bloc-ico c-regle">🗂️</span><span><b>Listes de choix</b><small>Engins, filmeuses, imprimantes, niveaux, raisons…</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('garesDispo')"><span class="cfg-bloc-ico c-mod">🅿️</span><span><b>Plan des gares</b><small>Rangées, portes rouges, chambres, cases, saturation</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('gares')"><span class="cfg-bloc-ico c-gare">🅿️</span><span><b>Capacités des gares</b><small>Places, caissons, motifs de blocage</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('contacts')"><span class="cfg-bloc-ico c-cont">📞</span><span><b>Contacts dépannage</b><small>Xerox, PC Mutual, CRF</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('modules')"><span class="cfg-bloc-ico c-mod">🧩</span><span><b>Modules du site</b><small>Choisir les tuiles affichées</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('regles')"><span class="cfg-bloc-ico c-regle">📐</span><span><b>Règles</b><small>Régler les délais et les alertes</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('listesChoix')"><span class="cfg-bloc-ico c-regle">🗂️</span><span><b>Listes de choix</b><small>Modifier les choix proposés</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('garesDispo')"><span class="cfg-bloc-ico c-mod">🅿️</span><span><b>Plan des gares</b><small>Dessiner le plan du quai</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('gares')"><span class="cfg-bloc-ico c-gare">🅿️</span><span><b>Capacités des gares</b><small>Régler la place de chaque gare</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('contacts')"><span class="cfg-bloc-ico c-cont">📞</span><span><b>Contacts dépannage</b><small>Qui appeler en cas de panne</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('fichiers')"><span class="cfg-bloc-ico c-fich">📂</span><span><b>Fichiers des briefs</b><small>Chemins des fichiers Excel lus pour les indicateurs</small></span></button>
                     </div>
                     </div>
                     <div class="cfg-cat" data-cat="mails" style="display:none;">
                     <div class="cfg-blocs">
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('forms')"><span class="cfg-bloc-ico c-fp">🛠️</span><span><b>Formulaires</b><small>Modifier ceux de l'appli, créer formulaires, tableaux et calques</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('forms')"><span class="cfg-bloc-ico c-fp">🛠️</span><span><b>Formulaires</b><small>Modifier ou créer un formulaire</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('mails')"><span class="cfg-bloc-ico c-mail">✉️</span><span><b>Destinataires des mails</b><small>Qui reçoit quel mail</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('envoi')"><span class="cfg-bloc-ico c-envoi">📨</span><span><b>Envoi des mails</b><small>Compte d'envoi et quota du site</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('envoi')"><span class="cfg-bloc-ico c-envoi">📨</span><span><b>Envoi des mails</b><small>Vérifier le compte d'envoi</small></span></button>
                     </div>
                     </div>
                     <div class="cfg-cat" data-cat="acces" style="display:none;">
                     <div class="cfg-blocs">
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('util')"><span class="cfg-bloc-ico c-util">👥</span><span><b>Utilisateurs</b><small>Encadrement, agents d'expédition, opérateurs borne</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('util')"><span class="cfg-bloc-ico c-util">👥</span><span><b>Utilisateurs</b><small>Gérer les personnes et leurs accès</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('mdp')"><span class="cfg-bloc-ico c-mdp">🔑</span><span><b>Gestion des mots de passe</b><small>Changer un mot de passe ou un code PIN</small></span></button>
                         <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('droits')"><span class="cfg-bloc-ico c-mdp">🛡️</span><span><b>Droits des codes</b><small>Ce que chaque code permet de faire</small></span></button>
                     </div>
                     </div>
                     <div class="cfg-cat" data-cat="materiel" style="display:none;">
                     <div class="cfg-blocs">
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('entretien')"><span class="cfg-bloc-ico c-util">🧹</span><span><b>Entretien</b><small>Tâches des agents, fréquences, rappels de pause</small></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('casiers')"><span class="cfg-bloc-ico c-cont">🎧</span><span><b>Casiers casques</b><small>Armoires, équipes, nombre de casiers, demandes</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('entretien')"><span class="cfg-bloc-ico c-util">🧹</span><span><b>Entretien</b><small>Organiser les tâches des agents</small></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('casiers')"><span class="cfg-bloc-ico c-cont">🎧</span><span><b>Casiers casques</b><small>Organiser les armoires</small></span></button>
                     </div>
                     </div>
                     <div class="cfg-cat" data-cat="suivi" style="display:none;">
                     <div class="cfg-blocs">
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('sante')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Santé de l'appli</b><small>Stockage, mails, archivage, maintenance</small></span><span class="cfg-badge" id="cfgBadgeSante"></span></button>
-                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('journal')"><span class="cfg-bloc-ico c-jour">📋</span><span><b>Journal des modifications</b><small>Date et détail de chaque changement</small></span><span class="cfg-badge" id="cfgBadgeJournal"></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('sante')"><span class="cfg-bloc-ico c-sante">🩺</span><span><b>Santé de l'appli</b><small>Contrôler l'état de l'appli</small></span><span class="cfg-badge" id="cfgBadgeSante"></span></button>
+                        <button type="button" class="cfg-bloc" onclick="cfgOuvrirVue('journal')"><span class="cfg-bloc-ico c-jour">📋</span><span><b>Journal des modifications</b><small>Retrouver un changement passé</small></span><span class="cfg-badge" id="cfgBadgeJournal"></span></button>
                     </div>
                     </div>
                     <button class="btn-reset cfg-quitter" onclick="cfgVerrouiller()">🔒 Quitter la configuration</button>
@@ -6520,23 +6520,23 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
             <div class="menu-grid">
                 <div class="menu-card" onclick="qhseOuvrirForm('qualite')">
                     <div class="menu-card-icon">✅</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Qualité</div><div class="menu-card-description">Anomalie ou recommandation qualité</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Qualité</div><div class="menu-card-description">Signaler une anomalie qualité</div></div>
                 </div>
                 <div class="menu-card" onclick="qhseOuvrirForm('hygiene')">
                     <div class="menu-card-icon">🧼</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Hygiène</div><div class="menu-card-description">Anomalie ou recommandation hygiène</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Hygiène</div><div class="menu-card-description">Signaler une anomalie d'hygiène</div></div>
                 </div>
                 <div class="menu-card" onclick="qhseOuvrirForm('securite')">
                     <div class="menu-card-icon">⛑️</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Sécurité</div><div class="menu-card-description">Anomalie ou recommandation sécurité</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Sécurité</div><div class="menu-card-description">Signaler une anomalie de sécurité</div></div>
                 </div>
                 <div class="menu-card" onclick="qhseOuvrirForm('environnement')">
                     <div class="menu-card-icon">🌱</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Environnement</div><div class="menu-card-description">Anomalie ou recommandation environnement</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Environnement</div><div class="menu-card-description">Signaler une anomalie environnementale</div></div>
                 </div>
                 <div class="menu-card" onclick="showForm('formQhseSuivi')">
                     <div class="menu-card-icon">📋</div>
-                    <div class="menu-card-text"><div class="menu-card-title">Suivi QHSE</div><div class="menu-card-description">Toutes les remontées et les réponses du QHSE</div></div>
+                    <div class="menu-card-text"><div class="menu-card-title">Suivi QHSE</div><div class="menu-card-description">Suivre les remontées et leurs réponses</div></div>
                 </div>
             </div>
         </div>
@@ -6607,35 +6607,35 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">📦</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Suivi des demandes</div>
-                        <div class="menu-card-description">EPI et vêtements demandés (borne et appli) : préparer, remettre, commenter</div>
+                        <div class="menu-card-description">Traiter les demandes du personnel</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formVetEpi')">
                     <div class="menu-card-icon">🥾</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">EPI</div>
-                        <div class="menu-card-description">Demander des bottes, gants, sous-gants, bonnet…</div>
+                        <div class="menu-card-description">Demander un équipement de protection</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formVetRep')">
                     <div class="menu-card-icon">🧥</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Vêtements</div>
-                        <div class="menu-card-description">Demander une réparation ou un changement de veste ou de cotte</div>
+                        <div class="menu-card-description">Faire réparer ou changer un vêtement</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formRefEpi')">
                     <div class="menu-card-icon">🗂️</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Références EPI</div>
-                        <div class="menu-card-description">Ajouter ou retirer des articles, modèles et tailles (mot de passe admin)</div>
+                        <div class="menu-card-description">Gérer les articles proposés</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formInvEpi')">
                     <div class="menu-card-icon">📋</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Inventaire EPI</div>
-                        <div class="menu-card-description">Consulter le stock (libre) · compter, entrées de stock (code PIN)</div>
+                        <div class="menu-card-description">Consulter et compter le stock</div>
                     </div>
                 </div>
             </div>
@@ -6844,14 +6844,14 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">📅</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Planning pilotage</div>
-                        <div class="menu-card-description">Dossiers export : extraction, fin de prépa, chargement, palettes et colis</div>
+                        <div class="menu-card-description">Suivre l'avancement des dossiers export</div>
                     </div>
                 </div>
                 <div class="menu-card" onclick="showForm('formExports')">
                     <div class="menu-card-icon">🚚</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Voyages transport</div>
-                        <div class="menu-card-description">Camions Le Havre et Rungis</div>
+                        <div class="menu-card-description">Organiser les camions export</div>
                     </div>
                 </div>
             </div>
@@ -6866,7 +6866,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                     <div class="menu-card-icon">🩹</div>
                     <div class="menu-card-text">
                         <div class="menu-card-title">Accidents du travail</div>
-                        <div class="menu-card-description">Déclarer un AT, registre, compteur de jours sans AT (mot de passe RH)</div>
+                        <div class="menu-card-description">Déclarer et suivre les accidents</div>
                     </div>
                 </div>
             </div>
@@ -9377,8 +9377,8 @@ async function updateAllBadges() {
     dbBadge('dbBadgeTech', parBloc.tech, ' en attente');
     dbBadge('dbBadgeLocaux', parBloc.locaux, ' en attente');
     dbTxt('dbLocauxDesc', doublons
-        ? '🔁 ' + doublons + ' doublon' + (doublons > 1 ? 's' : '') + ' à vérifier · salle de pause, chambre, toilettes, vestiaires'
-        : 'Gestion des locaux');
+        ? '🔁 ' + doublons + ' doublon' + (doublons > 1 ? 's' : '') + ' à vérifier'
+        : 'Signaler un problème dans les locaux');
     dbTxt('dbRemTotal', pending.length);
     dbTxt('dbRemLocaux', parBloc.locaux);
     dbTxt('dbRemTech', parBloc.tech);
