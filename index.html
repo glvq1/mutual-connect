@@ -93,7 +93,7 @@ addEventListener('message', function (e) { if (window.mcsFile) window.mcsFile.pu
     // [CHARGEMENT] synthèses de chargement : lecture / écriture directes (import, bilan mail et trame suivi : Apps Script)
     chargement: { chgLire: 'chg_lire', chgMaj: 'chg_maj', chgSemaine: 'chg_semaine', chgGroupages: 'chg_groupages', chgMajGares: 'chg_maj_gares', chgHorsPlan: 'chg_hors_plan', chgCreerExport: 'chg_creer_export', chgRestesHistorique: 'chg_restes_historique' },
     // [EXPORTS] lecture directe ; import, saisie et tournées : Apps Script (mot de passe Transport, mail + notification)
-    exports: { expLire: 'exp_lire', expHistorique: 'exp_historique', expGares: 'exp_gares', expPlanning: 'exp_planning' },
+    exports: { expLire: 'exp_lire', expHistorique: 'exp_historique', expGares: 'exp_gares', expPlanning: 'exp_planning', expPlanningReste: 'exp_planning_reste' },
     // [INDICATEURS] chiffres des briefs lus dans les fichiers Excel par le navigateur du poste
     indicateurs: { indLire: 'ind_lire', indEnregistrer: 'ind_enregistrer', indEnregistrerLot: 'ind_enregistrer_lot', briefLire: 'brief_lire', briefSaisir: 'brief_saisir' }
   };
@@ -4369,7 +4369,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.21</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.22</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -22208,7 +22208,7 @@ const EXP_XLS = (() => {
     // DATE DE CHARGEMENT, DATE DE PLAN et VOYAGE valent pour tout le camion : une cellule fusionnée, comme un bloc du fichier.
     function ligneEd(l, i, n, v) {
         const fus = i === 0 ? ' rowspan="' + n + '"' : null;
-        return '<tr data-cle="' + esc(l.cle || '') + '">'
+        return '<tr data-cle="' + esc(l.cle || '') + '"' + (l.planClient ? ' data-plan="' + esc(l.planClient) + '"' : '') + '>'
             + '<td class="exp-cli"><input data-f="client" value="' + esc(l.client || '') + '" style="width:150px"></td>'
             + '<td class="exp-cli"><input data-f="code" value="' + esc(l.code || '') + '" style="width:80px"></td>'
             + '<td class="exp-cli"><input data-f="commande" value="' + esc(l.commande || '') + '" style="width:150px"></td>'
@@ -22238,6 +22238,7 @@ const EXP_XLS = (() => {
         if (!$('#expEdVoy')) delete v.voyage; // voyage existant : n° non modifiable
         const lignes = Array.from(document.querySelectorAll('#expEdLignes tr[data-cle]')).map(tr => {
             const o = { cle: tr.dataset.cle }, q = f => tr.querySelector('[data-f="' + f + '"]');
+            if (tr.dataset.plan) o.planClient = tr.dataset.plan;   // [NON TRAITÉ] client du planning repris : lien gardé à l'enregistrement
             ['client', 'code', 'commande', 'palettes', 'transitaire', 'traction', 'observation', 'tournee', 'heureDep', 'ordre'].forEach(f => o[f] = q(f).value.trim());
             o.rdv = q('rdv').checked; o.saisieStw = q('saisieStw').checked;
             ['livInit', 'jourLiv'].forEach(f => {
@@ -22296,6 +22297,17 @@ const EXP_XLS = (() => {
         dch.onchange = () => { if (!dpl.value || dpl.dataset.suit !== 'non') dpl.value = dch.value; };
         dpl.onchange = () => { dpl.dataset.suit = dpl.value && dpl.value !== dch.value ? 'non' : ''; };
         if (tete.datePlan && tete.datePlan !== tete.date) dpl.dataset.suit = 'non';
+        // [DÉPART +1 H] (Gaël 23/12/2026) nouveau voyage : départ = heure de chargement + 1 h, sauf heure changée à la main
+        if (tete.cree) {
+            const hch = $('#expEdHeure'), plus1 = h => /^\d{2}:\d{2}$/.test(h) ? p2((Number(h.slice(0, 2)) + 1) % 24) + h.slice(2) : '';
+            let avant = hch.value;
+            const departs = () => {
+                tab.querySelectorAll('[data-f="heureDep"]').forEach(i => { if (!i.value || i.value === plus1(avant)) i.value = plus1(hch.value); });
+                avant = hch.value;
+            };
+            hch.onchange = departs;
+            departs();
+        }
         total();
     }
     function enregistrer(v, cree) {
@@ -22820,7 +22832,8 @@ const EXP_XLS = (() => {
     $('#expPlanPrec').onclick = () => { P.mois = moisPlus(P.mois, -1); P.edition = null; planCharger(false); };
     $('#expPlanSuiv').onclick = () => { P.mois = moisPlus(P.mois, 1); P.edition = null; planCharger(false); };
 
-    // ---------- côté transport : reprendre les clients d'un dossier du planning dans la grille du voyage ----------
+    // ---------- côté transport : reprendre les clients du planning dans la grille du voyage ----------
+    // [NON TRAITÉ] (Gaël 23/12/2026) tous les clients du planning sans voyage (exp_planning_reste), plus seulement ceux autour de la date
     function reprendrePlanning(tete) {
         const dch = ($('#expEdDate') && $('#expEdDate').value) || tete.date || jour;
         showLoading();
@@ -22828,31 +22841,49 @@ const EXP_XLS = (() => {
             .withSuccessHandler(r => {
                 hideLoading();
                 if (!r || !r.success) { err((r && r.error) || 'Lecture du planning impossible.'); return; }
-                const deja = new Set(lireGrille().lignes.map(l => l.code).filter(Boolean));
-                const props = [];
-                (r.dossiers || []).forEach(d => d.clients.forEach(c => { if (!(c.transport || []).length && !deja.has(c.nClient)) props.push({ d, c }); }));
-                const zone = $('#expEdPlanning');
-                if (!props.length) { zone.innerHTML = '<p class="note" style="margin-top:8px">Aucun client du planning à reprendre autour du ' + esc(fr(dch)) + '.</p>'; return; }
-                zone.innerHTML = '<div class="carte" style="margin-top:10px;background:#eeecfb"><b>📅 Planning pilotage : chargements prévus autour du ' + esc(fr(dch)) + '</b>'
-                    + '<div class="tab"><table class="mini"><tr><th></th><th>Chargement prévu</th><th>Client</th><th>N° client → code client</th><th>Tournée</th><th>Palettes</th><th>Colis</th></tr>'
-                    + props.map((x, i) => '<tr><td><input type="checkbox" data-pi="' + i + '"' + (String(x.d.dateChg) === dch ? ' checked' : '') + '></td><td>' + esc(fr(String(x.d.dateChg)))
-                        + '</td><td>' + esc(x.c.client) + '</td><td>' + esc(x.c.nClient) + '</td><td>' + esc(x.c.tournee || '') + '</td><td>' + palCl(x.c) + '</td><td>' + colisCl(x.c) + '</td></tr>').join('')
+                const pris = new Set(lireGrille().lignes.map(l => String(l.planClient || '')).filter(Boolean));
+                const auj = isoDe(new Date()), zone = $('#expEdPlanning');
+                const date = c => c.dateChg ? String(c.dateChg) : '';
+                // chargement passé : pas proposé (Gaël 23/12), sauf le jour du voyage saisi
+                const props = (r.clients || []).filter(c => !pris.has(String(c.id)) && (!date(c) || date(c) >= auj || date(c) === dch));
+                if (!props.length) { zone.innerHTML = '<p class="note" style="margin-top:8px">Aucun client à reprendre dans le planning.</p>'; return; }
+                // le jour du voyage d'abord, puis à venir et sans date
+                const groupes = [
+                    ['Chargement du ' + fr(dch), props.filter(c => date(c) === dch)],
+                    ['À venir', props.filter(c => date(c) && date(c) !== dch)],
+                    ['Sans date de chargement', props.filter(c => !date(c))]
+                ].filter(g => g[1].length);
+                const ligne = c => '<tr data-pl="' + esc((c.client + ' ' + c.nClient + ' ' + (c.tournee || '')).toLowerCase()) + '"><td><input type="checkbox" data-pi="' + esc(c.id) + '"' + (date(c) === dch ? ' checked' : '') + '></td><td>'
+                    + esc(date(c) ? fr(date(c)) : 'À fixer') + '</td><td>' + esc(c.client) + '</td><td>' + esc(c.nClient) + '</td><td>' + esc(c.tournee || '') + '</td><td>' + palCl(c) + '</td><td>' + colisCl(c) + '</td></tr>';
+                zone.innerHTML = '<div class="carte" style="margin-top:10px;background:#eeecfb"><div class="barre" style="margin:0 0 8px"><b>📅 Planning non traité : ' + props.length + (props.length > 1 ? ' clients' : ' client') + '</b><span style="flex:1"></span>'
+                    + '<input type="search" id="expEdPlanCherche" placeholder="Rechercher un client" aria-label="Rechercher un client" style="width:260px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:inherit;font:inherit;padding:6px 12px"></div>'
+                    + '<div class="tab" style="max-height:420px;overflow:auto"><table class="mini"><tr><th></th><th>Chargement prévu</th><th>Client</th><th>N° client</th><th>Tournée</th><th>Palettes</th><th>Colis</th></tr>'
+                    + groupes.map((g, i) => '<tr data-pg="' + i + '"><td colspan="7" style="text-align:left;background:#dcd8f5"><b>' + esc(g[0]) + ' · ' + g[1].length + '</b></td></tr>' + g[1].map(c => ligne(c).replace('<tr ', '<tr data-g="' + i + '" ')).join('')).join('')
                     + '</table></div><div class="barre" style="margin:8px 0 0"><span style="flex:1"></span><button type="button" class="btn s" id="expEdPlanFermer">Fermer</button>'
-                    + '<button type="button" class="btn p" id="expEdPlanAjout">Ajouter les clients cochés</button></div></div>';
+                    + '<button type="button" class="btn p" id="expEdPlanAjout"></button></div></div>';
+                const coches = () => Array.from(zone.querySelectorAll('[data-pi]:checked'));
+                const compter = () => { const n = coches().length; $('#expEdPlanAjout').textContent = 'Ajouter les clients cochés' + (n ? ' · ' + n : ''); };
+                compter();
+                zone.querySelectorAll('[data-pi]').forEach(i => { i.onchange = compter; });
+                $('#expEdPlanCherche').oninput = () => {
+                    const q = $('#expEdPlanCherche').value.trim().toLowerCase();
+                    zone.querySelectorAll('[data-pl]').forEach(t => { t.hidden = !!q && !t.dataset.pl.includes(q); });
+                    zone.querySelectorAll('[data-pg]').forEach(t => { t.hidden = !zone.querySelector('[data-g="' + t.dataset.pg + '"]:not([hidden])'); });
+                };
                 $('#expEdPlanFermer').onclick = () => { zone.innerHTML = ''; };
                 $('#expEdPlanAjout').onclick = () => {
-                    const pris = Array.from(zone.querySelectorAll('[data-pi]:checked')).map(i => props[Number(i.dataset.pi)]);
-                    if (!pris.length) { err('Cochez au moins un client.'); return; }
+                    const ids = new Set(coches().map(i => i.dataset.pi)), choix = props.filter(c => ids.has(String(c.id)));
+                    if (!choix.length) { err('Cochez au moins un client.'); return; }
                     const g = lireGrille();
                     const lignes = g.lignes.filter(l => l.client || l.code || l.palettes);
-                    pris.forEach(x => lignes.push({ client: x.c.client, code: x.c.nClient, palettes: palCl(x.c), tournee: x.c.tournee || '' }));
+                    choix.forEach(c => lignes.push({ client: c.client, code: c.nClient, palettes: palCl(c), tournee: c.tournee || '', planClient: String(c.id) }));
                     dessinerGrille(Object.assign(tete, g.v), lignes);
                     zone.innerHTML = '';
-                    ok(pris.length + ' client(s) repris du planning : complétez heure de départ et ordre.');
+                    ok(choix.length + ' client(s) repris du planning : ' + (tete.cree ? 'complétez l\'ordre.' : 'complétez heure de départ et ordre.'));
                 };
             })
             .withFailureHandler(e => { hideLoading(); err('Lecture du planning impossible : ' + e.message); })
-            .expPlanning(isoPlus(dch, -3), isoPlus(dch, 3), 'chargement');
+            .expPlanningReste();
     }
 
     // ---------- export Excel du planning : TABLEAU (même trame que le fichier), Facturation, Cross dock ----------
