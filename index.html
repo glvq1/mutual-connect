@@ -3658,6 +3658,9 @@ html.mc-sombre .rem-filtre button { background: #26231f; }
 .ga-grp-chip.on.g7 { background: #555; border-color: #555; color: #fff; }
 .ga-grp-o input { width: 72px; min-height: 44px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 17px; font-weight: 800; text-align: center; }
 .ga-grp-l .ga-chips { margin-top: 6px; }
+.ga-gerb-nb { display: inline-block; min-width: 24px; margin-left: 8px; padding: 1px 7px; border-radius: 999px; background: var(--secondary); color: #fff; font-size: 14px; line-height: 20px; text-align: center; } /* [GERBÉES] nombre sur le bouton */
+.ga-plein .ga-barre #gaBtnGerb { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.ga-plein .ga-gerb-nb { margin-left: 5px; padding: 1px 5px; min-width: 20px; }
 #gaBtnGrp.on { background: var(--secondary); border-color: var(--secondary); color: #fff; }
 .ga-bloc td.t-coupe { border-top: 3px solid #000; }
 .ga-extra input.ga-autre-t { width: 120px; min-height: 48px; font-size: 18px; border: 2px solid #ddd; border-radius: 8px; padding: 0 8px; font-family: inherit; }
@@ -4369,7 +4372,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.22</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.7.23</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -4541,6 +4544,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
                 <button class="ga-btn ga-btn-s ga-btn-sm" id="gaBtnPlein" onclick="gaBasculerPlein()" style="display:none">⛶ Plein écran</button>
                 <button class="ga-btn ga-btn-s ga-btn-sm ga-btn-theme" id="gaBtnTheme" onclick="gaBasculerPapier()">📄 Plan papier</button>
                 <button class="ga-btn ga-btn-s ga-btn-sm" id="gaBtnGrp" onclick="gaGrpBasculer()" title="Afficher ou cacher les ordres de chargement sur les gares">🏷️ Ordres</button>
+                <button class="ga-btn ga-btn-s ga-btn-sm" id="gaBtnGerb" onclick="gaOuvrirGerbees()">📦 Tournées gerbées<b class="ga-gerb-nb" id="gaGerbNb">–</b></button>
                 <button type="button" class="btn-xls sm" onclick="gaExporterExcel()"><span class="ic-xls" aria-hidden="true"></span>Exporter</button>
                 <span class="ga-aide-trace">🖐️ Glisser dans tous les sens pour se déplacer · ✏️ appui long sur les cases puis glisser vers le bas pour tracer · toucher le n° de gare pour saisir</span>
                 <span class="ga-maj" id="gaMaj"></span>
@@ -5551,7 +5555,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
 
         <!-- ===== FORM 1 : TOURNÉES GERBÉES ===== -->
         <div id="form1" class="form-section">
-            <button class="back-button" onclick="backToMenu()">← Retour au menu</button>
+            <button class="back-button" id="tgRetourBtn" onclick="tgRetour_()">← Retour au menu</button>
             <div class="form-header"><div class="form-icon">📦</div><div class="form-title">Tournées gerbées</div></div>
 <div class="info-box">
                 <div class="info-box-title">ℹ️ Information</div>
@@ -7063,6 +7067,7 @@ function mcFonctionMasquee(id) { return MC_MASQUES.fonctions.indexOf(id) !== -1;
             if (el.classList.contains('db-mod') || el.classList.contains('menu-card')) el.remove();
         });
     });
+    if (mcFormMasque('form1')) { const b = document.getElementById('gaBtnGerb'); if (b) b.remove(); } // [GERBÉES]
     if (mcFonctionMasquee('ordresChargement')) { const b = document.getElementById('gaBtnGrp'); if (b) b.remove(); }
     MC_MASQUES.config.forEach(v => {
         document.querySelectorAll('[onclick="cfgOuvrirVue(\'' + v + '\')"]').forEach(el => el.remove());
@@ -8597,6 +8602,7 @@ function tgQuaiNormal(q) {
 // ===== [GERBÉES] tournées gerbées vues depuis les synthèses, le plan des gares et les exports =====
 // tgDonnees = { tournée: [{ txt: 'Allée 12 · niv. 10 · Pair', court: 'A12 · 10', s: '5' }] }, relu à chaque chargement de ces écrans
 let tgDonnees = {};
+let tgLu = false; // au moins une lecture réussie (sinon le nombre affiché reste « – », jamais un faux zéro)
 function tgCharger() {
     return new Promise(resolve => {
         if (typeof google === 'undefined' || !google.script || !google.script.run) { resolve(tgDonnees); return; }
@@ -8616,6 +8622,7 @@ function tgCharger() {
                     ajouter('Caisse quai ' + q.quai, 'Quai ' + q.quai, q.tourneeMise, q.nombreSupports);
                 });
                 tgDonnees = m;
+                tgLu = true;
                 resolve(m);
             })
             .withFailureHandler(() => resolve(tgDonnees)) // module absent / hors ligne : on garde la dernière lecture
@@ -8629,6 +8636,26 @@ function tgChips(tournees) {
     return tgDe(tournees).map(x => '<span class="gare-chip gerb" title="Tournée gerbée : ' + tgEsc(x.txt) + (x.s ? ' · ' + tgEsc(x.s) + ' supports' : '') + '">📦 '
         + tgEsc(x.court) + (x.s ? ' <small>' + tgEsc(x.s) + '</small>' : '') + '</span>').join('');
 }
+
+// Bouton « Tournées gerbées » du plan des gares : nombre de tournées différentes (allées + caisses à quai)
+let tgDepuisGares = false; // écran ouvert depuis le plan des gares : le bouton retour y ramène
+function gaMajGerbees() {
+    const e = document.getElementById('gaGerbNb');
+    if (e) e.textContent = tgLu ? Object.keys(tgDonnees).length : '–';
+}
+function gaOuvrirGerbees() {
+    cache.tournees = null; // tableau relu : même contenu que le nombre affiché sur le plan
+    tgDepuisGares = true;
+    showForm('form1');
+}
+function tgSortie_(formId) {
+    if (formId !== 'form1') tgDepuisGares = false;
+    const b = document.getElementById('tgRetourBtn');
+    if (!b) return;
+    if (!b.dataset.menu) b.dataset.menu = b.textContent; // libellé normal (« ← Exploitation »)
+    b.textContent = tgDepuisGares ? '← Plan des gares' : b.dataset.menu;
+}
+function tgRetour_() { if (tgDepuisGares) showForm('formGares'); else backToMenu(); }
 
 async function saveTourneesData() {
     if (refuserSiNonLu_('form1')) return;
@@ -11381,6 +11408,7 @@ document.addEventListener('keydown', e => {
 function showBloc(blocId) {
     blocCourant = blocId;
     entInvSortie_(''); // [ENTRETIEN INVENTAIRE]
+    tgSortie_(''); // [GERBÉES]
     if (MC_BLOC_ECRAN_PASTILLE[blocId]) { mcMarquerVu(MC_BLOC_ECRAN_PASTILLE[blocId]); mcRendrePastilles(); } // [PASTILLES]
     hideAllMenus();
     document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
@@ -11391,6 +11419,7 @@ function showBloc(blocId) {
 
 function backToAccueil() {
     entInvSortie_(''); // [ENTRETIEN INVENTAIRE]
+    tgSortie_(''); // [GERBÉES]
     document.querySelectorAll('.sous-menu').forEach(m => m.classList.remove('active'));
     document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
     document.getElementById('menuPrincipal').style.display = 'block';
@@ -11429,6 +11458,7 @@ function showForm(formId) {
     if (formId === 'formInvEpi') invOuvrirEcran();
     if (formId === 'formInvEmb') iemOuvrir(); // [INVENTAIRE EMBALLAGES]
     entInvSortie_(formId); // [ENTRETIEN INVENTAIRE] bouton retour vers l'Entretien ou le menu
+    tgSortie_(formId); // [GERBÉES] bouton retour vers le plan des gares ou le menu
     if (formId === 'formBennes') bnnOuvrir();
     if (formId === 'formAt') atOuvrir();
     if (formId === 'formQhseSuivi') qhseOuvrirSuivi();
@@ -16173,7 +16203,8 @@ function gaExporterExcel() {
         const libresCh = gaChambres().map(c => { let n = 0; for (let g = c.de; g <= Math.min(c.a, gaMaxGare()); g++) if (!gaRef(g).indispo && !p.bloc[g] && !p.attr[g]) n++; return [c.nom, n]; });
         const synth = [['Taux de saturation', rep.total ? occ / rep.total : 0], ['Gares utilisables', rep.total], ['Gares occupées', occ],
             ['dont tournées export (76…)', rep.exp], ['dont autres tournées', rep.tou], ['dont FLUX', rep.flux], ['dont autres blocages', rep.bloc],
-            ['Gares libres', rep.libres], ['Supports placés', Object.keys(p.attr).reduce((x, g) => x + gaTotalGare(+g), 0)]];
+            ['Gares libres', rep.libres], ['Supports placés', Object.keys(p.attr).reduce((x, g) => x + gaTotalGare(+g), 0)]]
+            .concat(tgLu ? [['Tournées gerbées', Object.keys(tgDonnees).length]] : []);
         return {
             fichier: mcxNomFichier('Plan_des_gares', p.date), titre: 'Plan des gares', sousTitre: 'Plan du ' + mcxFr(p.date),
             feuilles: [
@@ -19027,6 +19058,7 @@ function gaRendu() {
     }).join('') : '<li class="ga-small">Aucune gare bloquée</li>';
 
     // compteurs
+    gaMajGerbees(); // [GERBÉES]
     const libres = (de, a) => { let n = 0; for (let g = de; g <= a; g++) if (!gaRef(g).indispo && !gaPlan.bloc[g] && !gaPlan.attr[g]) n++; return n; };
     document.getElementById('gaKCh').innerHTML = gaChambres().map(c => '<div class="ga-kpi"><b>' + libres(c.de, Math.min(c.a, gaMaxGare())) + '</b><span>Libres ' + gaEsc(c.nom.toLowerCase()) + '</span></div>').join(''); // [MULTI-SITE]
     document.getElementById('gaKAttr').textContent = Object.keys(gaPlan.attr).length;
