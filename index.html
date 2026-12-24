@@ -4404,7 +4404,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.15</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.16</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21158,7 +21158,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         + (n > 1 ? ' les ' + n + ' voyages sans tournée' : ' le voyage sans tournée') + '</button>' : '';
     const titreV = v => toutesT(v).length ? 'Tournée ' + nomT(v) : 'Sans tournée';
     function brancherParties(zone) { const b = zone.querySelector('[data-parties]'); if (b) b.onclick = () => { voirParties = !voirParties; rendreTout(); }; }
-    const statutTxt = v => ({ nc: 'Non chargé', plan: 'Planifié', arr: 'Chauffeur arrivé', dispo: 'Disponible', chg: 'En chargement', parti: 'Expédié' })[statut(v)];
+    const statutTxt = v => ({ nc: 'Non chargé', plan: 'Planifié', arr: 'Chauffeur arrivé', dispo: 'À quai', chg: 'En chargement', parti: 'Expédié' })[statut(v)];
     const statutHtml = v => '<span class="st st-' + statut(v) + '">' + statutTxt(v) + '</span>';
     const masqueFRC = x => { const d = String(x || '').replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; };
     const frcValide = x => /^(0[1-9]|1[0-2])\/\d{2}$/.test(x);
@@ -21250,8 +21250,10 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // ---------- BUREAU ----------
     function renderKpis() {
         const vs = S.ordre.map(k => S.voyages[k]); const c = k => vs.filter(v => statut(v) === k).length;
+        // [CONTRÔLE 10 %] décompte : contrôles encore à faire parmi les voyages ni expédiés ni non chargés (Gaël, 24/12/2026)
+        const restants = vs.filter(v => !v.valideLe && !v.nonCharge), controles = restants.filter(v => v.controle10).length;
         $('#chgKpis').innerHTML = [['Voyages', vs.length], ['Garés au plan des gares', vs.filter(v => garesDe(v).length || portesDe(v).length).length], ['Chauffeur arrivé', c('arr')],
-            ['Disponibles', c('dispo')], ['En chargement', c('chg')], ['Expédiés', c('parti')], ['Arrivées en retard', vs.filter(v => calc(v).retardCamion).length], ['Contrôle 10 %', vs.filter(v => v.controle10).length]]
+            ['À quai', c('dispo')], ['En chargement', c('chg')], ['Expédiés', c('parti')], ['Arrivées en retard', vs.filter(v => calc(v).retardCamion).length], ['Contrôles 10 %<br>voyages restants', controles + ' sur ' + restants.length]]
             .map(([l, n]) => '<div class="kpi"><b>' + n + '</b><span>' + l + '</span></div>').join('');
     }
     function renderTable() {
@@ -21296,7 +21298,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + champ('plomb', 'Plomb', s.plomb).replace('class="champ"', 'class="champ large"') + champ('affrete', 'Transporteur affrété', s.affrete)
             + '</div>'
             + (frcExpire(s.frc) ? '<div class="alerte r">⛔ FRC expiré (' + esc(s.frc) + ') : camion non conforme.</div>' : '')
-            + '<p class="note">Contrôle 10 % : <b>' + (v.controle10 ? 'OUI (tiré au sort)' : 'non') + '</b>. Le voyage devient <b>Disponible</b> pour les agents dès que l\'heure d\'arrivée et le quai sont saisis et que le nb de supports est connu (plan des gares ou saisie).</p>'
+            + '<p class="note">Contrôle 10 % : <b>' + (v.controle10 ? 'OUI (tiré au sort)' : 'non') + '</b>. Le voyage passe <b>À quai</b> pour les agents dès que l\'heure d\'arrivée et le quai sont saisis et que le nb de supports est connu (plan des gares ou saisie).</p>'
             + (v.horsPlan ? horsPlanHtml(v, verrou) : '')
             + '<h2 style="margin-top:12px">Ordre de chargement (' + v.plan.lignes.length + ' magasins)</h2>'
             + '<div class="legende">' + legende(v) + '<span class="note">Gares à noter par magasin (vide par défaut). En grisé : gares de la tournée au plan des gares, à titre indicatif.</span></div>'
@@ -21939,8 +21941,8 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const B = $('#chgTBody');
         B.innerHTML = choixJourneeHtml() + (!S.ordre.length ? '<p class="alerte a">' + (S.tous.length ? 'Aucun voyage avec tournée.' : 'Aucun plan reçu pour cette journée.') + '</p>' :
             (moi.length ? '<h2>Chargements en cours (' + moi.length + ')</h2><div class="tuiles">' + moi.map(v => tuile(v, 'moi')).join('') + '</div><br>' : '')
-            + '<h2>Disponibles (' + dispo.length + ')</h2>' + (dispo.length ? '<div class="tuiles">' + dispo.map(v => tuile(v, 'dispo')).join('') + '</div>' : '<p class="note">Aucun. Le bureau saisit l\'heure d\'arrivée du chauffeur et le quai, le nb de supports vient du plan des gares.</p>')
-            + '<br><h2>Pas encore disponibles (' + autres.length + ')</h2><div class="tuiles">' + autres.slice(0, 60).map(v => tuile(v, 'off')).join('') + '</div>'
+            + '<h2>À quai (' + dispo.length + ')</h2>' + (dispo.length ? '<div class="tuiles">' + dispo.map(v => tuile(v, 'dispo')).join('') + '</div>' : '<p class="note">Aucun. Le bureau saisit l\'heure d\'arrivée du chauffeur et le quai, le nb de supports vient du plan des gares.</p>')
+            + '<br><h2>En attente (' + autres.length + ')</h2><div class="tuiles">' + autres.slice(0, 60).map(v => tuile(v, 'off')).join('') + '</div>'
             + (partis.length ? '<br><h2>Voyages validés (' + partis.length + ')</h2><div class="tuiles">' + partis.map(v => '<button type="button" class="tuile" data-voir="' + v.voyage + '"><b class="n">Tournée ' + esc(nomT(v)) + '</b><span class="st st-parti">Expédié ' + esc((v.agentData || {}).depart || '') + '</span>' + (v.agent ? '<span>' + esc(v.agent) + '</span>' : '') + '<span>Revoir / réimprimer la synthèse</span></button>').join('') + '</div>' : ''));
         B.querySelectorAll('[data-jour]').forEach(b => b.onclick = () => choisirJournee(b.dataset.jour));
         if ($('#chgAJour')) $('#chgAJour').onchange = e => choisirJournee(e.target.value);
