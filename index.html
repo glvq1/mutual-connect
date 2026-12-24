@@ -4381,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.3</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.4</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21310,14 +21310,20 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         };
     }
 
-    // [SYNTHÈSE MANUELLE] création d'une synthèse sans plan de chargement (n° de tournée + journée),
-    // même mécanisme que les synthèses hors plan du plan des gares ; le reste se complète dans le panneau
-    function creerManuelle() {
-        selV = null; renderTable();
+    // Journées proposées : aujourd'hui, demain, et les autres journées connues (la plus récente d'abord)
+    function joursProposes() {
         const p2 = n => String(n).padStart(2, '0'), d0 = new Date();
         const iso = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
         const auj = iso(d0), dem = iso(new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1));
         const autres = [...new Set([S.journee].concat(S.journees || []).filter(Boolean).map(String))].filter(j => j !== auj && j !== dem).sort().reverse();
+        return { auj, dem, autres };
+    }
+
+    // [SYNTHÈSE MANUELLE] création d'une synthèse sans plan de chargement (n° de tournée + journée),
+    // même mécanisme que les synthèses hors plan du plan des gares ; le reste se complète dans le panneau
+    function creerManuelle() {
+        selV = null; renderTable();
+        const { auj, dem, autres } = joursProposes();
         let jour = ''; // à choisir : une synthèse du lendemain datée du jour par défaut passait inaperçue
         const p = $('#chgPanneau');
         p.innerHTML = '<h2 style="margin-top:0">Créer une synthèse</h2>'
@@ -21578,21 +21584,36 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const raison = v.nonCharge ? 'Non chargé : ' + esc(v.nonCharge.raison || '') : v.agent ? 'Pris par ' + esc(v.agent) : !s.arrivee ? 'En attente arrivée chauffeur' : !s.quai ? 'Quai à attribuer au bureau' : 'Nb de supports à saisir au bureau';
         return '<div class="tuile off">' + info + '<span class="st st-plan">' + raison + '</span></div>';
     }
+    // [JOURNÉE AGENT] journée affichée dans la saisie, même choix que « Créer une synthèse » (Gaël, 24/12/2026)
+    function choixJourneeHtml() {
+        const { auj, dem, autres } = joursProposes(), j = String(S.journee || ''), autre = autres.includes(j);
+        const bouton = (val, texte, actif) => '<button type="button" data-jour="' + esc(val) + '" aria-pressed="' + actif + '">' + texte + '</button>';
+        return '<div class="champ" style="margin-bottom:16px"><label>Journée</label><div class="choix">'
+            + bouton(auj, 'Aujourd\'hui ' + dateFr(auj).slice(0, 5), j === auj) + bouton(dem, 'Demain ' + dateFr(dem).slice(0, 5), j === dem)
+            + (autres.length ? bouton(autre ? j : autres[0], 'Autre', autre) : '') + '</div>'
+            + (autre ? '<select id="chgAJour" style="margin-top:8px">' + autres.map(x => '<option value="' + esc(x) + '"' + (x === j ? ' selected' : '') + '>' + dateFr(x) + '</option>').join('') + '</select>' : '') + '</div>';
+    }
+    function choisirJournee(j) {
+        if (chargement) { setTimeout(() => choisirJournee(j), 200); return; } // relecture en cours : ne pas perdre l'appui
+        vueJour = j; chgCharger(false);
+    }
     function renderListe() {
         const vs = S.ordre.map(k => S.voyages[k]).filter(v => !v.valideLe);
         const moi = vs.filter(v => moiAgent(v.agent)), dispo = vs.filter(v => statut(v) === 'dispo'), autres = vs.filter(v => !moi.includes(v) && !dispo.includes(v));
         const partis = S.ordre.map(k => S.voyages[k]).filter(v => v.valideLe && moiAgent(v.agent));
         const B = $('#chgTBody');
-        B.innerHTML = !S.ordre.length ? '<p class="alerte a">' + (S.tous.length ? 'Aucun voyage avec tournée.' : 'Aucun plan reçu pour l\'instant.') + '</p>' :
+        B.innerHTML = choixJourneeHtml() + (!S.ordre.length ? '<p class="alerte a">' + (S.tous.length ? 'Aucun voyage avec tournée.' : 'Aucun plan reçu pour cette journée.') + '</p>' :
             (moi.length ? '<h2>Mes chargements en cours</h2><div class="tuiles">' + moi.map(v => tuile(v, 'moi')).join('') + '</div><br>' : '')
             + '<h2>Disponibles (' + dispo.length + ')</h2>' + (dispo.length ? '<div class="tuiles">' + dispo.map(v => tuile(v, 'dispo')).join('') + '</div>' : '<p class="note">Aucun. Le bureau saisit l\'heure d\'arrivée du chauffeur et le quai, le nb de supports vient du plan des gares.</p>')
             + '<br><h2>Pas encore disponibles (' + autres.length + ')</h2><div class="tuiles">' + autres.slice(0, 60).map(v => tuile(v, 'off')).join('') + '</div>'
-            + (partis.length ? '<br><h2>Mes voyages validés</h2><div class="tuiles">' + partis.map(v => '<button type="button" class="tuile" data-voir="' + v.voyage + '"><b class="n">Tournée ' + esc(nomT(v)) + '</b><span class="st st-parti">Expédié ' + esc((v.agentData || {}).depart || '') + '</span><span>Revoir / réimprimer la synthèse</span></button>').join('') + '</div>' : '');
+            + (partis.length ? '<br><h2>Mes voyages validés</h2><div class="tuiles">' + partis.map(v => '<button type="button" class="tuile" data-voir="' + v.voyage + '"><b class="n">Tournée ' + esc(nomT(v)) + '</b><span class="st st-parti">Expédié ' + esc((v.agentData || {}).depart || '') + '</span><span>Revoir / réimprimer la synthèse</span></button>').join('') + '</div>' : ''));
+        B.querySelectorAll('[data-jour]').forEach(b => b.onclick = () => choisirJournee(b.dataset.jour));
+        if ($('#chgAJour')) $('#chgAJour').onchange = e => choisirJournee(e.target.value);
         B.querySelectorAll('[data-prend]').forEach(b => b.onclick = () => {
             const k = b.dataset.prend;
-            maj(k, 'prendre', { agent: T.agent }, nv => { T.voyage = nv.voyage; brouillon = JSON.parse(JSON.stringify(nv.agentData || {})); rendreTablette(); window.scrollTo(0, 0); });
+            maj(k, 'prendre', { agent: T.agent }, nv => { T.voyage = nv.voyage; vueJour = S.journee; brouillon = JSON.parse(JSON.stringify(nv.agentData || {})); rendreTablette(); window.scrollTo(0, 0); });
         });
-        B.querySelectorAll('[data-ouvre]').forEach(b => b.onclick = () => { T.voyage = b.dataset.ouvre; brouillon = JSON.parse(JSON.stringify(S.voyages[T.voyage].agentData || {})); rendreTablette(); window.scrollTo(0, 0); });
+        B.querySelectorAll('[data-ouvre]').forEach(b => b.onclick = () => { T.voyage = b.dataset.ouvre; vueJour = S.journee; /* le plan du lendemain peut arriver pendant la saisie */ brouillon = JSON.parse(JSON.stringify(S.voyages[T.voyage].agentData || {})); rendreTablette(); window.scrollTo(0, 0); });
         B.querySelectorAll('[data-voir]').forEach(b => b.onclick = () => ouvrirSynthese(S.voyages[b.dataset.voir]));
     }
     // Synthèse en cours : enregistrée 1 s après la dernière action (et en quittant l'écran)
