@@ -4048,6 +4048,7 @@ html.mc-sombre .sc .lien-gares{background:#2b1840;color:#d6c4f2}
 .sc .champ.large input{font-size:17px;letter-spacing:.5px}
 @media(max-width:900px){.sc .champs.c4{grid-template-columns:repeat(2,1fr)}}
 .sc .gare-chip.porte{border-color:#c0392b;color:#c0392b}
+.sc .gare-chip.vide{border-style:dashed;opacity:.65}
 .sc .gare-chip.gerb{border-color:#8c7a5a;color:#6b5a3e;background:#f3ede1;font-family:inherit;font-weight:700}
 .sc .gare-chip.gerb small{font-weight:600;opacity:.75}
 html.mc-sombre .sc .gare-chip.gerb{border-color:#b8a57a;color:#e0cfa6;background:#2f2a20}
@@ -4398,7 +4399,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.12</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.13</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21099,10 +21100,18 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // [HORS PLAN] synthèse créée depuis le plan des gares : clé provisoire HP… tant que le vrai n° de voyage n'est pas saisi
     const voyProv = v => /^HP/.test(v.voyage);
     const numV = v => voyProv(v) ? '' : v.voyage;
-    const garesDe = v => (v.fige && v.fige.gares) || toutesT(v).reduce((a, t) => a.concat(S.gares[t] || []), []);
-    const portesDe = v => toutesT(v).reduce((a, t) => a.concat(S.portes[t] || []), []);
+    // [VIDÉES] places vidées par l'exploitation avant la fin de la synthèse : gardées par la base (v.videes), sauf si la tournée y est de nouveau
+    const placesT = (v, plan, cle, k) => toutesT(v).reduce((a, t) => {
+        const occ = plan[t] || [], vid = ((((v.videes || {})[t] || {})[cle]) || []).filter(x => !occ.some(o => +o[k] === +x[k]));
+        return a.concat(occ, vid.map(x => ({ [k]: x[k], s: x.s, vide: true })));
+    }, []);
+    const garesDe = v => (v.fige && v.fige.gares) || placesT(v, S.gares, 'gares', 'g').sort((a, b) => a.g - b.g);
+    const portesDe = v => (v.fige && v.fige.portes) || placesT(v, S.portes, 'portes', 'p');
+    const occupees = v => toutesT(v).reduce((a, t) => a.concat((S.gares[t] || []).map(x => String(x.g)), (S.portes[t] || []).map(x => 'P' + x.p)), []);
+    const chipG = (x, porte) => '<span class="gare-chip' + (porte ? ' porte' : '') + (x.vide ? ' vide" title="Gare vidée' : '') + '">' + (porte ? 'P' + x.p : x.g) + '</span>';
+    const videesTxt = v => { if (v.valideLe) return ''; const n = garesDe(v).concat(portesDe(v)).filter(x => x.vide).length; return n ? ' · ' + (n > 1 ? n + ' vidées' : '1 vidée') : ''; };
     const garesTxt = v => garesDe(v).map(x => x.g).concat(portesDe(v).map(x => 'P' + x.p)).join(' · ');
-    const garesChips = v => garesDe(v).map(x => '<span class="gare-chip">' + x.g + '</span>').join('') + portesDe(v).map(x => '<span class="gare-chip porte">P' + x.p + '</span>').join('')
+    const garesChips = v => garesDe(v).map(x => chipG(x)).join('') + portesDe(v).map(x => chipG(x, true)).join('')
         + (v.valideLe ? '' : tgChips(toutesT(v))); // [GERBÉES] partie de la tournée gerbée en allée / caisse à quai
     const gerbTxt = v => v.valideLe ? '' : tgTexte(toutesT(v)); // [GERBÉES]
     const supGares = v => garesDe(v).reduce((s, x) => s + (+x.s || 0), 0) + portesDe(v).reduce((s, x) => s + (+x.s || 0), 0);
@@ -21274,7 +21283,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + (!v.valideLe && (v.plan.lignes.length || !v.agent) ? '<div class="barre" style="margin:0 0 10px">' + (v.plan.lignes.length ? '<button class="btn s" id="chgDepl">🔀 Déplacer des magasins</button>' : '')
                 + (!v.agent ? '<button class="btn d" id="chgSuppr">🗑️ Supprimer la synthèse</button>' : '') + '</div>' : '')
             + (tourneeLibre(v) ? '<div class="champ" style="margin-bottom:10px"><label>N° de tournée</label><div class="ligne-maint"><input id="chgTn" inputmode="numeric" maxlength="6" placeholder="ex. 5090" value="' + esc(v.tournee || '') + '"><button type="button" id="chgTnX">EXPORT</button><button type="button" id="chgTnOk">Enregistrer</button></div></div>' : '')
-            + '<div class="lien-gares">' + (gs ? 'Plan des gares : ' + garesChips(v) + ' · ' + supGares(v) + ' supports' : !toutesT(v).length ? 'Gares et nb de supports se rempliront avec le n° de tournée.' : String(v.tournee) === 'EXPORT' ? 'Export, plusieurs tournées : gares et nb de supports à saisir.' : 'Pas encore garée au plan des gares : gares et nb de supports se rempliront tout seuls dès qu\'elle le sera.') + '</div>'
+            + '<div class="lien-gares">' + (gs ? 'Plan des gares : ' + garesChips(v) + ' · ' + supGares(v) + ' supports' + videesTxt(v) : !toutesT(v).length ? 'Gares et nb de supports se rempliront avec le n° de tournée.' : String(v.tournee) === 'EXPORT' ? 'Export, plusieurs tournées : gares et nb de supports à saisir.' : 'Pas encore garée au plan des gares : gares et nb de supports se rempliront tout seuls dès qu\'elle le sera.') + '</div>'
             + '<div class="champs">'
             + '<div class="champ"><label>Heure d\'arrivée chauffeur</label><div class="ligne-maint"><input data-k="arrivee" type="time" value="' + esc(s.arrivee || '') + '"><button data-now="arrivee">Maintenant</button></div></div>'
             + '<div class="champ"><label>Nb total de supports ' + (gs && !manuel ? '<span class="src g">plan des gares</span>' : '') + (manuel ? '<span class="src">corrigé</span>' : '') + '</label><input data-k="nbSup" type="number" inputmode="numeric" value="' + esc(nbSup(v)) + '"></div>'
@@ -22032,7 +22041,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             if (!c.totSup) m.push('supports par emballage'); if (!a.sigAgent) m.push('signature agent'); if (!a.sigChauffeur) m.push('signature chauffeur');
             if (m.length) { $('#chgFManque').innerHTML = '<div class="alerte r">Manque : ' + esc(m.join(', ')) + '</div>'; $('#chgFManque').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
             clearTimeout(minuteurBrouillon);
-            const fige = { gares: garesDe(v).slice(), portes: portesDe(v).slice() };
+            const fige = { gares: garesDe(v).map(x => ({ g: x.g, s: x.s })), portes: portesDe(v).map(x => ({ p: x.p, s: x.s })) };
             const champsNb = (s.nbSup === undefined || s.nbSup === '') && supGares(v) ? { champs: { nbSup: String(supGares(v)) } } : null;
             const valider = () => maj(v.voyage, 'valider', { agent: v.agent, data: JSON.parse(JSON.stringify(a)), fige: fige }, nv => {
                 T.voyage = null; brouillon = null; rendreTablette(); window.scrollTo(0, 0); apresDepart(nv);
@@ -22043,13 +22052,13 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // Départ validé : impression de l'exemplaire chauffeur, tournée « partie » au plan des gares, libération proposée
     function apresDepart(v) {
         imprimer(v);
-        const ts = toutesT(v), gs = garesDe(v); // [EXPORTS] toutes les tournées du voyage
+        const ts = toutesT(v), occ = occupees(v); // [EXPORTS] toutes les tournées du voyage
         const jour = gaDateIso(new Date());
         const marquerPartie = () => { if (ts.length) google.script.run.withFailureHandler(() => {}).marquerTourneesParties(jour, ts, true); };
-        if (!ts.length || !(gs.length || portesDe(v).length)) { marquerPartie(); return; }
+        if (!ts.length || !occ.length) { marquerPartie(); return; }
         $('#chgModalC').innerHTML = '<h2>Tournée expédiée : ' + esc(nomT(v)) + '</h2>'
             + '<p>La synthèse est envoyée à l\'imprimante (exemplaire chauffeur) et reste consultable dans « Mes voyages validés ».</p>'
-            + '<div class="lien-gares">Plan des gares : tournée notée <b>🚚 Partie</b>. Emplacements occupés : ' + garesChips(v) + '</div>'
+            + '<div class="lien-gares">Plan des gares : tournée notée <b>🚚 Partie</b>. Emplacements occupés : ' + occ.map(x => '<span class="gare-chip' + (x[0] === 'P' ? ' porte' : '') + '">' + esc(x) + '</span>').join('') + '</div>'
             + '<div class="barre" style="margin-top:12px"><button type="button" class="btn p xl" id="chgAdLib">Libérer ses gares</button><button type="button" class="btn s xl" id="chgAdGarde">Garder les gares occupées</button></div>';
         modal(true);
         $('#chgAdLib').onclick = () => {
