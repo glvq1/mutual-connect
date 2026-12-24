@@ -3988,6 +3988,11 @@ html.mc-sombre .ent-kpi.rouge b { color: #ff8a7a; }
 :is(.sc,.chg-papier) .a4 .sy-tab .sy-nom{font-weight:700}
 :is(.sc,.chg-papier) .a4 tr.grp-sep td{border-top:2.5px solid #000}
 :is(.sc,.chg-papier) .a4 .titre{font-size:1.9em;font-weight:700;text-align:center}
+:is(.sc,.chg-papier) .a4 .sy-dc{background:#000;color:#fff;border:3px solid #000;font-size:1.5em;font-weight:700;letter-spacing:.06em;text-align:center;padding:.15em}
+:is(.sc,.chg-papier) .a4 .sy-dcc{border:3px solid #000}
+:is(.sc,.chg-papier) .a4 .sy-quai{width:32%;height:3.6em;border:3px solid #000;padding:0 .4em;font-size:1.25em;font-weight:700;white-space:nowrap;text-align:center}
+:is(.sc,.chg-papier) .a4 .sy-quai b{display:inline-block;font-size:2.7em;line-height:1.1;vertical-align:middle;margin-left:.1em}
+:is(.sc,.chg-papier) .a4 .sy-quai.vierge{text-align:left}:is(.sc,.chg-papier) .a4 .sy-quai.long{white-space:normal;overflow-wrap:anywhere}:is(.sc,.chg-papier) .a4 .sy-quai.long b{font-size:1.5em}
 :is(.sc,.chg-papier) .a4 .v{font-weight:700;font-size:1.12em;color:#003a8c}
 :is(.sc,.chg-papier) .a4 .sy-pt{font-size:.82em}
 :is(.sc,.chg-papier) .a4 .box{display:inline-block;box-sizing:border-box;width:1.05em;height:1.05em;border:1.5px solid #000;margin-right:.25em;vertical-align:middle;text-align:center;line-height:.85em;font-size:1em;font-weight:700}
@@ -4399,7 +4404,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.13</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.14</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21706,13 +21711,14 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const emb = EMB.map(e => '<tr><td>' + e[0] + ' - ' + e[1] + '</td><td style="width:3.4em">' + val((a.emb || {})[e[0]]) + '</td></tr>').join('');
         const opt = (on, t) => '<span class="sy-opt">' + box(on) + t + '</span> ';
         const ouinon = x => opt(x === 'OUI', 'OUI') + opt(x === 'NON', 'NON');
+        const dc = v.controle10 || plein(a.dcNom) || plein(a.dcT);
         return '<div class="a4">'
-            + '<table><tr><td style="width:22%;border-right:0"></td><td class="titre" style="border-left:0;border-right:0">Synthèse chargement</td><td style="width:26%"><span class="sy-pt">VERSION 19<br>OMP.003.D03</span></td></tr></table>'
+            + '<table><tr><td class="sy-quai' + (String(s.quai || '').trim() ? String(s.quai).trim().length > 3 ? ' long' : '' : ' vierge') + '">QUAI <b>' + esc(String(s.quai || '').trim()) + '</b></td><td class="titre">Synthèse chargement</td><td style="width:18%"><span class="sy-pt">VERSION 19<br>OMP.003.D03</span></td></tr>' + (v.controle10 ? '<tr><td class="sy-dc" colspan="3">DOUBLE CONTRÔLE T° À FAIRE</td></tr>' : '') + '</table>'
             + '<table style="table-layout:fixed"><colgroup><col style="width:17%"><col style="width:16%"><col style="width:16%"><col style="width:12%"><col style="width:19%"><col style="width:20%"></colgroup><tr><th colspan="6" style="text-align:left">Informations chargement</th></tr>'
             + '<tr><td>Date de chargement</td><td>' + val(dateFr(v.prevue)) + '</td><td>Heure prévue</td><td>' + val(heure(v)) + '</td><td>Transporteur donneur d\'ordre</td><td>' + val(v.plan.transporteur) + '</td></tr>'
             + '<tr><td>Numéro voyage</td><td>' + val(numV(v)) + '</td><td>N° de tournée</td><td>' + val(toutesT(v).join(' / ')) + '</td><td>Transporteur affrété</td><td>' + val(s.affrete) + '</td></tr>'
-            + '<tr><td>Contrôle 10 %</td><td>' + opt(v.controle10, 'oui') + opt(!v.controle10, 'non') + '</td><td>T°c d\'arrivée</td><td>' + val(s.tArrivee) + '</td><td>FRC (MM/AA)</td><td>' + val(s.frc) + '</td></tr>'
-            + '<tr><td>N° quai</td><td>' + val(s.quai) + '</td><td>Nbr total de supports</td><td>' + val(nbSup(v)) + '</td><td>Plomb</td><td>' + val(s.plomb) + '</td></tr>'
+            + '<tr><td>T°c d\'arrivée</td><td>' + val(s.tArrivee) + '</td><td>FRC (MM/AA)</td><td>' + val(s.frc) + '</td><td>Nbr total de supports</td><td>' + val(nbSup(v)) + '</td></tr>'
+            + '<tr><td>Plomb</td><td colspan="5">' + val(s.plomb) + '</td></tr>'
             + '<tr><td>Gares de la tournée</td><td colspan="5">' + val(garesTxt(v)) + ' <i class="sy-pt">(plan des gares, à titre indicatif)</i></td></tr>'
             + (gerbTxt(v) ? '<tr><td>Tournée gerbée</td><td colspan="5">' + esc(gerbTxt(v)) + '</td></tr>' : '') + '</table>'
             + '<table class="sy-tab"><colgroup>' + LARG.map(p => '<col style="width:' + p + '%">').join('') + '</colgroup><tr><th>Dédié</th><th>Code client</th><th colspan="3">Nom client</th><th>Gares</th><th>Nb sup. par tournée</th><th>Nb sup. à charger</th><th>Reste à quai</th><th>Pal. CHEP</th><th>Pal. ½ CHEP</th><th>Autres</th></tr>' + rows.join('') + '</table>'
@@ -21720,7 +21726,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<tr><td style="vertical-align:top"><b>TEMPÉRATURE</b><br>T°c du groupe au chargement : ' + val(a.tGroupe) + '<br><i class="sy-pt">Conforme si &lt; −18 °C</i><br>T°c de la paroi : ' + val(a.tParoi) + '<br><i class="sy-pt">Conforme si &lt; −10 °C</i><br><br>Propreté semi : ' + ouinon(a.proprete) + '<br>Présence de nuisibles :<br>' + ouinon(a.nuisibles) + '</td>'
             + '<td style="vertical-align:top" colspan="2"><b>HORAIRES</b><br>Heure d\'arrivée : ' + val(s.arrivee) + '<br>Heure de mise à quai : ' + val(a.quai) + '<br>Fin du chargement : ' + val(a.fin) + '<br>Départ : ' + val(a.depart) + '<br><br>Présence chauffeur :<br>' + opt(a.chauffeur === 'OUI', 'OUI') + opt(a.chauffeur === 'NON', 'NON') + opt(a.chauffeur === 'CAISSE', 'CAISSE À QUAI') + '<br>Remise des docs au chauffeur :<br>' + ouinon(a.docs) + '</td>'
             + '<td colspan="2" style="padding:0;vertical-align:top"><table class="sy-emb">' + emb + '</table></td></tr>'
-            + '<tr><td>Double contrôle, contrôleur : ' + val(a.dcNom) + ' T° : ' + val(a.dcT) + '<br><i class="sy-pt">Second contrôle T° sur 10 % des départs</i></td><td colspan="4" style="vertical-align:top">COMMENTAIRES : ' + val(a.comment) + '</td></tr>'
+            + '<tr>' + (dc ? '<td class="sy-dcc"><b>DOUBLE CONTRÔLE</b><br>Contrôleur : ' + val(a.dcNom) + '<br>T° : ' + val(a.dcT) + '</td>' : '') + '<td colspan="' + (dc ? 4 : 5) + '" style="height:2.8em;vertical-align:top">COMMENTAIRES : ' + val(a.comment) + '</td></tr>'
             + '<tr><td class="sy-sig">Nom et signature de l\'agent d\'expédition :<br>' + val(v.agent || '') + (a.agentCorrige ? '<br><i class="sy-pt">Agent corrigé le ' + esc(new Date(a.agentCorrige.le).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ', avant : ' + esc(a.agentCorrige.de) + '</i>' : '') + (a.sigAgent ? '<img class="s" src="' + a.sigAgent + '">' : '') + '</td>'
             + '<td colspan="2" style="vertical-align:top">Nom et signature du chauffeur :<br>' + val(a.nomChauffeur) + (a.sigChauffeur ? '<img class="s" src="' + a.sigChauffeur + '">' : '') + '</td>'
             + '<td colspan="2" style="vertical-align:top">Dérogation si température groupe ou paroi hors seuils, infos + nom et prénom du donneur d\'ordre :<br>' + val(a.derog) + '</td></tr></table></div>';
