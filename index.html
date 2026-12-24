@@ -4381,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.9</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.10</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21050,6 +21050,8 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // [PRÉVU] jour affiché quand le chargement n'est pas prévu le jour de la journée (veille au soir, après minuit)
     const jourPrevu = v => v.prevue.slice(0, 10) !== (v.journee || S.journee) ? dateFr(v.prevue).slice(0, 5) : '';
     const ordrePrevu = (a, b) => a.prevue.localeCompare(b.prevue) || nomT(a).localeCompare(nomT(b), 'fr', { numeric: true });
+    // Suivi des expéditions : par n° de voyage (Gaël, 24/12/2026), les synthèses sans n° à la fin par heure prévue. Tablette : heure prévue.
+    const ordreVoyage = (a, b) => voyProv(a) - voyProv(b) || (voyProv(a) ? 0 : a.voyage.localeCompare(b.voyage, 'fr', { numeric: true })) || ordrePrevu(a, b);
     const dateFr = iso => iso ? String(iso).slice(0, 10).split('-').reverse().join('/') : '';
     const transp = v => { const t = String(v.plan.transporteur || ''); if (t.startsWith('STEF')) return 'STEF';
         return { MUT: 'MUTUAL', BES: 'BESNIER', SOF: 'SOFRILOG', PER: 'PERRENOT', FIR: 'FIRST', BER: 'BERTO' }[t.slice(0, 3)] || 'CARREFOUR'; };
@@ -21220,7 +21222,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         if ($('#chgSans')) $('#chgSans').onclick = () => { voirSans = !voirSans; if (!voirSans && S.sans.includes(selV)) selV = null; renderTable(); renderPanneau(); };
         if (!S.ordre.length && S.tous.length && !voirSans) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Aucun voyage avec tournée pour cette journée.</td></tr>'; return; }
         if (!S.tous.length) { t.innerHTML = '<tr><td style="padding:30px;text-align:center;color:var(--muted)">Aucun plan reçu pour l\'instant. Il arrive tout seul à l\'enregistrement du fichier Excel de l\'Expédition.</td></tr>'; return; }
-        const visibles = S.ordre.concat(voirSans ? S.sans : []).filter(k => voirParties || !estPartie(S.voyages[k])).sort((x, y) => ordrePrevu(S.voyages[x], S.voyages[y]));
+        const visibles = S.ordre.concat(voirSans ? S.sans : []).filter(k => voirParties || !estPartie(S.voyages[k])).sort((x, y) => ordreVoyage(S.voyages[x], S.voyages[y]));
         if (!visibles.length) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Toutes les tournées sont parties.</td></tr>'; return; }
         t.innerHTML = '<tr><th>Tournée</th><th>Prévu</th><th>Transporteur</th><th>Gares</th><th>Arrivée</th><th>Nb sup.</th><th>Quai</th><th>Statut</th><th></th></tr>' +
             visibles.map(k => {
