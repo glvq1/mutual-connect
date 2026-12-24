@@ -4381,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.6</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.7</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -20979,7 +20979,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const RENFORTS = ['Après-midi', 'Matin', 'Nuit'];
 
     // ---------- état ----------
-    let S = { journee: null, journees: [], voyages: {}, ordre: [], tous: [], gares: {}, portes: {}, bilanEnvoye: null, recu: null, fichier: '' };
+    let S = { journee: null, journees: [], voyages: {}, ordre: [], sans: [], tous: [], gares: {}, portes: {}, bilanEnvoye: null, recu: null, fichier: '' };
     let selV = null, vueJour = null, chargement = false, envois = 0;
     let T = { agent: null, voyage: null };
     try { T.agent = localStorage.getItem(CLE_AGENT) || null; } catch (e) {}
@@ -20990,7 +20990,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // ---------- calculs ----------
     function labelsVoyage(h) { // portage de creation_synthèse (VBA) : heures de livraison, de la plus tardive à la plus tôt
         const n = h.length, L = new Array(n);
-        if (n === 1) return ['dédié'];
+        if (n < 2) return n ? ['dédié'] : []; // [FIX] synthèse créée sans magasin : le panneau ne s'ouvrait plus (v2.8.5)
         L[0] = h[0] !== h[1] ? 'dédié' : 'groupage1';
         const niv = s => s && s.startsWith('groupage') ? +s.slice(8) : 0;
         for (let i = 1; i < n - 1; i++) {
@@ -21108,6 +21108,11 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     let voirParties = false;
     const boutonParties = n => n ? '<button type="button" class="btn s" data-parties aria-pressed="' + voirParties + '">' + (voirParties ? '🙈 Masquer' : '👁️ Afficher')
         + (n > 1 ? ' les ' + n + ' tournées parties' : ' la tournée partie') + '</button>' : '';
+    // [SANS TOURNÉE] voyages arrivés sans n° de tournée : affichés au bureau sur demande (Gaël, 24/12/2026)
+    let voirSans = false;
+    const boutonSans = n => n ? '<button type="button" class="btn s" id="chgSans" aria-pressed="' + voirSans + '">' + (voirSans ? '🙈 Masquer' : '👁️ Afficher')
+        + (n > 1 ? ' les ' + n + ' voyages sans tournée' : ' le voyage sans tournée') + '</button>' : '';
+    const titreV = v => toutesT(v).length ? 'Tournée ' + nomT(v) : 'Sans tournée';
     function brancherParties(zone) { const b = zone.querySelector('[data-parties]'); if (b) b.onclick = () => { voirParties = !voirParties; rendreTout(); }; }
     const statutTxt = v => ({ nc: 'Non chargé', plan: 'Planifié', arr: 'Chauffeur arrivé', dispo: 'Disponible', chg: 'En chargement', parti: 'Expédié' })[statut(v)];
     const statutHtml = v => '<span class="st st-' + statut(v) + '">' + statutTxt(v) + '</span>';
@@ -21152,10 +21157,10 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const codes = v => v.plan.lignes.map(l => l.code).join('|'), ouvert = T.voyage && brouillon && avant[T.voyage] && vs[T.voyage];
         if (ouvert && codes(avant[T.voyage]) !== codes(ouvert)) brouillon.mag = JSON.parse(JSON.stringify((ouvert.agentData || {}).mag || {}));
         S = { journee: r.journee, journees: r.journees || [], voyages: vs,
-              // voyages sans tournée masqués partout, sauf leurs RAL / RAQ (bilan) : ils apparaissent dès que la tournée est connue
-              ordre: (r.voyages || []).filter(v => toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
+              // voyages sans tournée masqués, sauf leurs RAL / RAQ (bilan) et au bureau sur demande (sans) : ils apparaissent dès que la tournée est connue
+              ordre: (r.voyages || []).filter(v => toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), sans: (r.voyages || []).filter(v => !toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
               gares: r.gares || {}, portes: r.portes || {}, bilanEnvoye: r.bilanEnvoye, recu: r.recu, fichier: r.fichier || '' };
-        if (selV && !S.ordre.includes(selV)) selV = null;
+        if (selV && !vs[selV]) selV = null;
         rendreTout();
         syMemoriser(document.getElementById('formChgAgent').classList.contains('active') ? 'formChgAgent' : 'formChgBureau');
     }
@@ -21197,17 +21202,17 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     function renderTable() {
         const t = $('#chgTVoy');
-        $('#chgParties').innerHTML = '';
-        if (!S.ordre.length && S.tous.length) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Aucun voyage avec tournée pour cette journée.</td></tr>'; return; }
-        if (!S.ordre.length) { t.innerHTML = '<tr><td style="padding:30px;text-align:center;color:var(--muted)">Aucun plan reçu pour l\'instant. Il arrive tout seul à l\'enregistrement du fichier Excel de l\'Expédition.</td></tr>'; return; }
-        const nParties = S.ordre.filter(k => estPartie(S.voyages[k])).length;
-        const visibles = S.ordre.filter(k => voirParties || !estPartie(S.voyages[k]));
-        $('#chgParties').innerHTML = boutonParties(nParties); brancherParties($('#chgParties'));
+        $('#chgParties').innerHTML = boutonParties(S.ordre.filter(k => estPartie(S.voyages[k])).length) + boutonSans(S.sans.length);
+        brancherParties($('#chgParties'));
+        if ($('#chgSans')) $('#chgSans').onclick = () => { voirSans = !voirSans; if (!voirSans && S.sans.includes(selV)) selV = null; renderTable(); renderPanneau(); };
+        if (!S.ordre.length && S.tous.length && !voirSans) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Aucun voyage avec tournée pour cette journée.</td></tr>'; return; }
+        if (!S.tous.length) { t.innerHTML = '<tr><td style="padding:30px;text-align:center;color:var(--muted)">Aucun plan reçu pour l\'instant. Il arrive tout seul à l\'enregistrement du fichier Excel de l\'Expédition.</td></tr>'; return; }
+        const visibles = S.ordre.concat(voirSans ? S.sans : []).filter(k => voirParties || !estPartie(S.voyages[k])).sort((x, y) => ordrePrevu(S.voyages[x], S.voyages[y]));
         if (!visibles.length) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Toutes les tournées sont parties.</td></tr>'; return; }
         t.innerHTML = '<tr><th>Tournée</th><th>Prévu</th><th>Transporteur</th><th>Gares</th><th>Arrivée</th><th>Nb sup.</th><th>Quai</th><th>Statut</th><th></th></tr>' +
             visibles.map(k => {
                 const v = S.voyages[k], c = calc(v);
-                return '<tr class="clic ' + (selV === k ? 'actif' : '') + '" data-v="' + k + '"><td class="mono"><b>' + esc(nomT(v)) + '</b><br><span class="note">' + (voyProv(v) ? 'n° voyage ?' : k) + '</span></td><td>' + (jourPrevu(v) ? '<span class="note">' + jourPrevu(v) + '</span><br>' : '') + heure(v) + '</td><td>' + esc(transp(v)) + '</td>'
+                return '<tr class="clic ' + (selV === k ? 'actif' : '') + '" data-v="' + k + '"><td class="mono">' + (toutesT(v).length ? '<b>' + esc(nomT(v)) + '</b>' : '<span class="flag">Sans tournée</span>') + '<br><span class="note">' + (voyProv(v) ? 'n° voyage ?' : k) + '</span></td><td>' + (jourPrevu(v) ? '<span class="note">' + jourPrevu(v) + '</span><br>' : '') + heure(v) + '</td><td>' + esc(transp(v)) + '</td>'
                     + '<td>' + (garesChips(v) || '<span class="note">pas garée</span>') + '</td>'
                     + '<td>' + esc(v.saisie.arrivee || '') + (v.saisie.borne === 'oui' ? ' <span title="Annoncé à la borne chauffeur">📟</span>' : '') + (c.retardCamion ? ' <span class="st st-ret">retard</span>' : '') + (v.saisie.arrivee && !v.saisie.quai && statut(v) !== 'parti' ? ' <span class="st st-arr">quai ?</span>' : '') + '</td><td>' + esc(nbSup(v)) + '</td><td>' + esc(v.saisie.quai || '') + '</td><td>' + statutHtml(v) + '</td>'
                     + '<td>' + (v.controle10 ? '<span class="st st-dispo">10 %</span> ' : '') + (frcExpire(v.saisie.frc) ? '<span class="flag">FRC expiré</span> ' : '') + (v.modifie ? '<span class="flag">modifié</span> ' : '') + (v.absent ? '<span class="flag">hors dernier plan</span>' : '') + (v.horsPlan ? '<span class="flag">hors plan</span>' : '') + '</td></tr>';
@@ -21220,10 +21225,12 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         if (!v) { p.innerHTML = '<p class="note">Sélectionne un voyage pour le compléter.</p>'; return; }
         const s = v.saisie, verrou = statut(v) === 'parti', gs = garesDe(v).length || portesDe(v).length, manuel = s.nbSup !== undefined && s.nbSup !== '';
         const L = labels(v);
-        p.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">Tournée ' + esc(nomT(v)) + ' · ' + esc(voyProv(v) ? 'hors plan' : v.voyage) + '</h2><span style="margin-left:auto">' + statutHtml(v) + '</span></div>'
+        p.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">' + esc(titreV(v)) + ' · ' + esc(voyProv(v) ? 'hors plan' : v.voyage) + '</h2><span style="margin-left:auto">' + statutHtml(v) + '</span></div>'
             + '<p class="note" style="margin:0 0 10px">' + esc(v.plan.transporteur) + ' · ' + esc(v.plan.tracteur) + ' · prévu ' + dateFr(v.prevue) + ' ' + heure(v) + ' · ' + esc(v.plan.commentaire) + (v.agent ? ' · pris par <b>' + esc(v.agent) + '</b>' : '') + '</p>'
             + (v.valideLe ? '<div class="barre" style="margin:0 0 10px"><button class="btn s" id="chgChangerAgent">Changer l\'agent</button></div>' : '')
-            + '<div class="lien-gares">' + (gs ? 'Plan des gares : ' + garesChips(v) + ' · ' + supGares(v) + ' supports' : String(v.tournee) === 'EXPORT' ? 'Export, plusieurs tournées : gares et nb de supports à saisir.' : 'Pas encore garée au plan des gares : gares et nb de supports se rempliront tout seuls dès qu\'elle le sera.') + '</div>'
+            + (v.horsPlan && !v.valideLe && !v.agent ? '<div class="barre" style="margin:0 0 10px"><button class="btn d" id="chgSuppr">🗑️ Supprimer la synthèse</button></div>' : '')
+            + (tourneeLibre(v) ? '<div class="champ" style="margin-bottom:10px"><label>N° de tournée</label><div class="ligne-maint"><input id="chgTn" inputmode="numeric" maxlength="6" placeholder="ex. 5090" value="' + esc(v.tournee || '') + '"><button type="button" id="chgTnX">EXPORT</button><button type="button" id="chgTnOk">Enregistrer</button></div></div>' : '')
+            + '<div class="lien-gares">' + (gs ? 'Plan des gares : ' + garesChips(v) + ' · ' + supGares(v) + ' supports' : !toutesT(v).length ? 'Gares et nb de supports se rempliront avec le n° de tournée.' : String(v.tournee) === 'EXPORT' ? 'Export, plusieurs tournées : gares et nb de supports à saisir.' : 'Pas encore garée au plan des gares : gares et nb de supports se rempliront tout seuls dès qu\'elle le sera.') + '</div>'
             + '<div class="champs">'
             + '<div class="champ"><label>Heure d\'arrivée chauffeur</label><div class="ligne-maint"><input data-k="arrivee" type="time" value="' + esc(s.arrivee || '') + '"><button data-now="arrivee">Maintenant</button></div></div>'
             + '<div class="champ"><label>Nb total de supports ' + (gs && !manuel ? '<span class="src g">plan des gares</span>' : '') + (manuel ? '<span class="src">corrigé</span>' : '') + '</label><input data-k="nbSup" type="number" inputmode="numeric" value="' + esc(nbSup(v)) + '"></div>'
@@ -21265,6 +21272,44 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         if ($('#chgRetirer')) $('#chgRetirer').onclick = () => chgConfirmer('Retirer le voyage à ' + v.agent + ' ? Sa synthèse en cours est gardée.', () => maj(v.voyage, 'rendre'));
         if ($('#chgChangerAgent')) $('#chgChangerAgent').onclick = () => changerAgent(v);
         if (v.horsPlan && !verrou) brancherHorsPlan(v);
+        if ($('#chgSuppr')) $('#chgSuppr').onclick = () => supprimerSynthese(v);
+        if ($('#chgTn')) {
+            brancherSaisieTournee($('#chgTn'), $('#chgTnX'));
+            $('#chgTnOk').onclick = () => {
+                const t = $('#chgTn').value.trim();
+                if (t === String(v.tournee || '')) return;
+                if (t && t !== 'EXPORT' && !/^\d{1,6}$/.test(t)) { err('N° de tournée ou EXPORT à saisir.'); return; }
+                $('#chgTnOk').disabled = true;
+                maj(v.voyage, 'tournee', { tournee: t }, () => { ok(t ? 'Tournée ' + t + ' enregistrée' : 'Tournée retirée'); if (!t) voirSans = true; chgCharger(true); },
+                    () => { if ($('#chgTnOk')) $('#chgTnOk').disabled = false; });
+            };
+        }
+    }
+    // [SANS TOURNÉE] n° saisissable tant que le plan n'en donne pas (tourneeMan : n° saisi au bureau)
+    const tourneeLibre = v => !v.valideLe && (!toutesT(v).length || (!!v.saisie.tourneeMan && v.saisie.tourneeMan === v.tournee));
+    function brancherSaisieTournee(champT, bExport) { // chiffres, ou « EXPORT »
+        champT.addEventListener('input', () => { const x = champT.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            champT.value = x && 'EXPORT'.startsWith(x) ? x : x.replace(/\D/g, '').slice(0, 6); });
+        bExport.onclick = () => { champT.value = 'EXPORT'; };
+    }
+    // [SUPPRIMER] synthèse créée à la main (« Créer une synthèse » ou plan des gares), jamais un voyage du plan
+    function supprimerSynthese(v) {
+        if ((v.restes || []).length) { err('RAL / RAQ déclaré : à supprimer avant.'); return; }
+        const saisi = Object.keys(v.saisie).length || Object.keys(v.mag).length || v.nonCharge || v.plan.lignes.length;
+        chgConfirmer('Supprimer la synthèse ' + (toutesT(v).length ? nomT(v) + ' ' : '') + 'du ' + dateFr(v.journee) + ' ?' + (saisi ? ' Les infos saisies seront perdues.' : ''), () => {
+            showLoading();
+            google.script.run
+                .withSuccessHandler(r => {
+                    hideLoading();
+                    if (!r || !r.success) { err((r && r.error) || 'Suppression impossible.'); chgCharger(true); return; }
+                    ok('Synthèse supprimée');
+                    selV = null;
+                    if (S.tous.length <= 1) vueJour = null; // journée devenue vide : retour à la journée en cours
+                    chgCharger(true);
+                })
+                .withFailureHandler(e => { hideLoading(); err('Suppression impossible : ' + e.message); })
+                .chgHorsPlan({ op: 'supprimer', voyage: v.voyage });
+        });
     }
     // [AGENT CORRIGÉ] tournée validée au nom du mauvais agent (Gaël, 24/12/2026). Compte ensuite pour le nouvel agent partout.
     function changerAgent(v) {
@@ -21368,9 +21413,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '</div>'
             + '<div class="barre" style="margin-top:10px"><button type="button" class="btn s" id="chgMnAnnul">Annuler</button><button type="button" class="btn p" id="chgMnOk">Créer la synthèse</button></div>';
         const champT = $('#chgMnT');
-        champT.addEventListener('input', () => { const x = champT.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); // chiffres, ou « EXPORT »
-            champT.value = x && 'EXPORT'.startsWith(x) ? x : x.replace(/\D/g, '').slice(0, 6); });
-        $('#chgMnX').onclick = () => { champT.value = 'EXPORT'; };
+        brancherSaisieTournee(champT, $('#chgMnX'));
         p.querySelectorAll('#chgMnJ button').forEach(b => b.onclick = () => {
             p.querySelectorAll('#chgMnJ button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
             $('#chgMnJA').hidden = b.dataset.j !== '';
