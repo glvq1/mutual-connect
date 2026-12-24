@@ -4404,7 +4404,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.14</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.15</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -20998,14 +20998,13 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const TRANSP = ['CARREFOUR', 'STEF', 'MUTUAL', 'SOFRILOG', 'PERRENOT', 'BESNIER', 'FIRST', 'BERTO'];
     const MOTIFS = [['DEMI', 'Pas assez de ½ palettes dans la cde'], ['VOLUME', 'Volume ½ CHEP trop grand'], ['AUTRE', 'Autre (précisez)']];
     const motifTxt = r => r.motif === 'AUTRE' ? (r.precision || 'Autre') : r.motif === 'EUROPE' ? 'Palettes Europe dans le camion' : ((MOTIFS.find(m => m[0] === r.motif) || [])[1] || ''); // EUROPE : anciens restes
-    const CLE_AGENT = 'mc_chg_agent';
     const RENFORTS = ['Après-midi', 'Matin', 'Nuit'];
 
     // ---------- état ----------
     let S = { journee: null, journees: [], voyages: {}, ordre: [], sans: [], tous: [], supprimees: [], gares: {}, portes: {}, bilanEnvoye: null, recu: null, fichier: '' };
     let selV = null, vueJour = null, chargement = false, envois = 0;
     let T = { agent: null, voyage: null };
-    try { T.agent = localStorage.getItem(CLE_AGENT) || null; } catch (e) {}
+    try { localStorage.removeItem('mc_chg_agent'); } catch (e) {} // [AGENT DEMANDÉ] l'agent n'est plus gardé sur la tablette
     // [AGENTS-NOMS] même agent quelle que soit l'écriture du nom (voyages pris avant un changement dans Configuration)
     const moiAgent = a => !!a && !!T.agent && mcCleNom(a) === mcCleNom(T.agent);
     let brouillon = null, minuteurBrouillon = null; // agentData en cours de saisie sur la tablette (enregistré 1 s après la dernière action)
@@ -21436,26 +21435,41 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     // [AGENT CORRIGÉ] tournée validée au nom du mauvais agent (Gaël, 24/12/2026). Compte ensuite pour le nouvel agent partout.
     function changerAgent(v) {
+        demanderAgent({
+            titre: 'Changer l\'agent, tournée ' + nomT(v), intro: '<p>Agent actuel : <b>' + esc(v.agent || 'aucun') + '</b></p>', label: 'Nouvel agent', bouton: 'Enregistrer', renfort: true,
+            liste: () => agents().filter(a => mcCleNom(a) !== mcCleNom(v.agent)),
+            valider: nom => maj(v.voyage, 'changerAgent', { avant: v.agent, agent: nom }, nv => { modal(false); ok('Agent changé : ' + nv.agent); rendreTout(); }, () => modal(false))
+        });
+    }
+    // Choix d'un agent dans une fenêtre, rien de coché au départ. o.valider(nom) peut renvoyer un message d'erreur à afficher.
+    let choixAgentOuvert = null; // redessine la fenêtre quand la liste des agents arrive
+    function demanderAgent(o) {
         let nom = '', rf = '';
-        const bouton = (a, k) => '<button type="button" class="btn-select-item" data-' + k + '="' + esc(a) + '">' + esc(a) + '</button>';
-        $('#chgModalC').innerHTML = '<h2>Changer l\'agent, tournée ' + esc(nomT(v)) + '</h2>'
-            + '<p>Agent actuel : <b>' + esc(v.agent || 'aucun') + '</b></p>'
-            + '<label class="field-label">Nouvel agent</label><div class="btn-select-group">' + agents().filter(a => mcCleNom(a) !== mcCleNom(v.agent)).map(a => bouton(a, 'cag')).join('') + '</div>'
-            + '<label class="field-label" style="margin-top:16px">Renfort</label><div class="btn-select-group">' + RENFORTS.map(a => bouton(a, 'crf')).join('') + '</div>'
-            + '<div class="champ" id="chgCaRf" style="margin-top:12px" hidden><label>Nom du renfort</label><input id="chgCaNom" placeholder="NOM Prénom" maxlength="40"></div>'
-            + '<div class="barre" style="margin-top:16px"><button type="button" class="btn p" id="chgCaOk" disabled>Enregistrer</button><button type="button" class="btn s" id="chgCaNon">Annuler</button></div>';
-        const Z = $('#chgModalC'), nouveau = () => rf ? ($('#chgCaNom').value.trim().replace(/[()]/g, '') && $('#chgCaNom').value.trim().replace(/[()]/g, '') + ' (renfort ' + rf.toLowerCase() + ')') : nom;
+        const Z = $('#chgModalC'), bouton = (a, k) => '<button type="button" class="btn-select-item" data-' + k + '="' + esc(a) + '">' + esc(a) + '</button>';
+        const nomRf = () => $('#chgCaNom') ? $('#chgCaNom').value.trim().replace(/[()]/g, '').trim() : '';
+        const choisi = () => rf ? (nomRf() && nomRf() + ' (renfort ' + rf.toLowerCase() + ')') : nom;
         const etat = () => {
-            Z.querySelectorAll('[data-cag],[data-crf]').forEach(b => b.classList.toggle('selected', b.dataset.cag ? b.dataset.cag === nom : b.dataset.crf === rf));
-            $('#chgCaRf').hidden = !rf; $('#chgCaOk').disabled = !nouveau();
+            Z.querySelectorAll('[data-cag],[data-crf]').forEach(b => { const x = b.dataset.cag ? b.dataset.cag === nom : b.dataset.crf === rf; b.classList.toggle('selected', x); b.setAttribute('aria-pressed', x); });
+            if ($('#chgCaRf')) $('#chgCaRf').hidden = !rf;
+            $('#chgCaErr').textContent = ''; $('#chgCaOk').disabled = !choisi();
         };
-        modal(true);
-        Z.querySelectorAll('[data-cag]').forEach(b => b.onclick = () => { nom = b.dataset.cag; rf = ''; etat(); });
-        Z.querySelectorAll('[data-crf]').forEach(b => b.onclick = () => { rf = b.dataset.crf; nom = ''; etat(); $('#chgCaNom').focus(); });
-        $('#chgCaNom').oninput = etat;
-        $('#chgCaNon').onclick = () => modal(false);
-        $('#chgCaOk').onclick = () => { $('#chgCaOk').disabled = true;
-            maj(v.voyage, 'changerAgent', { avant: v.agent, agent: nouveau() }, nv => { modal(false); ok('Agent changé : ' + nv.agent); rendreTout(); }, () => modal(false)); };
+        const dessin = () => {
+            const saisi = nomRf();
+            Z.innerHTML = '<h2 id="chgCaTitre">' + esc(o.titre) + '</h2>' + (o.intro || '')
+                + '<label class="field-label">' + esc(o.label) + '</label><div class="btn-select-group">' + o.liste().map(a => bouton(a, 'cag')).join('') + '</div>'
+                + (o.renfort ? '<label class="field-label" style="margin-top:16px">Renfort</label><div class="btn-select-group">' + RENFORTS.map(a => bouton(a, 'crf')).join('') + '</div>'
+                    + '<div class="champ" id="chgCaRf" style="margin-top:12px" hidden><label>Nom du renfort</label><input id="chgCaNom" placeholder="NOM Prénom" maxlength="40" value="' + esc(saisi) + '"></div>' : '')
+                + '<p id="chgCaErr" role="alert" style="color:var(--red);font-weight:700"></p>'
+                + '<div class="barre" style="margin-top:16px"><button type="button" class="btn p" id="chgCaOk" disabled>' + esc(o.bouton) + '</button><button type="button" class="btn s" id="chgCaNon">Annuler</button></div>';
+            Z.querySelectorAll('[data-cag]').forEach(b => b.onclick = () => { nom = b.dataset.cag; rf = ''; etat(); });
+            Z.querySelectorAll('[data-crf]').forEach(b => b.onclick = () => { rf = b.dataset.crf; nom = ''; etat(); $('#chgCaNom').focus(); });
+            if ($('#chgCaNom')) $('#chgCaNom').oninput = etat;
+            $('#chgCaNon').onclick = () => modal(false);
+            $('#chgCaOk').onclick = () => { $('#chgCaOk').disabled = true; const e = o.valider(choisi()); if (typeof e === 'string') $('#chgCaErr').textContent = e; };
+            etat();
+        };
+        choixAgentOuvert = () => { if (!$('#chgModal').hidden && $('#chgCaTitre')) dessin(); };
+        dessin(); modal(true);
     }
 
     // ---------- [HORS PLAN] synthèse créée au plan des gares, complétée par l'expédition ----------
@@ -21867,34 +21881,40 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
 
     // ---------- TABLETTE AGENT ----------
     function agents() { return (typeof EQUIPE_EXPEDITION !== 'undefined' && EQUIPE_EXPEDITION.length) ? EQUIPE_EXPEDITION : []; }
+    // [AGENT DEMANDÉ] l'agent se coche à chaque voyage pris ou repris, jamais prérempli (Gaël, 24/12/2026)
     function rendreTablette() {
-        $('#chgQui').innerHTML = T.agent ? '<b>' + esc(T.agent) + '</b> <button type="button" class="btn s" id="chgDeco" style="min-height:44px">Changer d\'agent</button>' : '';
-        if ($('#chgDeco')) $('#chgDeco').onclick = () => { enregistrerBrouillon(); T = { agent: null, voyage: null }; try { localStorage.removeItem(CLE_AGENT); } catch (e) {} rendreTablette(); };
-        if (!T.agent) return renderLogin();
-        if (!/\(renfort /i.test(T.agent) && mcNomAgent(T.agent) !== T.agent) { T.agent = mcNomAgent(T.agent); try { localStorage.setItem(CLE_AGENT, T.agent); } catch (e) {} return rendreTablette(); } // [AGENTS-NOMS]
-        if (T.voyage && S.voyages[T.voyage]) return renderForm();
-        T.voyage = null;
+        if (!T.voyage || !S.voyages[T.voyage]) T = { agent: null, voyage: null };
+        $('#chgQui').innerHTML = T.agent ? '<span>Agent : <b>' + esc(T.agent) + '</b></span>' : '';
+        if (T.voyage) return renderForm();
         renderListe();
     }
-    function renderLogin() {
-        $('#chgTBody').innerHTML = '<div class="form-group" style="background:var(--card);border:2px solid var(--line);border-radius:12px;padding:18px 16px">'
-            + '<label class="field-label">Agent d\'expédition <span class="required">*</span></label>'
-            + '<div class="btn-select-group">' + agents().map(a => '<button type="button" class="btn-select-item" data-ag="' + esc(a) + '">' + esc(a) + '</button>').join('') + '</div>'
-            + '<label class="field-label" style="margin-top:16px">Renfort</label>'
-            + '<div class="btn-select-group">' + RENFORTS.map(a => '<button type="button" class="btn-select-item" data-rf="' + esc(a) + '">' + esc(a) + '</button>').join('') + '</div>'
-            + '<div id="chgRf" hidden style="margin-top:12px"><div class="champ"><label>Nom du renfort *</label><input id="chgRfNom" placeholder="NOM Prénom" maxlength="40"></div><button type="button" class="btn p" id="chgRfOk" style="margin-top:10px">Continuer</button></div>'
-            + '<p class="note" style="margin-top:10px">L\'agent reste choisi sur cette tablette jusqu\'à « Changer d\'agent ». Un renfort compte dans la ligne de son équipe dans « Chargements par agent ».</p></div>';
-        const choisir = nom => { T.agent = nom; try { localStorage.setItem(CLE_AGENT, T.agent); } catch (e) {} rendreTablette(); };
-        $('#chgTBody').querySelectorAll('[data-ag]').forEach(b => b.onclick = () => choisir(b.dataset.ag));
-        let rf = null;
-        $('#chgTBody').querySelectorAll('[data-rf]').forEach(b => b.onclick = () => { rf = b.dataset.rf; $('#chgRf').hidden = false; $('#chgRfNom').focus(); });
-        $('#chgRfOk').onclick = () => { const n = $('#chgRfNom').value.trim().replace(/[()]/g, ''); if (!n) { err('Nom du renfort obligatoire.'); return; } choisir(n + ' (renfort ' + rf.toLowerCase() + ')'); };
+    function ouvrirVoyage(v, agent) {
+        T = { agent: agent, voyage: v.voyage }; vueJour = S.journee; // le plan du lendemain peut arriver pendant la saisie
+        brouillon = JSON.parse(JSON.stringify(v.agentData || {}));
+        modal(false); rendreTablette(); window.scrollTo(0, 0);
+    }
+    function prendreVoyage(v) {
+        demanderAgent({
+            titre: 'Tournée ' + nomT(v), label: 'Agent d\'expédition', bouton: 'Prendre ce voyage', renfort: true, liste: agents,
+            valider: nom => maj(v.voyage, 'prendre', { agent: nom }, nv => ouvrirVoyage(nv, nom), () => modal(false))
+        });
+    }
+    function reprendreVoyage(v) {
+        demanderAgent({
+            titre: 'Tournée ' + nomT(v), label: 'Agent d\'expédition', bouton: 'Reprendre',
+            liste: () => agents().some(a => mcCleNom(a) === mcCleNom(v.agent)) ? agents() : agents().concat(v.agent), // renfort : son nom est proposé
+            valider: nom => {
+                const x = S.voyages[v.voyage] || v;
+                if (mcCleNom(nom) !== mcCleNom(x.agent)) return 'Voyage pris par ' + (x.agent || 'personne') + '.';
+                ouvrirVoyage(x, nom);
+            }
+        });
     }
     function tuile(v, mode) {
         const s = v.saisie, n = nbSup(v);
         const info = '<b class="n">Tournée ' + esc(nomT(v)) + '</b><span>' + esc(transp(v)) + ' · prévu ' + (jourPrevu(v) ? jourPrevu(v) + ' ' : '') + heure(v) + ' · ' + v.plan.lignes.length + ' mag.</span>'
             + '<span>' + garesChips(v) + (s.quai ? ' Quai ' + esc(s.quai) + ' · ' : ' ') + (n !== '' ? esc(n) + ' supports' : '') + '</span>';
-        if (mode === 'moi') return '<button type="button" class="tuile moi" data-ouvre="' + v.voyage + '">' + info + '<span class="st st-chg">Reprendre ▶</span></button>';
+        if (mode === 'moi') return '<button type="button" class="tuile moi" data-ouvre="' + v.voyage + '">' + info + '<span>Pris par ' + esc(v.agent) + '</span><span class="st st-chg">Reprendre ▶</span></button>';
         if (mode === 'dispo') return '<button type="button" class="tuile" data-prend="' + v.voyage + '">' + info + '<span class="st st-dispo">Prendre ce voyage</span></button>';
         const raison = v.nonCharge ? 'Non chargé : ' + esc(v.nonCharge.raison || '') : v.agent ? 'Pris par ' + esc(v.agent) : !s.arrivee ? 'En attente arrivée chauffeur' : !s.quai ? 'Quai à attribuer au bureau' : 'Nb de supports à saisir au bureau';
         return '<div class="tuile off">' + info + '<span class="st st-plan">' + raison + '</span></div>';
@@ -21914,21 +21934,18 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     function renderListe() {
         const vs = S.ordre.map(k => S.voyages[k]).filter(v => !v.valideLe);
-        const moi = vs.filter(v => moiAgent(v.agent)), dispo = vs.filter(v => statut(v) === 'dispo'), autres = vs.filter(v => !moi.includes(v) && !dispo.includes(v));
-        const partis = S.ordre.map(k => S.voyages[k]).filter(v => v.valideLe && moiAgent(v.agent));
+        const moi = vs.filter(v => v.agent && !v.nonCharge), dispo = vs.filter(v => statut(v) === 'dispo'), autres = vs.filter(v => !moi.includes(v) && !dispo.includes(v));
+        const partis = S.ordre.map(k => S.voyages[k]).filter(v => v.valideLe);
         const B = $('#chgTBody');
         B.innerHTML = choixJourneeHtml() + (!S.ordre.length ? '<p class="alerte a">' + (S.tous.length ? 'Aucun voyage avec tournée.' : 'Aucun plan reçu pour cette journée.') + '</p>' :
-            (moi.length ? '<h2>Mes chargements en cours</h2><div class="tuiles">' + moi.map(v => tuile(v, 'moi')).join('') + '</div><br>' : '')
+            (moi.length ? '<h2>Chargements en cours (' + moi.length + ')</h2><div class="tuiles">' + moi.map(v => tuile(v, 'moi')).join('') + '</div><br>' : '')
             + '<h2>Disponibles (' + dispo.length + ')</h2>' + (dispo.length ? '<div class="tuiles">' + dispo.map(v => tuile(v, 'dispo')).join('') + '</div>' : '<p class="note">Aucun. Le bureau saisit l\'heure d\'arrivée du chauffeur et le quai, le nb de supports vient du plan des gares.</p>')
             + '<br><h2>Pas encore disponibles (' + autres.length + ')</h2><div class="tuiles">' + autres.slice(0, 60).map(v => tuile(v, 'off')).join('') + '</div>'
-            + (partis.length ? '<br><h2>Mes voyages validés</h2><div class="tuiles">' + partis.map(v => '<button type="button" class="tuile" data-voir="' + v.voyage + '"><b class="n">Tournée ' + esc(nomT(v)) + '</b><span class="st st-parti">Expédié ' + esc((v.agentData || {}).depart || '') + '</span><span>Revoir / réimprimer la synthèse</span></button>').join('') + '</div>' : ''));
+            + (partis.length ? '<br><h2>Voyages validés (' + partis.length + ')</h2><div class="tuiles">' + partis.map(v => '<button type="button" class="tuile" data-voir="' + v.voyage + '"><b class="n">Tournée ' + esc(nomT(v)) + '</b><span class="st st-parti">Expédié ' + esc((v.agentData || {}).depart || '') + '</span>' + (v.agent ? '<span>' + esc(v.agent) + '</span>' : '') + '<span>Revoir / réimprimer la synthèse</span></button>').join('') + '</div>' : ''));
         B.querySelectorAll('[data-jour]').forEach(b => b.onclick = () => choisirJournee(b.dataset.jour));
         if ($('#chgAJour')) $('#chgAJour').onchange = e => choisirJournee(e.target.value);
-        B.querySelectorAll('[data-prend]').forEach(b => b.onclick = () => {
-            const k = b.dataset.prend;
-            maj(k, 'prendre', { agent: T.agent }, nv => { T.voyage = nv.voyage; vueJour = S.journee; brouillon = JSON.parse(JSON.stringify(nv.agentData || {})); rendreTablette(); window.scrollTo(0, 0); });
-        });
-        B.querySelectorAll('[data-ouvre]').forEach(b => b.onclick = () => { T.voyage = b.dataset.ouvre; vueJour = S.journee; /* le plan du lendemain peut arriver pendant la saisie */ brouillon = JSON.parse(JSON.stringify(S.voyages[T.voyage].agentData || {})); rendreTablette(); window.scrollTo(0, 0); });
+        B.querySelectorAll('[data-prend]').forEach(b => b.onclick = () => prendreVoyage(S.voyages[b.dataset.prend]));
+        B.querySelectorAll('[data-ouvre]').forEach(b => b.onclick = () => reprendreVoyage(S.voyages[b.dataset.ouvre]));
         B.querySelectorAll('[data-voir]').forEach(b => b.onclick = () => ouvrirSynthese(S.voyages[b.dataset.voir]));
     }
     // Synthèse en cours : enregistrée 1 s après la dernière action (et en quittant l'écran)
@@ -21953,7 +21970,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const H = [['quai', 'Mise à quai'], ['fin', 'Fin chargement'], ['depart', 'Départ']];
         const pasAMoi = !moiAgent(v.agent);
         $('#chgTBody').innerHTML = (pasAMoi ? '<div class="alerte r">Ce voyage a été retiré ou pris par ' + esc(v.agent || 'personne') + ' : ta saisie n\'est plus enregistrée.</div>' : '')
-            + '<div class="barre"><button type="button" class="btn s" id="chgFRetour">◀ Mes voyages</button><span style="flex:1"></span>'
+            + '<div class="barre"><button type="button" class="btn s" id="chgFRetour">◀ Voyages</button><span style="flex:1"></span>'
             + '<button type="button" class="btn s" id="chgFApercu">📄 Remplir la synthèse</button><button type="button" class="btn s" id="chgFRendre">Rendre le voyage</button></div>'
             + '<div class="etape"><div class="etape-t"><span class="etape-n">1</span>En-tête <small>prérempli par le plan, le plan des gares et le bureau</small></div>'
             + '<div class="champs c4">'
@@ -22063,7 +22080,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const marquerPartie = () => { if (ts.length) google.script.run.withFailureHandler(() => {}).marquerTourneesParties(jour, ts, true); };
         if (!ts.length || !occ.length) { marquerPartie(); return; }
         $('#chgModalC').innerHTML = '<h2>Tournée expédiée : ' + esc(nomT(v)) + '</h2>'
-            + '<p>La synthèse est envoyée à l\'imprimante (exemplaire chauffeur) et reste consultable dans « Mes voyages validés ».</p>'
+            + '<p>La synthèse est envoyée à l\'imprimante (exemplaire chauffeur) et reste consultable dans « Voyages validés ».</p>'
             + '<div class="lien-gares">Plan des gares : tournée notée <b>🚚 Partie</b>. Emplacements occupés : ' + occ.map(x => '<span class="gare-chip' + (x[0] === 'P' ? ' porte' : '') + '">' + esc(x) + '</span>').join('') + '</div>'
             + '<div class="barre" style="margin-top:12px"><button type="button" class="btn p xl" id="chgAdLib">Libérer ses gares</button><button type="button" class="btn s xl" id="chgAdGarde">Garder les gares occupées</button></div>';
         modal(true);
@@ -22441,7 +22458,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     // API pour showForm / synchro
     window.chgOuvrirBureau = () => { ouvrirDuJour(); onglet('voy'); chgCharger(false); mcChargerPersonnes(); };
     window.chgOuvrirAgent = () => { ouvrirDuJour(); T.voyage = null; brouillon = null; rendreTablette(); chgCharger(false);
-        mcChargerPersonnes(change => { if (change && (!T.agent || !T.voyage)) rendreTablette(); }); }; // [AGENTS]
+        mcChargerPersonnes(change => { if (!change) return; if (!T.voyage) rendreTablette(); if (choixAgentOuvert) choixAgentOuvert(); }); }; // [AGENTS]
     window.chgRelire = () => chgCharger(true);
     // [GROUPAGES] libellés dédié / groupageN d'une liste de magasins (plan des gares)
     window.chgLabelsLignes = lignes => numeroterBas(labelsVoyage(lignes.map(l => String(l.liv || '').slice(11)).reverse()).reverse());
