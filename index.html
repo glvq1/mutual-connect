@@ -4381,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.4</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.5</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21004,19 +21004,18 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         L[i] = h[i] !== h[i - 1] ? 'dédié' : (niv(p) >= 1 ? p : 'groupage2');
         return L;
     }
-    // Groupages numérotés dans l'ordre de la synthèse (1re livraison en haut = groupage1) ; découpage de la macro gardé
-    function numeroterHaut(L) {
+    // Groupages numérotés dans l'ordre de chargement (chargé en premier = groupage1) ; découpage de la macro gardé
+    function numeroterBas(L) {
         let n = 0;
         return L.map((x, i) => {
-            if (x === 'dédié') return x;
-            if (!i || L[i - 1] !== x) n++;
-            return 'groupage' + n;
-        });
+            if (x !== 'dédié' && (!i || L[i - 1] !== x)) n++;
+            return x === 'dédié' ? 0 : n;
+        }).map(k => k ? 'groupage' + (n + 1 - k) : 'dédié');
     }
     function labels(v) {
         if (v._lab) return v._lab;
         const h = v.plan.lignes.map(l => l.liv.slice(11)).reverse();
-        v._lab = numeroterHaut(labelsVoyage(h).reverse());
+        v._lab = numeroterBas(labelsVoyage(h).reverse());
         return v._lab;
     }
     const labCls = l => l === 'dédié' ? 'lab-d' : 'lab-g' + Math.min(7, +String(l).slice(8) || 1); // [GROUPAGES] jusqu'à 7
@@ -21025,7 +21024,14 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const legende = v => { const L = labels(v), n = Math.max(1, ...L.map(x => x === 'dédié' ? 0 : +x.slice(8) || 0));
         return ['dédié'].concat(Array.from({ length: Math.min(7, n) }, (_, k) => 'groupage' + (k + 1))).map(labHtml).join(''); };
     // Nouveau groupe de livraison : groupage différent du magasin précédent, ou magasin dédié
-    const sepGrp = (L, i) => i > 0 && (L[i] !== L[i - 1] || L[i] === 'dédié') ? ' class="grp-sep"' : '';
+    const sepGrp = (L, O, k) => k > 0 && (L[O[k]] !== L[O[k - 1]] || L[O[k]] === 'dédié') ? ' class="grp-sep"' : '';
+    // Ordre d'affichage = ordre de chargement : 1er groupe chargé (groupage1) en haut. Renvoie les indices de plan.lignes,
+    // qui restent la clé des saisies par magasin ; l'ordre des magasins dans un groupe ne change pas.
+    function ordreAff(L) {
+        const G = [];
+        L.forEach((x, i) => { if (!i || x !== L[i - 1] || x === 'dédié') G.push([]); G[G.length - 1].push(i); });
+        return G.reverse().flat();
+    }
     // [ORDRE] ordre de chargement de chaque magasin (langage de l'exploit) : 10, 20, 30… par groupe,
     // 10 = dernier groupe de la synthèse (groupage1), puis en remontant. Un ordre saisi au plan des gares (5 en 5…) est prioritaire.
     // Affiché au plan des gares seulement (pas sur les synthèses).
@@ -21230,8 +21236,8 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<h2 style="margin-top:12px">Ordre de chargement (' + v.plan.lignes.length + ' magasins)</h2>'
             + '<div class="legende">' + legende(v) + '<span class="note">Gares à noter par magasin (vide par défaut). En grisé : gares de la tournée au plan des gares, à titre indicatif.</span></div>'
             + '<div class="tab" style="max-height:320px"><table class="mini"><tr><th>#</th><th></th><th>Code</th><th>Magasin</th><th>Livraison</th><th>EUT</th><th>Gares</th><th>Sup/tournée</th><th>À charger</th></tr>'
-            + v.plan.lignes.map((l, i) => { const m = v.mag[i] || {};
-                return '<tr' + sepGrp(L, i) + '><td class="ordre">' + (i + 1) + '</td><td>' + labHtml(L[i]) + '</td><td class="mono">' + esc(l.code) + '</td><td>' + esc(l.nom) + tMag(v, l) + '</td><td>' + esc(l.liv.slice(11)) + '</td><td>' + l.eut + '</td>'
+            + ordreAff(L).map((i, k, O) => { const l = v.plan.lignes[i], m = v.mag[i] || {};
+                return '<tr' + sepGrp(L, O, k) + '><td class="ordre">' + (k + 1) + '</td><td>' + labHtml(L[i]) + '</td><td class="mono">' + esc(l.code) + '</td><td>' + esc(l.nom) + tMag(v, l) + '</td><td>' + esc(l.liv.slice(11)) + '</td><td>' + l.eut + '</td>'
                     + '<td><input data-m="' + i + '" data-mk="gares" value="' + esc(m.gares || '') + '" placeholder="' + esc(garesTxt(v)) + '" style="width:86px"></td><td><input data-m="' + i + '" data-mk="supT" inputmode="numeric" value="' + esc(m.supT || '') + '"></td><td><input data-m="' + i + '" data-mk="charger" inputmode="numeric" value="' + esc(m.charger || '') + '"></td></tr>'; }).join('')
             + '</table></div>'
             + '<h2 style="margin-top:14px">Restes déclarés (RAL / RAQ)</h2>' + listeRestesHtml(v, true)
@@ -21474,9 +21480,9 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const caseLibre = (v, i, k) => !v.valideLe && !(k === 'reste' && resteDeclare(v, v.plan.lignes[i].code)) && (surTablette(v) || !plein(magAgent(v, i, k)));
     function syntheseHtml(v, saisie) {
         const s = v.saisie, a = agentData(v), c = calc(v), L = labels(v);
-        const rows = v.plan.lignes.map((l, i) => '<tr' + sepGrp(L, i) + '><td>' + esc(L[i]) + '</td><td>' + esc(l.code) + '</td><td colspan="3">' + esc(l.nom) + (tMagTxt(v, l) ? ' (T ' + esc(tMagTxt(v, l)) + ')' : '') + '</td>'
+        const rows = ordreAff(L).map((i, n, O) => { const l = v.plan.lignes[i]; return '<tr' + sepGrp(L, O, n) + '><td>' + esc(L[i]) + '</td><td>' + esc(l.code) + '</td><td colspan="3">' + esc(l.nom) + (tMagTxt(v, l) ? ' (T ' + esc(tMagTxt(v, l)) + ')' : '') + '</td>'
             + CASES.map(k => { const x = (k === 'reste' && resteDeclare(v, l.code)) || magVal(v, i, k);
-                return saisie && caseLibre(v, i, k) ? '<td class="sy-case"><input size="1" data-sy="' + i + '" data-syk="' + k + '" maxlength="40" autocomplete="off"' + (['gares', 'autres'].includes(k) ? '' : ' inputmode="numeric"') + ' value="' + esc(x) + '"></td>' : '<td style="text-align:center">' + val(x) + '</td>'; }).join('') + '</tr>');
+                return saisie && caseLibre(v, i, k) ? '<td class="sy-case"><input size="1" data-sy="' + i + '" data-syk="' + k + '" maxlength="40" autocomplete="off"' + (['gares', 'autres'].includes(k) ? '' : ' inputmode="numeric"') + ' value="' + esc(x) + '"></td>' : '<td style="text-align:center">' + val(x) + '</td>'; }).join('') + '</tr>'; });
         while (rows.length < 28) rows.push('<tr><td></td><td></td><td colspan="3"></td>' + '<td></td>'.repeat(7) + '</tr>');
         const emb = EMB.map(e => '<tr><td colspan="2">' + e[0] + ' - ' + e[1] + '</td><td style="width:40px">' + val((a.emb || {})[e[0]]) + '</td></tr>').join('');
         const ouinon = x => box(x === 'OUI') + ' OUI &nbsp; ' + box(x === 'NON') + ' NON';
@@ -21673,10 +21679,10 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '</div></div>'
 
             + '<div class="etape"><div class="etape-t"><span class="etape-n">3</span>Ordre de chargement <small>' + v.plan.lignes.length + ' magasins · ' + (+v.plan.eut || 0).toFixed(1) + ' EUT au plan</small></div>'
-            + '<div class="legende">' + legende(v) + '<span class="note">Trié par heure de livraison client (1re en haut). Gares : notez celles du magasin ; en grisé, gares de la tournée à titre indicatif.</span></div>'
+            + '<div class="legende">' + legende(v) + '<span class="note">Trié par ordre de chargement, groupage1 en haut. Gares : notez celles du magasin ; en grisé, gares de la tournée à titre indicatif.</span></div>'
             + '<div class="tab" style="max-height:420px"><table class="mag"><tr><th>#</th><th></th><th>Code</th><th>Magasin</th><th>Livr.</th><th>Gares</th><th>Sup/tournée</th><th>À charger</th><th>Reste (RAL/RAQ)</th><th>CHEP</th><th>½ CHEP</th><th>Autres</th></tr>'
-            + v.plan.lignes.map((l, i) => { const m = a.mag[i] || {}, mb = v.mag[i] || {}, rs = restesMag(v, l.code), q = rs.filter(r => r.type === 'RAQ').length, nL = rs.length - q;
-                return '<tr' + sepGrp(L, i) + '><td class="ordre">' + (i + 1) + '</td><td>' + labHtml(L[i]) + '</td><td class="mono">' + esc(l.code) + '</td><td>' + esc(l.nom) + tMag(v, l) + '</td><td>' + esc(l.liv.slice(11)) + '</td><td><input class="mono" data-mg="' + i + '" data-mgk="gares" value="' + esc(m.gares || mb.gares || '') + '" placeholder="' + esc(garesTxt(v)) + '" style="width:86px"></td><td>' + esc(mb.supT || '') + '</td><td><b>' + esc(mb.charger || '') + '</b></td>'
+            + ordreAff(L).map((i, k, O) => { const l = v.plan.lignes[i], m = a.mag[i] || {}, mb = v.mag[i] || {}, rs = restesMag(v, l.code), q = rs.filter(r => r.type === 'RAQ').length, nL = rs.length - q;
+                return '<tr' + sepGrp(L, O, k) + '><td class="ordre">' + (k + 1) + '</td><td>' + labHtml(L[i]) + '</td><td class="mono">' + esc(l.code) + '</td><td>' + esc(l.nom) + tMag(v, l) + '</td><td>' + esc(l.liv.slice(11)) + '</td><td><input class="mono" data-mg="' + i + '" data-mgk="gares" value="' + esc(m.gares || mb.gares || '') + '" placeholder="' + esc(garesTxt(v)) + '" style="width:86px"></td><td>' + esc(mb.supT || '') + '</td><td><b>' + esc(mb.charger || '') + '</b></td>'
                     + '<td><button type="button" class="btn ' + (rs.length ? 'd' : 's') + '" data-reste="' + esc(l.code) + '" style="min-height:44px;padding:0 10px;font-size:14px">' + (rs.length ? [q ? q + ' RAQ' : '', nL ? nL + ' RAL' : ''].filter(Boolean).join(' · ') + ' ✎' : '＋') + '</button></td>'
                     + ['chep', 'demi', 'autres'].map(k => '<td><input data-mg="' + i + '" data-mgk="' + k + '" type="' + (k === 'autres' ? 'text' : 'number') + '" min="0" inputmode="numeric" value="' + esc(plein(m[k]) ? m[k] : (mb[k] ?? '')) + '"></td>').join('') + '</tr>'; }).join('')
             + '</table></div><div style="margin-top:10px">' + ((v.restes || []).length ? listeRestesHtml(v, false) : '') + '</div></div>'
@@ -22129,7 +22135,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         mcChargerPersonnes(change => { if (change && (!T.agent || !T.voyage)) rendreTablette(); }); }; // [AGENTS]
     window.chgRelire = () => chgCharger(true);
     // [GROUPAGES] libellés dédié / groupageN d'une liste de magasins (plan des gares)
-    window.chgLabelsLignes = lignes => numeroterHaut(labelsVoyage(lignes.map(l => String(l.liv || '').slice(11)).reverse()).reverse());
+    window.chgLabelsLignes = lignes => numeroterBas(labelsVoyage(lignes.map(l => String(l.liv || '').slice(11)).reverse()).reverse());
     window.chgOrdresLignes = ordresLignes; // [ORDRE]
     window.chgOccupe = () => envois > 0 || chargement || !$('#chgModal').hidden || minuteurBrouillon !== null;
     window.chgQuitter = () => enregistrerBrouillon();
