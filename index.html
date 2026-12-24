@@ -4381,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.8</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.9</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -20979,7 +20979,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const RENFORTS = ['Après-midi', 'Matin', 'Nuit'];
 
     // ---------- état ----------
-    let S = { journee: null, journees: [], voyages: {}, ordre: [], sans: [], tous: [], gares: {}, portes: {}, bilanEnvoye: null, recu: null, fichier: '' };
+    let S = { journee: null, journees: [], voyages: {}, ordre: [], sans: [], tous: [], supprimees: [], gares: {}, portes: {}, bilanEnvoye: null, recu: null, fichier: '' };
     let selV = null, vueJour = null, chargement = false, envois = 0;
     let T = { agent: null, voyage: null };
     try { T.agent = localStorage.getItem(CLE_AGENT) || null; } catch (e) {}
@@ -21058,6 +21058,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     const nomT = v => toutesT(v).join(' / ') || '?';
     // Tournée d'un magasin quand le voyage en a plusieurs (code client de l'export ; le plan ajoute parfois un chiffre devant)
     const tMagTxt = (v, l) => {
+        if (l.deT) return l.deT; // [DÉPLACER] magasin venu d'une autre tournée
         if (toutesT(v).length < 2 || !v.tourneesMag) return '';
         const c = String(l.code || ''), m = v.tourneesMag;
         if (m[c]) return m[c];
@@ -21168,7 +21169,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         if (ouvert && codes(avant[T.voyage]) !== codes(ouvert)) brouillon.mag = JSON.parse(JSON.stringify((ouvert.agentData || {}).mag || {}));
         S = { journee: r.journee, journees: r.journees || [], voyages: vs,
               // voyages sans tournée masqués, sauf leurs RAL / RAQ (bilan) et au bureau sur demande (sans) : ils apparaissent dès que la tournée est connue
-              ordre: (r.voyages || []).filter(v => toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), sans: (r.voyages || []).filter(v => !toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
+              ordre: (r.voyages || []).filter(v => toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), supprimees: r.supprimees || [], sans: (r.voyages || []).filter(v => !toutesT(v).length).sort(ordrePrevu).map(v => v.voyage), tous: (r.voyages || []).map(v => v.voyage),
               gares: r.gares || {}, portes: r.portes || {}, bilanEnvoye: r.bilanEnvoye, recu: r.recu, fichier: r.fichier || '' };
         if (selV && !vs[selV]) selV = null;
         rendreTout();
@@ -21212,7 +21213,9 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
     }
     function renderTable() {
         const t = $('#chgTVoy');
-        $('#chgParties').innerHTML = boutonParties(S.ordre.filter(k => estPartie(S.voyages[k])).length) + boutonSans(S.sans.length);
+        $('#chgParties').innerHTML = boutonParties(S.ordre.filter(k => estPartie(S.voyages[k])).length) + boutonSans(S.sans.length)
+            + (S.supprimees.length ? '<button type="button" class="btn s" id="chgSupVoir">🗑️ ' + S.supprimees.length + (S.supprimees.length > 1 ? ' synthèses supprimées' : ' synthèse supprimée') + '</button>' : '');
+        if ($('#chgSupVoir')) $('#chgSupVoir').onclick = voirSupprimees;
         brancherParties($('#chgParties'));
         if ($('#chgSans')) $('#chgSans').onclick = () => { voirSans = !voirSans; if (!voirSans && S.sans.includes(selV)) selV = null; renderTable(); renderPanneau(); };
         if (!S.ordre.length && S.tous.length && !voirSans) { t.innerHTML = '<tr><td class="note" style="padding:30px;text-align:center">Aucun voyage avec tournée pour cette journée.</td></tr>'; return; }
@@ -21238,7 +21241,8 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         p.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">' + esc(titreV(v)) + ' · ' + esc(voyProv(v) ? 'hors plan' : v.voyage) + '</h2><span style="margin-left:auto">' + statutHtml(v) + '</span></div>'
             + '<p class="note" style="margin:0 0 10px">' + esc(v.plan.transporteur) + ' · ' + esc(v.plan.tracteur) + ' · prévu ' + dateFr(v.prevue) + ' ' + heure(v) + ' · ' + esc(v.plan.commentaire) + (v.agent ? ' · pris par <b>' + esc(v.agent) + '</b>' : '') + '</p>'
             + (v.valideLe ? '<div class="barre" style="margin:0 0 10px"><button class="btn s" id="chgChangerAgent">Changer l\'agent</button></div>' : '')
-            + (v.horsPlan && !v.valideLe && !v.agent ? '<div class="barre" style="margin:0 0 10px"><button class="btn d" id="chgSuppr">🗑️ Supprimer la synthèse</button></div>' : '')
+            + (!v.valideLe && (v.plan.lignes.length || !v.agent) ? '<div class="barre" style="margin:0 0 10px">' + (v.plan.lignes.length ? '<button class="btn s" id="chgDepl">🔀 Déplacer des magasins</button>' : '')
+                + (!v.agent ? '<button class="btn d" id="chgSuppr">🗑️ Supprimer la synthèse</button>' : '') + '</div>' : '')
             + (tourneeLibre(v) ? '<div class="champ" style="margin-bottom:10px"><label>N° de tournée</label><div class="ligne-maint"><input id="chgTn" inputmode="numeric" maxlength="6" placeholder="ex. 5090" value="' + esc(v.tournee || '') + '"><button type="button" id="chgTnX">EXPORT</button><button type="button" id="chgTnOk">Enregistrer</button></div></div>' : '')
             + '<div class="lien-gares">' + (gs ? 'Plan des gares : ' + garesChips(v) + ' · ' + supGares(v) + ' supports' : !toutesT(v).length ? 'Gares et nb de supports se rempliront avec le n° de tournée.' : String(v.tournee) === 'EXPORT' ? 'Export, plusieurs tournées : gares et nb de supports à saisir.' : 'Pas encore garée au plan des gares : gares et nb de supports se rempliront tout seuls dès qu\'elle le sera.') + '</div>'
             + '<div class="champs">'
@@ -21283,6 +21287,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         if ($('#chgChangerAgent')) $('#chgChangerAgent').onclick = () => changerAgent(v);
         if (v.horsPlan && !verrou) brancherHorsPlan(v);
         if ($('#chgSuppr')) $('#chgSuppr').onclick = () => supprimerSynthese(v);
+        if ($('#chgDepl')) $('#chgDepl').onclick = () => deplacerMagasins(v);
         if ($('#chgTn')) {
             brancherSaisieTournee($('#chgTn'), $('#chgTnX'));
             $('#chgTnOk').onclick = () => {
@@ -21302,11 +21307,10 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             champT.value = x && 'EXPORT'.startsWith(x) ? x : x.replace(/\D/g, '').slice(0, 6); });
         bExport.onclick = () => { champT.value = 'EXPORT'; };
     }
-    // [SUPPRIMER] synthèse créée à la main (« Créer une synthèse » ou plan des gares), jamais un voyage du plan
-    function supprimerSynthese(v) {
+    // [SUPPRIMER] synthèse créée à la main ou venue du plan (tournée greffée à un autre voyage) ; le même plan renvoyé ne la recrée pas
+    function supprimerSynthese(v, texte) {
         if ((v.restes || []).length) { err('RAL / RAQ déclaré : à supprimer avant.'); return; }
-        const saisi = Object.keys(v.saisie).length || Object.keys(v.mag).length || v.nonCharge || v.plan.lignes.length;
-        chgConfirmer('Supprimer la synthèse ' + (toutesT(v).length ? nomT(v) + ' ' : '') + 'du ' + dateFr(v.journee) + ' ?' + (saisi ? ' Les infos saisies seront perdues.' : ''), () => {
+        chgConfirmer(texte || 'Supprimer la synthèse ' + (toutesT(v).length ? nomT(v) + ' ' : '') + 'du ' + dateFr(v.journee) + ' ?', () => {
             showLoading();
             google.script.run
                 .withSuccessHandler(r => {
@@ -21319,6 +21323,71 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
                 })
                 .withFailureHandler(e => { hideLoading(); err('Suppression impossible : ' + e.message); })
                 .chgHorsPlan({ op: 'supprimer', voyage: v.voyage });
+        });
+    }
+    // [DÉPLACER] un, plusieurs ou tous les magasins vers une autre synthèse de la journée (Gaël, 24/12/2026). Les saisies suivent,
+    // le plan renvoyé ne les remet pas. Synthèse vidée : proposée à la suppression.
+    function deplacerMagasins(v) {
+        const cle = l => l.code || l.nom || '', L = labels(v), mags = [], choix = new Set(); let vers = '';
+        ordreAff(L).forEach(i => { const l = v.plan.lignes[i]; if (!mags.some(m => cle(m.l) === cle(l))) mags.push({ l, lab: L[i], reste: restesMag(v, l.code).length }); });
+        const cibles = S.ordre.concat(S.sans).map(k => S.voyages[k]).filter(x => x.voyage !== v.voyage && !x.valideLe);
+        if (!cibles.length) { err('Aucune autre synthèse en cours sur cette journée.'); return; }
+        const libres = mags.filter(m => !m.reste), Z = $('#chgModalC');
+        Z.innerHTML = '<h2>Déplacer des magasins, tournée ' + esc(nomT(v)) + '</h2>'
+            + '<div class="barre" style="margin:0 0 8px"><button type="button" class="btn s" id="chgDpTout">Tout sélectionner</button></div>'
+            + '<div class="tab" style="max-height:44vh;overflow:auto"><table class="mini"><tr><th></th><th></th><th>Code</th><th>Magasin</th><th>Livraison</th></tr>'
+            + mags.map((m, n) => '<tr class="clic" data-dp="' + n + '"><td><input type="checkbox" style="width:22px;height:22px;min-height:0"' + (m.reste ? ' disabled' : '') + ' aria-label="' + esc(m.l.nom) + '"></td><td>' + labHtml(m.lab) + '</td><td class="mono">' + esc(m.l.code) + '</td><td>' + esc(m.l.nom) + tMag(v, m.l)
+                + (m.reste ? ' <span class="note">RAL / RAQ déclaré</span>' : '') + '</td><td>' + esc(String(m.l.liv || '').slice(11)) + '</td></tr>').join('') + '</table></div>'
+            + '<div class="champ" style="margin-top:12px"><label>Vers la synthèse</label><select id="chgDpVers"><option value="">Choisir…</option>'
+            + cibles.map(x => '<option value="' + esc(x.voyage) + '">' + esc(toutesT(x).length ? nomT(x) : 'Sans tournée') + ' · ' + esc(voyProv(x) ? 'hors plan' : x.voyage) + ' · ' + esc(transp(x)) + ' · ' + esc(heure(x)) + (x.agent ? ' · pris par ' + esc(x.agent) : '') + '</option>').join('') + '</select></div>'
+            + '<div class="barre" style="margin-top:14px"><button type="button" class="btn p" id="chgDpOk" disabled>Déplacer</button><button type="button" class="btn s" id="chgDpNon">Annuler</button></div>';
+        const etat = () => {
+            Z.querySelectorAll('[data-dp]').forEach(t => { t.querySelector('input').checked = choix.has(+t.dataset.dp); });
+            $('#chgDpTout').textContent = choix.size === libres.length && choix.size ? 'Tout désélectionner' : 'Tout sélectionner';
+            $('#chgDpTout').disabled = !libres.length;
+            $('#chgDpOk').textContent = choix.size ? 'Déplacer ' + choix.size + (choix.size > 1 ? ' magasins' : ' magasin') : 'Déplacer';
+            $('#chgDpOk').disabled = !choix.size || !vers;
+        };
+        Z.querySelectorAll('[data-dp]').forEach(t => t.onclick = () => { const n = +t.dataset.dp; if (mags[n].reste) return; choix.has(n) ? choix.delete(n) : choix.add(n); etat(); });
+        $('#chgDpTout').onclick = () => { const tout = choix.size === libres.length; choix.clear(); if (!tout) mags.forEach((m, n) => { if (!m.reste) choix.add(n); }); etat(); };
+        $('#chgDpVers').onchange = () => { vers = $('#chgDpVers').value; etat(); };
+        $('#chgDpNon').onclick = () => modal(false);
+        $('#chgDpOk').onclick = () => {
+            const n = choix.size, x = S.voyages[vers], nx = toutesT(x).length ? 'la tournée ' + nomT(x) : 'le voyage ' + vers;
+            $('#chgDpOk').disabled = true; showLoading();
+            google.script.run
+                .withSuccessHandler(r => {
+                    hideLoading();
+                    if (!r || !r.success) { err((r && r.error) || 'Déplacement impossible.'); etat(); return; }
+                    modal(false);
+                    ok(n + (n > 1 ? ' magasins déplacés' : ' magasin déplacé') + ' vers ' + nx);
+                    if (!r.vide) { chgCharger(true); return; }
+                    chgCharger(true, () => { const o = S.voyages[v.voyage]; if (o && !o.agent && !o.plan.lignes.length) supprimerSynthese(o, 'Plus aucun magasin sur ' + (toutesT(v).length ? 'la tournée ' + nomT(v) : 'ce voyage') + '. Supprimer sa synthèse ?'); });
+                })
+                .withFailureHandler(e => { hideLoading(); err('Déplacement impossible : ' + e.message); etat(); })
+                .chgHorsPlan({ op: 'deplacer', de: v.voyage, vers: vers, cles: [...choix].map(k => cle(mags[k].l)) });
+        };
+        etat(); modal(true);
+    }
+    // Synthèses supprimées de la journée : liste avec « Remettre »
+    function voirSupprimees() {
+        $('#chgModalC').innerHTML = '<h2>Synthèses supprimées, journée du ' + dateFr(S.journee) + '</h2>'
+            + '<div class="tab"><table class="mini"><tr><th>Tournée</th><th>N° voyage</th><th>Prévu</th><th>Transporteur</th><th></th></tr>'
+            + S.supprimees.map(x => '<tr><td><b>' + esc(x.tournee || 'Sans tournée') + '</b></td><td class="mono">' + esc(/^HP/.test(x.voyage) ? '—' : x.voyage) + '</td><td>' + esc(String(x.prevue || '').slice(11)) + '</td><td>' + esc(x.transporteur || '') + '</td>'
+                + '<td><button type="button" class="btn s" data-remettre="' + esc(x.voyage) + '">Remettre</button></td></tr>').join('') + '</table></div>'
+            + '<div class="barre" style="margin-top:12px"><button type="button" class="btn s" id="chgSupFermer">Fermer</button></div>';
+        modal(true);
+        $('#chgSupFermer').onclick = () => modal(false);
+        $('#chgModalC').querySelectorAll('[data-remettre]').forEach(b => b.onclick = () => {
+            modal(false); showLoading();
+            google.script.run
+                .withSuccessHandler(r => {
+                    hideLoading();
+                    if (!r || !r.success) { err((r && r.error) || 'Remise impossible.'); chgCharger(true); return; }
+                    ok('Synthèse remise'); selV = r.voyage.voyage; chgCharger(true);
+                })
+                .withFailureHandler(e => { hideLoading(); err('Remise impossible : ' + e.message); })
+                .chgHorsPlan({ op: 'remettre', voyage: b.dataset.remettre });
         });
     }
     // [AGENT CORRIGÉ] tournée validée au nom du mauvais agent (Gaël, 24/12/2026). Compte ensuite pour le nouvel agent partout.
@@ -21362,7 +21431,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<div class="champ"><label>Journée</label><select id="chgHpJ"' + dis + '>' + js.map(j => '<option value="' + esc(j) + '"' + (j === String(v.journee) ? ' selected' : '') + '>' + dateFr(j) + '</option>').join('') + '</select></div>'
             + '</div>'
             + '<div class="tab" style="margin-top:10px"><table class="mini" id="chgHpMag"><tr><th>Code</th><th>Magasin</th><th>Livraison</th><th></th></tr>'
-            + v.plan.lignes.map(l => ligneHp(l, verrou)).join('') + '</table></div>'
+            + v.plan.lignes.filter(l => !l.de).map(l => ligneHp(l, verrou)).join('') + '</table></div>'
             + (verrou ? '' : '<div class="barre" style="margin-top:10px"><button type="button" class="btn s" id="chgHpAjout">＋ Magasin</button><button type="button" class="btn p" id="chgHpOk">Enregistrer les infos</button></div>')
             + '</div>';
     }
