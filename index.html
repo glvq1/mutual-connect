@@ -4381,7 +4381,7 @@ html.mc-sombre .sc table.sem thead th.auj{background:#3d321a}
         <div class="mc-hdr-in">
             <button type="button" class="mc-brand" onclick="backToAccueil()" aria-label="Accueil Mutual Connect">
                 <span class="mc-logo-chip"><img id="hdrLogo" alt="Mutual Logistics — Supply Chain Innovation"></span>
-                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.5</span></span>
+                <span class="mc-brand-txt">Connect <span class="header-meta" id="appVersionDisplay">v2.8.6</span></span>
             </button>
             <nav class="mc-nav" aria-label="Navigation principale">
                 <button type="button" class="mc-pill" id="navAccueil" aria-current="page" onclick="backToAccueil()">Accueil</button>
@@ -21222,6 +21222,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         const L = labels(v);
         p.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0">Tournée ' + esc(nomT(v)) + ' · ' + esc(voyProv(v) ? 'hors plan' : v.voyage) + '</h2><span style="margin-left:auto">' + statutHtml(v) + '</span></div>'
             + '<p class="note" style="margin:0 0 10px">' + esc(v.plan.transporteur) + ' · ' + esc(v.plan.tracteur) + ' · prévu ' + dateFr(v.prevue) + ' ' + heure(v) + ' · ' + esc(v.plan.commentaire) + (v.agent ? ' · pris par <b>' + esc(v.agent) + '</b>' : '') + '</p>'
+            + (v.valideLe ? '<div class="barre" style="margin:0 0 10px"><button class="btn s" id="chgChangerAgent">Changer l\'agent</button></div>' : '')
             + '<div class="lien-gares">' + (gs ? 'Plan des gares : ' + garesChips(v) + ' · ' + supGares(v) + ' supports' : String(v.tournee) === 'EXPORT' ? 'Export, plusieurs tournées : gares et nb de supports à saisir.' : 'Pas encore garée au plan des gares : gares et nb de supports se rempliront tout seuls dès qu\'elle le sera.') + '</div>'
             + '<div class="champs">'
             + '<div class="champ"><label>Heure d\'arrivée chauffeur</label><div class="ligne-maint"><input data-k="arrivee" type="time" value="' + esc(s.arrivee || '') + '"><button data-now="arrivee">Maintenant</button></div></div>'
@@ -21262,7 +21263,31 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
         $('#chgNc').onchange = () => maj(v.voyage, 'nonCharge', { oui: !!$('#chgNc').value, raison: $('#chgNcR').value });
         $('#chgNcR').onchange = () => { if (v.nonCharge) maj(v.voyage, 'nonCharge', { oui: true, raison: $('#chgNcR').value }, () => ok('Enregistré')); };
         if ($('#chgRetirer')) $('#chgRetirer').onclick = () => chgConfirmer('Retirer le voyage à ' + v.agent + ' ? Sa synthèse en cours est gardée.', () => maj(v.voyage, 'rendre'));
+        if ($('#chgChangerAgent')) $('#chgChangerAgent').onclick = () => changerAgent(v);
         if (v.horsPlan && !verrou) brancherHorsPlan(v);
+    }
+    // [AGENT CORRIGÉ] tournée validée au nom du mauvais agent (Gaël, 24/12/2026). Compte ensuite pour le nouvel agent partout.
+    function changerAgent(v) {
+        let nom = '', rf = '';
+        const bouton = (a, k) => '<button type="button" class="btn-select-item" data-' + k + '="' + esc(a) + '">' + esc(a) + '</button>';
+        $('#chgModalC').innerHTML = '<h2>Changer l\'agent, tournée ' + esc(nomT(v)) + '</h2>'
+            + '<p>Agent actuel : <b>' + esc(v.agent || 'aucun') + '</b></p>'
+            + '<label class="field-label">Nouvel agent</label><div class="btn-select-group">' + agents().filter(a => mcCleNom(a) !== mcCleNom(v.agent)).map(a => bouton(a, 'cag')).join('') + '</div>'
+            + '<label class="field-label" style="margin-top:16px">Renfort</label><div class="btn-select-group">' + RENFORTS.map(a => bouton(a, 'crf')).join('') + '</div>'
+            + '<div class="champ" id="chgCaRf" style="margin-top:12px" hidden><label>Nom du renfort</label><input id="chgCaNom" placeholder="NOM Prénom" maxlength="40"></div>'
+            + '<div class="barre" style="margin-top:16px"><button type="button" class="btn p" id="chgCaOk" disabled>Enregistrer</button><button type="button" class="btn s" id="chgCaNon">Annuler</button></div>';
+        const Z = $('#chgModalC'), nouveau = () => rf ? ($('#chgCaNom').value.trim().replace(/[()]/g, '') && $('#chgCaNom').value.trim().replace(/[()]/g, '') + ' (renfort ' + rf.toLowerCase() + ')') : nom;
+        const etat = () => {
+            Z.querySelectorAll('[data-cag],[data-crf]').forEach(b => b.classList.toggle('selected', b.dataset.cag ? b.dataset.cag === nom : b.dataset.crf === rf));
+            $('#chgCaRf').hidden = !rf; $('#chgCaOk').disabled = !nouveau();
+        };
+        modal(true);
+        Z.querySelectorAll('[data-cag]').forEach(b => b.onclick = () => { nom = b.dataset.cag; rf = ''; etat(); });
+        Z.querySelectorAll('[data-crf]').forEach(b => b.onclick = () => { rf = b.dataset.crf; nom = ''; etat(); $('#chgCaNom').focus(); });
+        $('#chgCaNom').oninput = etat;
+        $('#chgCaNon').onclick = () => modal(false);
+        $('#chgCaOk').onclick = () => { $('#chgCaOk').disabled = true;
+            maj(v.voyage, 'changerAgent', { avant: v.agent, agent: nouveau() }, nv => { modal(false); ok('Agent changé : ' + nv.agent); rendreTout(); }, () => modal(false)); };
     }
 
     // ---------- [HORS PLAN] synthèse créée au plan des gares, complétée par l'expédition ----------
@@ -21501,7 +21526,7 @@ document.addEventListener('contextmenu', e => { if (e.target.closest && e.target
             + '<td style="width:30%;vertical-align:top" colspan="2"><b>HORAIRES</b><br>Heure d\'arrivée : ' + val(s.arrivee) + '<br>Heure de mise à quai : ' + val(a.quai) + '<br>Fin du chargement : ' + val(a.fin) + '<br>Départ : ' + val(a.depart) + '<br><br>Présence chauffeur :<br>' + box(a.chauffeur === 'OUI') + ' OUI ' + box(a.chauffeur === 'NON') + ' NON ' + box(a.chauffeur === 'CAISSE') + ' CAISSE À QUAI<br>Remise des docs au chauffeur : ' + ouinon(a.docs) + '</td>'
             + '<td colspan="2" style="padding:0;vertical-align:top"><table>' + emb + '</table></td></tr>'
             + '<tr><td>Double contrôle, contrôleur : ' + val(a.dcNom) + ' T° : ' + val(a.dcT) + '<br><i style="font-size:9px">Second contrôle T° sur 10 % des départs</i></td><td colspan="4" style="vertical-align:top">COMMENTAIRES : ' + val(a.comment) + '</td></tr>'
-            + '<tr><td style="height:70px;vertical-align:top">Nom et signature de l\'agent d\'expédition :<br>' + val(v.agent || '') + (a.sigAgent ? '<img class="s" src="' + a.sigAgent + '">' : '') + '</td>'
+            + '<tr><td style="height:70px;vertical-align:top">Nom et signature de l\'agent d\'expédition :<br>' + val(v.agent || '') + (a.agentCorrige ? '<br><i style="font-size:9px">Agent corrigé le ' + esc(new Date(a.agentCorrige.le).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ', avant : ' + esc(a.agentCorrige.de) + '</i>' : '') + (a.sigAgent ? '<img class="s" src="' + a.sigAgent + '">' : '') + '</td>'
             + '<td colspan="2" style="vertical-align:top">Nom et signature du chauffeur :<br>' + val(a.nomChauffeur) + (a.sigChauffeur ? '<img class="s" src="' + a.sigChauffeur + '">' : '') + '</td>'
             + '<td colspan="2" style="vertical-align:top">Dérogation si température groupe ou paroi hors seuils, infos + nom et prénom du donneur d\'ordre :<br>' + val(a.derog) + '</td></tr></table></div>';
     }
